@@ -46,12 +46,14 @@ export async function relayHttpRequest(
     relayUrl(
       route.relay.endpoint,
       `/v1/proxy/${encodeURIComponent(route.workspaceId)}/${encodeURIComponent(route.nodeId)}/${encodeURIComponent(route.runtimeId)}`,
-      route.relay.ticket,
     ),
     {
       method: 'POST',
       cache: 'no-store',
-      headers: { 'content-type': 'application/octet-stream' },
+      headers: {
+        authorization: `Bearer ${route.relay.ticket}`,
+        'content-type': 'application/octet-stream',
+      },
       body: ownedBuffer(sealed),
       ...(init.signal ? { signal: init.signal } : {}),
     },
@@ -210,10 +212,8 @@ async function relayKey(token: string): Promise<CryptoKey> {
   ]);
 }
 
-function relayUrl(base: string, path: string, ticket: string): string {
-  const url = new URL(path, `${base.replace(/\/$/, '')}/`);
-  url.searchParams.set('ticket', ticket);
-  return url.toString();
+function relayUrl(base: string, path: string): string {
+  return new URL(path, `${base.replace(/\/$/, '')}/`).toString();
 }
 
 async function bodyBytes(body: BodyInit): Promise<Uint8Array> {
