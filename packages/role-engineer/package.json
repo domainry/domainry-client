@@ -6,6 +6,6 @@
   "scripts": { "typecheck": "tsc --noEmit -p tsconfig.json" },
   "dependencies": {
     "@domainry/client-core": "workspace:*",
-    "@domainry/code-protocol": "file:../../../domainry-code-protocol/packages/typescript"
+    "@domainry/code-protocol": "https://github.com/domainry/domainry-code-protocol/releases/download/v2.7.0/domainry-code-protocol-2.7.0.tgz"
   }
 }
