@@ -1,0 +1,15 @@
+{
+  "name": "@domainry/client-core",
+  "version": "0.1.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "acceptance:local": "node scripts/local-workspace-e2e.mjs"
+  },
+  "dependencies": {
+    "@domainry/code-protocol": "file:../../../domainry-code-protocol/packages/typescript"
+  }
+}

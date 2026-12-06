@@ -1,0 +1,10 @@
+{
+  "name": "@domainry/client-mobile",
+  "private": true,
+  "type": "module",
+  "scripts": { "typecheck": "tsc --noEmit -p tsconfig.json" },
+  "dependencies": {
+    "@domainry/client-core": "workspace:*",
+    "@domainry/role-engineer": "workspace:*"
+  }
+}

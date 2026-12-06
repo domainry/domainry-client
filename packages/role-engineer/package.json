@@ -1,0 +1,11 @@
+{
+  "name": "@domainry/role-engineer",
+  "version": "0.1.0",
+  "type": "module",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": { "typecheck": "tsc --noEmit -p tsconfig.json" },
+  "dependencies": {
+    "@domainry/client-core": "workspace:*",
+    "@domainry/code-protocol": "file:../../../domainry-code-protocol/packages/typescript"
+  }
+}
