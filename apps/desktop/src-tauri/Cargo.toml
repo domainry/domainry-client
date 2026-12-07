@@ -1,6 +1,6 @@
 [package]
 name = "domainry-client-desktop"
-version = "0.1.0"
+version = "0.1.2"
 description = "Domainry Code desktop client"
 authors = ["Domainry"]
 edition = "2021"
