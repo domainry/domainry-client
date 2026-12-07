@@ -1,9 +1,11 @@
 import type {
   ApprovalRequest,
+  CodingAgentAuthentication,
   DeliveryEvidence,
   DeliveryEvidenceRequest,
   ResolveApprovalCommand,
   ResolveApprovalResult,
+  ResolveCodingAgentAuthenticationRequest,
   Run,
   SessionId,
   WorkspaceEvent,
@@ -33,6 +35,11 @@ export interface RuntimeTransport {
     workspaceId: WorkspaceId,
     command: ResolveApprovalCommand,
   ): Promise<ResolveApprovalResult>;
+  codingAgentAuthentication(workspaceId: WorkspaceId): Promise<CodingAgentAuthentication>;
+  resolveCodingAgentAuthentication(
+    workspaceId: WorkspaceId,
+    request: ResolveCodingAgentAuthenticationRequest,
+  ): Promise<CodingAgentAuthentication>;
   deliveryEvidence(request: DeliveryEvidenceRequest): Promise<DeliveryEvidence>;
   listFiles(workspaceId: WorkspaceId, path: string): Promise<WorkspaceDirectoryListing>;
   readFile(workspaceId: WorkspaceId, path: string): Promise<WorkspaceFileContent>;

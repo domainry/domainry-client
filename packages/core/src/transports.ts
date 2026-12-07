@@ -1,5 +1,6 @@
 import type {
   ControlConfiguration,
+  CodingAgentAuthentication,
   CreateWorkspaceSnapshotRequest,
   DeleteWorkspaceSnapshotRequest,
   DeliveryEvidence,
@@ -7,6 +8,7 @@ import type {
   NodeList,
   ResolveApprovalCommand,
   ResolveApprovalResult,
+  ResolveCodingAgentAuthenticationRequest,
   RuntimeConversationAccess,
   Snapshot,
   SnapshotCommandAccepted,
@@ -266,6 +268,32 @@ export class RuntimeHttpTransport implements RuntimeTransport {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify(command),
+      },
+    );
+  }
+
+  async codingAgentAuthentication(
+    workspaceId: WorkspaceId,
+  ): Promise<CodingAgentAuthentication> {
+    const route = await this.connection(workspaceId);
+    return this.runtimeRequest(
+      route,
+      `/domainry/v1/workspaces/${encodeURIComponent(workspaceId)}/coding-agent/authentication`,
+    );
+  }
+
+  async resolveCodingAgentAuthentication(
+    workspaceId: WorkspaceId,
+    request: ResolveCodingAgentAuthenticationRequest,
+  ): Promise<CodingAgentAuthentication> {
+    const route = await this.connection(workspaceId);
+    return this.runtimeRequest(
+      route,
+      `/domainry/v1/workspaces/${encodeURIComponent(workspaceId)}/coding-agent/authentication`,
+      {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(request),
       },
     );
   }

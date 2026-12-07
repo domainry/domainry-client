@@ -15,6 +15,7 @@ import {
 import type {
   ApprovalDecision,
   ApprovalRequest,
+  CodingAgentAuthentication,
   ControlConfiguration,
   NodeSummary,
   Workspace,
@@ -67,6 +68,7 @@ const state: {
   transport: RuntimeHttpTransport | null;
   sessionAdapter: WorkspaceHttpSessionAdapter | null;
   sessions: readonly AgentSessionSummary[];
+  codingAgentAuthentication: CodingAgentAuthentication | null;
   selectedSessionId: string | null;
   tool: WorkspaceTool;
   directory: WorkspaceDirectoryListing | null;
@@ -95,6 +97,7 @@ const state: {
   transport: null,
   sessionAdapter: null,
   sessions: [],
+  codingAgentAuthentication: null,
   selectedSessionId: null,
   tool: 'files',
   directory: null,
@@ -166,6 +169,8 @@ app.addEventListener('click', event => {
   if (action === 'close-create') getCreateDialog().close();
   if (action === 'select') void selectWorkspace(target.dataset.workspaceId ?? '');
   if (action === 'new-session') void newSession();
+  if (action === 'accept-coding-agent-authentication') void resolveCodingAgentAuthentication('accept');
+  if (action === 'cancel-coding-agent-authentication') void resolveCodingAgentAuthentication('cancel');
   if (action === 'select-session') {
     state.selectedSessionId = target.dataset.sessionId ?? null;
     render();
@@ -260,6 +265,7 @@ async function refreshWorkspaces(background = false): Promise<void> {
         state.transport = null;
         state.sessionAdapter = null;
         state.sessions = [];
+        state.codingAgentAuthentication = null;
         state.selectedSessionId = null;
         clearWorkspaceTools();
       }
@@ -294,6 +300,7 @@ async function selectWorkspace(workspaceId: string): Promise<void> {
   state.transport = null;
   state.sessionAdapter = null;
   state.sessions = [];
+  state.codingAgentAuthentication = null;
   state.selectedSessionId = null;
   clearWorkspaceTools();
   render();
@@ -359,6 +366,7 @@ function updateConnection(data: FormData): void {
   state.transport = null;
   state.sessionAdapter = null;
   state.sessions = [];
+  state.codingAgentAuthentication = null;
   state.selectedSessionId = null;
   clearWorkspaceTools();
   render();
@@ -488,6 +496,8 @@ async function createWorkspace(data: FormData): Promise<void> {
         organizationId: String(data.get('organizationId')),
         ownerUserId: session.user.user_id,
         ownerRole: session.defaultRole,
+        codingAgentProvider: 'codex-acp',
+        codingAgentMode: 'smart_approve',
         requestedModelId: String(data.get('requestedModelId')).trim() || null,
         repositoryBindingId: null,
         environmentId: null,
@@ -531,13 +541,71 @@ async function newSession(): Promise<string | null> {
   const adapter = state.sessionAdapter;
   if (!workspaceId || !adapter) return null;
   let created: string | null = null;
-  await execute(async () => {
-    const sessionId = await adapter.startSession(workspaceId);
-    created = sessionId;
-    state.sessions = await adapter.listSessions(workspaceId);
-    state.selectedSessionId = created;
-  });
+  const stopAuthenticationMonitor = monitorCodingAgentAuthentication(workspaceId);
+  try {
+    await execute(async () => {
+      const sessionId = await adapter.startSession(workspaceId);
+      created = sessionId;
+      state.sessions = await adapter.listSessions(workspaceId);
+      state.selectedSessionId = created;
+    });
+  } finally {
+    stopAuthenticationMonitor();
+    await refreshCodingAgentAuthentication(workspaceId);
+  }
   return created;
+}
+
+function monitorCodingAgentAuthentication(workspaceId: string): () => void {
+  let stopped = false;
+  const poll = async () => {
+    while (!stopped && state.selected?.workspaceId === workspaceId) {
+      try {
+        const authentication = await state.transport?.codingAgentAuthentication(workspaceId);
+        if (authentication) {
+          state.codingAgentAuthentication = authentication;
+          render();
+        }
+      } catch {
+        return;
+      }
+      await new Promise(resolve => window.setTimeout(resolve, 500));
+    }
+  };
+  void poll();
+  return () => {
+    stopped = true;
+  };
+}
+
+async function resolveCodingAgentAuthentication(decision: 'accept' | 'cancel'): Promise<void> {
+  const workspaceId = state.selected?.workspaceId;
+  const transport = state.transport;
+  const challenge = state.codingAgentAuthentication?.challenge;
+  if (!workspaceId || !transport || !challenge) return;
+  if (decision === 'accept') {
+    window.open(challenge.url, '_blank', 'noopener,noreferrer');
+  }
+  try {
+    state.codingAgentAuthentication = await transport.resolveCodingAgentAuthentication(
+      workspaceId,
+      { challengeId: challenge.challengeId, decision },
+    );
+    render();
+  } catch (error) {
+    state.error = error instanceof Error ? error.message : String(error);
+    render();
+  }
+}
+
+async function refreshCodingAgentAuthentication(workspaceId: string): Promise<void> {
+  try {
+    const authentication = await state.transport?.codingAgentAuthentication(workspaceId);
+    if (authentication) state.codingAgentAuthentication = authentication;
+  } catch {
+    state.codingAgentAuthentication = null;
+  }
+  render();
 }
 
 async function sendPrompt(form: HTMLFormElement, data: FormData): Promise<void> {
@@ -554,11 +622,17 @@ async function sendPrompt(form: HTMLFormElement, data: FormData): Promise<void> 
   const operation = active
     ? adapter.steer(sessionId, active.runId, text)
     : adapter.prompt(sessionId, text);
-  void operation.catch(error => {
-    state.promptDraft = text;
-    state.error = error instanceof Error ? error.message : String(error);
-    render();
-  });
+  const stopAuthenticationMonitor = monitorCodingAgentAuthentication(workspaceId);
+  void operation
+    .catch(error => {
+      state.promptDraft = text;
+      state.error = error instanceof Error ? error.message : String(error);
+      render();
+    })
+    .finally(async () => {
+      stopAuthenticationMonitor();
+      await refreshCodingAgentAuthentication(workspaceId);
+    });
 }
 
 async function stopRun(): Promise<void> {
@@ -648,6 +722,7 @@ function clearWorkspaceTools(): void {
   state.serviceLog = null;
   state.promptDraft = '';
   state.terminalDraft = '';
+  state.codingAgentAuthentication = null;
 }
 
 function activeRun(): { runId: string } | null {
@@ -856,6 +931,7 @@ function workspaceDetail(workspace: Workspace): string {
       <article><span>Runtime</span><strong>${workspace.activeRuntimeId ? '已分配' : '未创建'}</strong><small>${escapeHtml(workspace.activeRuntimeId ?? '—')}</small></article>
       <article><span>资源</span><strong>${workspace.spec.runtime.resources.cpuMillis / 1000} CPU · ${formatBytes(workspace.spec.runtime.resources.memoryBytes)}</strong><small>${workspace.spec.runtime.resources.workspaceDiskBytes > 0 ? `${formatBytes(workspace.spec.runtime.resources.workspaceDiskBytes)} 硬配额` : '磁盘不设硬配额'} · PID ${workspace.spec.runtime.resources.pidsLimit}</small></article>
     </div>
+    ${codingAgentAuthenticationCard()}
     <div class="workbench-grid">
       <section class="panel event-panel">
         <div class="panel-heading"><div><span class="eyebrow">Live stream</span><h3>${state.selectedSessionId ? 'Agent 对话' : '执行事件'}</h3></div><span class="live-indicator">${workspace.status === 'ready' ? '实时' : '暂停'}</span></div>
@@ -874,6 +950,25 @@ function workspaceDetail(workspace: Workspace): string {
       </div>
     </div>
     ${workspaceTools(workspace)}`;
+}
+
+function codingAgentAuthenticationCard(): string {
+  const authentication = state.codingAgentAuthentication;
+  if (!authentication || authentication.state === 'idle' || authentication.state === 'authenticated') return '';
+  const challenge = authentication.challenge;
+  if (challenge && authentication.state === 'awaiting_user') {
+    return `<section class="coding-agent-authentication" role="status">
+      <div><span class="eyebrow">Codex account</span><strong>登录 Codex 后开始编程</strong><p>${escapeHtml(challenge.message)}</p></div>
+      <div class="actions"><button type="button" data-action="accept-coding-agent-authentication">打开 ChatGPT 登录</button><button class="quiet" type="button" data-action="cancel-coding-agent-authentication">取消</button></div>
+    </section>`;
+  }
+  if (challenge && authentication.state === 'authenticating') {
+    return `<section class="coding-agent-authentication" role="status"><div><span class="eyebrow">Codex account</span><strong>等待 ChatGPT 确认登录</strong><p>${escapeHtml(challenge.message)}</p></div></section>`;
+  }
+  if (authentication.state === 'failed') {
+    return `<section class="coding-agent-authentication error" role="alert"><div><strong>Codex 登录失败</strong><p>${escapeHtml(authentication.error ?? '请重新新建 Session 发起登录。')}</p></div></section>`;
+  }
+  return '<section class="coding-agent-authentication" role="status"><div><strong>正在确认 Codex 登录…</strong><p>请在刚打开的 ChatGPT 页面完成登录，完成后会自动继续创建 Session。</p></div></section>';
 }
 
 function workspaceTools(workspace: Workspace): string {

@@ -295,3 +295,8 @@ dialog::backdrop { background: rgba(24, 30, 38, .38); backdrop-filter: blur(3px)
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
 }
+.coding-agent-authentication { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-bottom: 18px; padding: 16px 18px; border: 1px solid #b9d8ff; border-radius: 14px; background: #f3f8ff; }
+.coding-agent-authentication > div:first-child { display: grid; gap: 5px; }
+.coding-agent-authentication strong { color: #183153; }
+.coding-agent-authentication p { margin: 0; color: #52657d; }
+.coding-agent-authentication.error { border-color: #f2b8b5; background: #fff5f4; }

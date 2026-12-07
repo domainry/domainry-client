@@ -12,7 +12,10 @@ const repositoryBranch = process.env.DOMAINRY_E2E_REPOSITORY_BRANCH?.trim() || '
 const provider = process.env.DOMAINRY_E2E_PROVIDER?.trim() || 'openai';
 const providerModel = requiredEnvironment('DOMAINRY_E2E_PROVIDER_MODEL');
 const providerProtocol = process.env.DOMAINRY_E2E_PROVIDER_PROTOCOL?.trim() || 'openai';
-const providerSecrets = parseProviderSecrets(requiredEnvironment('DOMAINRY_E2E_PROVIDER_SECRETS_JSON'));
+const codingAgentProvider = process.env.DOMAINRY_E2E_CODING_AGENT_PROVIDER?.trim() || 'codex-acp';
+const providerSecrets = codingAgentProvider === 'codex-acp'
+  ? null
+  : parseProviderSecrets(requiredEnvironment('DOMAINRY_E2E_PROVIDER_SECRETS_JSON'));
 const repositoryUrl = publicRepositoryUrl(repositoryCloneUrl);
 const gitProviderEndpoint = process.env.DOMAINRY_E2E_GIT_PROVIDER_ENDPOINT?.trim() || repositoryUrl.origin;
 const engineerLogin = `engineer.e2e.${suffix.replaceAll('_', '.')}@example.com`;
@@ -172,6 +175,37 @@ async function runtime(path, init = {}) {
   const headers = new Headers(init.headers);
   headers.set('x-secret-key', route.access.token);
   return requestJson(`${route.endpoint.replace(/\/$/, '')}${path}`, { ...init, headers });
+}
+
+async function completeCodingAgentAuthentication(operation) {
+  if (codingAgentProvider !== 'codex-acp') return operation;
+  let complete = false;
+  operation.then(
+    () => { complete = true; },
+    () => { complete = true; },
+  );
+  let acceptedChallenge = '';
+  while (!complete) {
+    ensureWithinDeadline('Codex login');
+    const authentication = await runtime(
+      `/domainry/v1/workspaces/${encodeURIComponent(workspaceId)}/coding-agent/authentication`,
+    );
+    const challenge = authentication.challenge;
+    if (authentication.state === 'awaiting_user' && challenge?.challengeId !== acceptedChallenge) {
+      acceptedChallenge = challenge.challengeId;
+      process.stdout.write(`\nCodex 登录：${challenge.message}\n${challenge.url}\n\n`);
+      await runtime(
+        `/domainry/v1/workspaces/${encodeURIComponent(workspaceId)}/coding-agent/authentication`,
+        {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ challengeId: challenge.challengeId, decision: 'accept' }),
+        },
+      );
+    }
+    await delay(500);
+  }
+  return operation;
 }
 
 async function sign(privateKey, value, context, issuedAt) {
@@ -412,19 +446,21 @@ async function provisionEngineer() {
 }
 
 async function provisionModelAndBudget({ organizationId, engineerUserId }) {
-  const secret = await source('secret/secrets', {
-    name: `Domainry E2E Provider ${suffix}`,
-    kind: 'api_key',
-    scope: { purpose: 'model_provider' },
-    value: JSON.stringify(providerSecrets),
-  });
+  const secret = providerSecrets
+    ? await source('secret/secrets', {
+      name: `Domainry E2E Provider ${suffix}`,
+      kind: 'api_key',
+      scope: { purpose: 'model_provider' },
+      value: JSON.stringify(providerSecrets),
+    })
+    : null;
   const model = await source('model/models', {
     key: `domainry-e2e-${suffix}`,
     display_name: 'Domainry E2E Model',
     provider,
     provider_model: providerModel,
     protocol: providerProtocol,
-    credential_secret_id: secret.secret_id,
+    credential_secret_id: secret?.secret_id ?? '',
     context_window: positiveInteger(process.env.DOMAINRY_E2E_CONTEXT_WINDOW ?? '128000'),
     max_output_tokens: positiveInteger(process.env.DOMAINRY_E2E_MAX_OUTPUT_TOKENS ?? '8192'),
     input_micros_per_million: Number.parseInt(process.env.DOMAINRY_E2E_INPUT_MICROS ?? '0', 10),
@@ -650,11 +686,12 @@ async function main() {
   }
 
   const mobile = new MobileEventMonitor(mobilePrivateKey);
-  const session = await runtime(`/domainry/v1/workspaces/${encodeURIComponent(workspaceId)}/sessions`, {
+  const sessionOperation = runtime(`/domainry/v1/workspaces/${encodeURIComponent(workspaceId)}/sessions`, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ title: 'Domainry local acceptance', tags: { acceptance: 'local' } }),
   });
+  const session = await completeCodingAgentAuthentication(sessionOperation);
   const sessionId = String(session.sessionId);
   const conversationContext = await control(
     `/v1/workspaces/${encodeURIComponent(workspaceId)}/conversation-context`,

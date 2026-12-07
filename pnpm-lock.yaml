@@ -33,8 +33,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/core
       '@domainry/code-protocol':
-        specifier: https://github.com/domainry/domainry-code-protocol/releases/download/v2.7.0/domainry-code-protocol-2.7.0.tgz
-        version: https://github.com/domainry/domainry-code-protocol/releases/download/v2.7.0/domainry-code-protocol-2.7.0.tgz
+        specifier: https://github.com/domainry/domainry-code-protocol/releases/download/v2.8.0/domainry-code-protocol-2.8.0.tgz
+        version: https://github.com/domainry/domainry-code-protocol/releases/download/v2.8.0/domainry-code-protocol-2.8.0.tgz
       '@domainry/role-engineer':
         specifier: workspace:*
         version: link:../../packages/role-engineer
@@ -49,8 +49,8 @@ importers:
   packages/core:
     dependencies:
       '@domainry/code-protocol':
-        specifier: https://github.com/domainry/domainry-code-protocol/releases/download/v2.7.0/domainry-code-protocol-2.7.0.tgz
-        version: https://github.com/domainry/domainry-code-protocol/releases/download/v2.7.0/domainry-code-protocol-2.7.0.tgz
+        specifier: https://github.com/domainry/domainry-code-protocol/releases/download/v2.8.0/domainry-code-protocol-2.8.0.tgz
+        version: https://github.com/domainry/domainry-code-protocol/releases/download/v2.8.0/domainry-code-protocol-2.8.0.tgz
 
   packages/role-engineer:
     dependencies:
@@ -58,14 +58,14 @@ importers:
         specifier: workspace:*
         version: link:../core
       '@domainry/code-protocol':
-        specifier: https://github.com/domainry/domainry-code-protocol/releases/download/v2.7.0/domainry-code-protocol-2.7.0.tgz
-        version: https://github.com/domainry/domainry-code-protocol/releases/download/v2.7.0/domainry-code-protocol-2.7.0.tgz
+        specifier: https://github.com/domainry/domainry-code-protocol/releases/download/v2.8.0/domainry-code-protocol-2.8.0.tgz
+        version: https://github.com/domainry/domainry-code-protocol/releases/download/v2.8.0/domainry-code-protocol-2.8.0.tgz
 
 packages:
 
-  '@domainry/code-protocol@https://github.com/domainry/domainry-code-protocol/releases/download/v2.7.0/domainry-code-protocol-2.7.0.tgz':
-    resolution: {integrity: sha512-12UMXaEJt1P1nBhPnheFlsEOprHuruih5P1Zi61Ry8TcwGmtnuI1As1icL4tsOe5dZURraspxLCyxErAxqNPSw==, tarball: https://github.com/domainry/domainry-code-protocol/releases/download/v2.7.0/domainry-code-protocol-2.7.0.tgz}
-    version: 2.7.0
+  '@domainry/code-protocol@https://github.com/domainry/domainry-code-protocol/releases/download/v2.8.0/domainry-code-protocol-2.8.0.tgz':
+    resolution: {integrity: sha512-8/dS7ZiVI8UXdUYIzND8VXz9O6Tco8sEXsOEMU3EVSKxRsvMYnVWtmUZA656mbg0sdONFfzxzbD2lQSfC6S2tg==, tarball: https://github.com/domainry/domainry-code-protocol/releases/download/v2.8.0/domainry-code-protocol-2.8.0.tgz}
+    version: 2.8.0
 
   '@oxc-project/types@0.160.0':
     resolution: {integrity: sha512-gw4k9syEmnckbOgw2A2FU1TBDdX9hfwV9jEn/uio65pguPzwWiXQS3OIJDMEhv9m06tj9XiEe6RoD0YA+LgreA==}
@@ -440,7 +440,7 @@ packages:
 
 snapshots:
 
-  '@domainry/code-protocol@https://github.com/domainry/domainry-code-protocol/releases/download/v2.7.0/domainry-code-protocol-2.7.0.tgz': {}
+  '@domainry/code-protocol@https://github.com/domainry/domainry-code-protocol/releases/download/v2.8.0/domainry-code-protocol-2.8.0.tgz': {}
 
   '@oxc-project/types@0.160.0': {}
 
