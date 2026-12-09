@@ -1,8 +1,9 @@
-import type { WorkspaceConnection } from '@domainry/code-protocol';
+import type { WorkspaceConnection } from '@praxis/protocol';
+import { createRelayConnectionProof } from './device_identity.js';
 
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
-const keyContext = encoder.encode('domainry-relay-v1\0');
+const keyContext = encoder.encode('praxis-relay-http-v1\0');
 
 interface RelayHttpEnvelope {
   method: string;
@@ -22,13 +23,50 @@ type RelayHttpStreamFrame =
   | { frame: 'end' }
   | { frame: 'error'; data: { reason: string } };
 
+export type RelayConnectionRequestPort = (
+  endpoint: string,
+  connectionTicket: string,
+  body: Uint8Array,
+  signal?: AbortSignal,
+) => Promise<Response>;
+
+export const browserRelayConnectionRequest: RelayConnectionRequestPort = async (
+  endpoint,
+  connectionTicket,
+  body,
+  signal,
+) => {
+  const proof = await createRelayConnectionProof(connectionTicket, 'POST', endpoint);
+  return fetch(endpoint, {
+    method: 'POST',
+    cache: 'no-store',
+    credentials: 'omit',
+    redirect: 'error',
+    referrerPolicy: 'no-referrer',
+    headers: {
+      authorization: `Bearer ${connectionTicket}`,
+      dpop: proof,
+      'content-type': 'application/octet-stream',
+    },
+    body: ownedBuffer(body),
+    ...(signal ? { signal } : {}),
+  });
+};
+
 export async function relayHttpRequest(
   route: WorkspaceConnection,
   path: string,
   init: RequestInit,
-  fetcher: typeof fetch,
+  relayRequest: RelayConnectionRequestPort = browserRelayConnectionRequest,
 ): Promise<Response> {
   if (!route.relay) throw new Error('Workspace has no Relay route');
+  if (
+    route.relay.scope.runtimeId !== route.runtimeId ||
+    route.relay.scope.nodeId !== route.nodeId ||
+    route.relay.expiresAt <= Date.now()
+  ) {
+    throw new Error('Workspace Relay route is invalid or expired');
+  }
   const headers = new Headers(init.headers);
   const envelope: RelayHttpEnvelope = {
     method: init.method ?? 'GET',
@@ -42,24 +80,14 @@ export async function relayHttpRequest(
     0,
     encoder.encode(JSON.stringify(envelope)),
   );
-  const response = await fetcher(
-    relayUrl(
-      route.relay.endpoint,
-      `/v1/proxy/${encodeURIComponent(route.workspaceId)}/${encodeURIComponent(route.nodeId)}/${encodeURIComponent(route.runtimeId)}`,
-    ),
-    {
-      method: 'POST',
-      cache: 'no-store',
-      headers: {
-        authorization: `Bearer ${route.relay.ticket}`,
-        'content-type': 'application/octet-stream',
-      },
-      body: ownedBuffer(sealed),
-      ...(init.signal ? { signal: init.signal } : {}),
-    },
+  const response = await relayRequest(
+    route.relay.endpoint,
+    route.relay.connectionTicket,
+    sealed,
+    init.signal ?? undefined,
   );
   if (!response.ok) {
-    throw new Error(`Relay request failed (${response.status}): ${await response.text()}`);
+    throw new Error(`Relay request failed (${response.status})`);
   }
   if (!response.body) throw new Error('Relay returned an empty HTTP stream');
   const frames = relayFrameReader(response.body);
@@ -170,7 +198,7 @@ async function seal(
       {
         name: 'AES-GCM',
         iv: nonce,
-        additionalData: encoder.encode(`domainry-relay-v1:${direction}:${sequence}`),
+        additionalData: encoder.encode(`praxis-relay-http-v1:${direction}:${sequence}`),
       },
       await relayKey(token),
       ownedBuffer(plaintext),
@@ -193,7 +221,7 @@ async function open(
       {
         name: 'AES-GCM',
         iv: sealed.slice(8, 20),
-        additionalData: encoder.encode(`domainry-relay-v1:${direction}:${sequence}`),
+        additionalData: encoder.encode(`praxis-relay-http-v1:${direction}:${sequence}`),
       },
       await relayKey(token),
       sealed.slice(20),
@@ -210,10 +238,6 @@ async function relayKey(token: string): Promise<CryptoKey> {
     'encrypt',
     'decrypt',
   ]);
-}
-
-function relayUrl(base: string, path: string): string {
-  return new URL(path, `${base.replace(/\/$/, '')}/`).toString();
 }
 
 async function bodyBytes(body: BodyInit): Promise<Uint8Array> {

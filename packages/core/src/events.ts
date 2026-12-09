@@ -1,4 +1,4 @@
-import type { Run, WorkspaceEvent, WorkspaceId } from '@domainry/code-protocol';
+import type { Run, WorkspaceEvent, WorkspaceId } from '@praxis/protocol';
 import type { ClientStateStorage, NotificationPort, RuntimeTransport, Unsubscribe } from './types.js';
 import { ApprovalStore, RunStore, SessionStore } from './stores.js';
 

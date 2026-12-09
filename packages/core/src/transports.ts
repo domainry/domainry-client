@@ -1,19 +1,12 @@
 import type {
   ControlConfiguration,
   CodingAgentAuthentication,
-  CreateWorkspaceSnapshotRequest,
-  DeleteWorkspaceSnapshotRequest,
-  DeliveryEvidence,
-  DeliveryEvidenceRequest,
+  ConversationContentBlock,
+  ConversationRunAccepted,
   NodeList,
   ResolveApprovalCommand,
   ResolveApprovalResult,
   ResolveCodingAgentAuthenticationRequest,
-  RuntimeConversationAccess,
-  Snapshot,
-  SnapshotCommandAccepted,
-  SnapshotId,
-  SnapshotList,
   TrustedApprovalRequest,
   WorkspaceCommand,
   WorkspaceCommandResult,
@@ -29,11 +22,22 @@ import type {
   WorkspaceServiceLog,
   WorkspaceTerminalCommand,
   WorkspaceTerminalResult,
-} from '@domainry/code-protocol';
-import type { RuntimeTransport, Unsubscribe } from './types.js';
-import { relayHttpRequest } from './relay.js';
+} from '@praxis/protocol';
+import type {
+  ExecutionEvidence,
+  ExecutionEvidenceRequest,
+  RuntimeTransport,
+  Unsubscribe,
+} from './types.js';
+import { relayProofKeyThumbprint } from './device_identity.js';
+import {
+  browserRelayConnectionRequest,
+  relayHttpRequest,
+  type RelayConnectionRequestPort,
+} from './relay.js';
 
 export type FetchPort = typeof fetch;
+export type RelayProofKeyThumbprintPort = () => Promise<string>;
 
 export type ConsoleSession = {
   accessToken: string;
@@ -69,8 +73,8 @@ export class ControlPlaneClient {
 
   constructor(
     private readonly baseUrl: string,
-    private readonly deviceId: () => string,
     private readonly fetcher: FetchPort = fetch,
+    private readonly relayProofKey: RelayProofKeyThumbprintPort = relayProofKeyThumbprint,
   ) {}
 
   setSession(session: ConsoleSession | null): void {
@@ -78,9 +82,13 @@ export class ControlPlaneClient {
   }
 
   workspaceCommand(command: WorkspaceCommand): Promise<WorkspaceCommandResult> {
+    const headers = new Headers({ 'content-type': 'application/json' });
+    if (command.command !== 'get' && command.command !== 'list') {
+      headers.set('idempotency-key', command.params.commandId);
+    }
     return this.codeRequest('/v1/workspaces/command', {
       method: 'POST',
-      headers: { 'content-type': 'application/json' },
+      headers,
       body: JSON.stringify(command),
     });
   }
@@ -131,54 +139,50 @@ export class ControlPlaneClient {
     );
   }
 
-  workspaceConnection(workspaceId: WorkspaceId): Promise<WorkspaceConnection> {
-    return this.codeRequest(`/v1/workspaces/${encodeURIComponent(workspaceId)}/connection`);
+  async workspaceConnection(workspaceId: WorkspaceId): Promise<WorkspaceConnection> {
+    return this.codeRequest(`/v1/workspaces/${encodeURIComponent(workspaceId)}/connection`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ proofKeyThumbprint: await this.relayProofKey() }),
+    });
   }
 
-  workspaceConversationContext(workspaceId: WorkspaceId): Promise<RuntimeConversationAccess> {
+  promptConversation(
+    workspaceId: WorkspaceId,
+    sessionId: string,
+    messageId: string,
+    content: ConversationContentBlock[],
+  ): Promise<ConversationRunAccepted> {
     return this.codeRequest(
-      `/v1/workspaces/${encodeURIComponent(workspaceId)}/conversation-context`,
-    );
-  }
-
-  snapshots(workspaceId: WorkspaceId): Promise<SnapshotList> {
-    return this.codeRequest(`/v1/workspaces/${encodeURIComponent(workspaceId)}/snapshots`);
-  }
-
-  snapshot(workspaceId: WorkspaceId, snapshotId: SnapshotId): Promise<Snapshot> {
-    return this.codeRequest(
-      `/v1/workspaces/${encodeURIComponent(workspaceId)}/snapshots/${encodeURIComponent(snapshotId)}`,
-    );
-  }
-
-  createSnapshot(request: CreateWorkspaceSnapshotRequest): Promise<SnapshotCommandAccepted> {
-    return this.codeRequest(
-      `/v1/workspaces/${encodeURIComponent(request.workspaceId)}/snapshots`,
+      `/v1/workspaces/${encodeURIComponent(workspaceId)}/sessions/${encodeURIComponent(sessionId)}/runs`,
       {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify(request),
+        body: JSON.stringify({ messageId, content }),
       },
     );
   }
 
-  deleteSnapshot(request: DeleteWorkspaceSnapshotRequest): Promise<SnapshotCommandAccepted> {
+  steerConversation(
+    workspaceId: WorkspaceId,
+    sessionId: string,
+    runId: string,
+    messageId: string,
+    content: ConversationContentBlock[],
+  ): Promise<ConversationRunAccepted> {
     return this.codeRequest(
-      `/v1/workspaces/${encodeURIComponent(request.workspaceId)}/snapshots/${encodeURIComponent(request.snapshotId)}`,
+      `/v1/workspaces/${encodeURIComponent(workspaceId)}/sessions/${encodeURIComponent(sessionId)}/runs/${encodeURIComponent(runId)}/steer`,
       {
-        method: 'DELETE',
+        method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify(request),
+        body: JSON.stringify({ messageId, expectedRunId: runId, content }),
       },
     );
   }
 
   private codeRequest<T>(path: string, init?: RequestInit): Promise<T> {
-    const deviceId = this.deviceId().trim();
-    if (!deviceId) throw new Error('当前安装尚未登记到 Domainry Console');
     const headers = new Headers(init?.headers);
-    headers.set('x-domainry-device-id', deviceId);
-    if (init?.method && init.method !== 'GET' && !headers.has('idempotency-key')) {
+    if (path !== '/v1/workspaces/command' && init?.method && init.method !== 'GET' && !headers.has('idempotency-key')) {
       headers.set('idempotency-key', `code-${crypto.randomUUID()}`);
     }
     return this.request(`/api/code${path}`, { ...init, headers });
@@ -193,11 +197,10 @@ export class ControlPlaneClient {
     const headers = new Headers(init?.headers);
     headers.set('accept', 'application/json');
     headers.set('authorization', `Bearer ${this.session.accessToken}`);
-    headers.set('x-tenant-id', this.session.tenantId);
     const response = await this.fetcher(joinUrl(this.baseUrl, path), {
       cache: 'no-store',
       ...init,
-      credentials: 'include',
+      credentials: 'omit',
       headers,
     });
     if (!response.ok) throw new Error(`Console request failed (${response.status}): ${await response.text()}`);
@@ -225,6 +228,7 @@ export class RuntimeHttpTransport implements RuntimeTransport {
   constructor(
     private readonly connection: (workspaceId: WorkspaceId) => Promise<WorkspaceConnection>,
     private readonly fetcher: FetchPort = fetch,
+    private readonly relayRequest: RelayConnectionRequestPort = browserRelayConnectionRequest,
   ) {}
 
   async listEvents(
@@ -239,7 +243,7 @@ export class RuntimeHttpTransport implements RuntimeTransport {
     });
     return this.runtimeRequest(
       route,
-      `/domainry/v1/workspaces/${encodeURIComponent(workspaceId)}/events?${query}`,
+      `/praxis/v1/workspaces/${encodeURIComponent(workspaceId)}/events?${query}`,
     );
   }
 
@@ -263,7 +267,7 @@ export class RuntimeHttpTransport implements RuntimeTransport {
     const route = await this.connection(workspaceId);
     return this.runtimeRequest(
       route,
-      `/domainry/v1/approvals/${encodeURIComponent(command.approvalId)}/resolve`,
+      `/praxis/v1/workspaces/${encodeURIComponent(workspaceId)}/approvals/${encodeURIComponent(command.approvalId)}/resolve`,
       {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
@@ -278,7 +282,7 @@ export class RuntimeHttpTransport implements RuntimeTransport {
     const route = await this.connection(workspaceId);
     return this.runtimeRequest(
       route,
-      `/domainry/v1/workspaces/${encodeURIComponent(workspaceId)}/coding-agent/authentication`,
+      `/praxis/v1/workspaces/${encodeURIComponent(workspaceId)}/coding-agent/authentication`,
     );
   }
 
@@ -289,7 +293,7 @@ export class RuntimeHttpTransport implements RuntimeTransport {
     const route = await this.connection(workspaceId);
     return this.runtimeRequest(
       route,
-      `/domainry/v1/workspaces/${encodeURIComponent(workspaceId)}/coding-agent/authentication`,
+      `/praxis/v1/workspaces/${encodeURIComponent(workspaceId)}/coding-agent/authentication`,
       {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
@@ -298,11 +302,34 @@ export class RuntimeHttpTransport implements RuntimeTransport {
     );
   }
 
-  async deliveryEvidence(request: DeliveryEvidenceRequest): Promise<DeliveryEvidence> {
+  async forwardCodingAgentAuthenticationCallback(
+    workspaceId: WorkspaceId,
+    rawQuery: string,
+  ): Promise<string> {
+    if (!rawQuery || rawQuery.includes('#')) {
+      throw new Error('Codex OAuth callback query is invalid');
+    }
+    const route = await this.connection(workspaceId);
+    const response = await this.runtimeResponse(
+      route,
+      `/praxis/v1/workspaces/${encodeURIComponent(workspaceId)}/coding-agent/authentication/callback`,
+      {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ rawQuery }),
+      },
+    );
+    if (!response.ok) {
+      throw new Error(`Runtime request failed (${response.status}): ${await response.text()}`);
+    }
+    return response.text();
+  }
+
+  async executionEvidence(request: ExecutionEvidenceRequest): Promise<ExecutionEvidence> {
     const route = await this.connection(request.workspaceId);
     return this.runtimeRequest(
       route,
-      `/domainry/v1/workspaces/${encodeURIComponent(request.workspaceId)}/sessions/${encodeURIComponent(request.sessionId)}/runs/${encodeURIComponent(request.expectedRunId)}/delivery-evidence`,
+      `/praxis/v1/workspaces/${encodeURIComponent(request.workspaceId)}/sessions/${encodeURIComponent(request.sessionId)}/runs/${encodeURIComponent(request.expectedRunId)}/execution-evidence`,
     );
   }
 
@@ -314,7 +341,7 @@ export class RuntimeHttpTransport implements RuntimeTransport {
     const query = new URLSearchParams({ path });
     return this.runtimeRequest(
       route,
-      `/domainry/v1/workspaces/${encodeURIComponent(workspaceId)}/files?${query}`,
+      `/praxis/v1/workspaces/${encodeURIComponent(workspaceId)}/files?${query}`,
     );
   }
 
@@ -323,7 +350,7 @@ export class RuntimeHttpTransport implements RuntimeTransport {
     const query = new URLSearchParams({ path });
     return this.runtimeRequest(
       route,
-      `/domainry/v1/workspaces/${encodeURIComponent(workspaceId)}/file?${query}`,
+      `/praxis/v1/workspaces/${encodeURIComponent(workspaceId)}/file?${query}`,
     );
   }
 
@@ -331,7 +358,7 @@ export class RuntimeHttpTransport implements RuntimeTransport {
     const route = await this.connection(workspaceId);
     return this.runtimeRequest(
       route,
-      `/domainry/v1/workspaces/${encodeURIComponent(workspaceId)}/diff`,
+      `/praxis/v1/workspaces/${encodeURIComponent(workspaceId)}/diff`,
     );
   }
 
@@ -339,7 +366,7 @@ export class RuntimeHttpTransport implements RuntimeTransport {
     const route = await this.connection(workspaceId);
     return this.runtimeRequest(
       route,
-      `/domainry/v1/workspaces/${encodeURIComponent(workspaceId)}/git`,
+      `/praxis/v1/workspaces/${encodeURIComponent(workspaceId)}/git`,
     );
   }
 
@@ -347,7 +374,7 @@ export class RuntimeHttpTransport implements RuntimeTransport {
     const route = await this.connection(workspaceId);
     return this.runtimeRequest(
       route,
-      `/domainry/v1/workspaces/${encodeURIComponent(workspaceId)}/pull-request`,
+      `/praxis/v1/workspaces/${encodeURIComponent(workspaceId)}/pull-request`,
     );
   }
 
@@ -355,7 +382,7 @@ export class RuntimeHttpTransport implements RuntimeTransport {
     const route = await this.connection(workspaceId);
     return this.runtimeRequest(
       route,
-      `/domainry/v1/workspaces/${encodeURIComponent(workspaceId)}/logs`,
+      `/praxis/v1/workspaces/${encodeURIComponent(workspaceId)}/logs`,
     );
   }
 
@@ -366,7 +393,7 @@ export class RuntimeHttpTransport implements RuntimeTransport {
     const route = await this.connection(workspaceId);
     return this.runtimeRequest(
       route,
-      `/domainry/v1/workspaces/${encodeURIComponent(workspaceId)}/terminal`,
+      `/praxis/v1/workspaces/${encodeURIComponent(workspaceId)}/terminal`,
       {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
@@ -385,7 +412,7 @@ export class RuntimeHttpTransport implements RuntimeTransport {
     const query = new URLSearchParams({
       afterSequence: String(afterSequence),
     });
-    const path = `/domainry/v1/workspaces/${encodeURIComponent(workspaceId)}/events/stream?${query}`;
+    const path = `/praxis/v1/workspaces/${encodeURIComponent(workspaceId)}/events/stream?${query}`;
     const init = {
       cache: 'no-store' as const,
       headers: { accept: 'text/event-stream' },
@@ -393,7 +420,7 @@ export class RuntimeHttpTransport implements RuntimeTransport {
     };
     let response: Response;
     if (route.relay && this.relayRuntimes.has(route.runtimeId)) {
-      response = await relayHttpRequest(route, path, init, this.fetcher);
+      response = await relayHttpRequest(route, path, init, this.relayRequest);
     } else try {
       const headers = new Headers(init.headers);
       headers.set('x-secret-key', route.access.token);
@@ -404,7 +431,7 @@ export class RuntimeHttpTransport implements RuntimeTransport {
     } catch (error) {
       if (!route.relay || signal.aborted) throw error;
       this.relayRuntimes.add(route.runtimeId);
-      response = await relayHttpRequest(route, path, init, this.fetcher);
+      response = await relayHttpRequest(route, path, init, this.relayRequest);
     }
     if (!response.ok || !response.body) {
       throw new Error(`Runtime event stream failed (${response.status}): ${await response.text()}`);
@@ -421,12 +448,18 @@ export class RuntimeHttpTransport implements RuntimeTransport {
     path: string,
     init: RequestInit = {},
   ): Promise<T> {
+    const response = await this.runtimeResponse(route, path, init);
+    if (!response.ok) throw new Error(`Runtime request failed (${response.status}): ${await response.text()}`);
+    return response.json() as Promise<T>;
+  }
+
+  private async runtimeResponse(
+    route: WorkspaceConnection,
+    path: string,
+    init: RequestInit = {},
+  ): Promise<Response> {
     if (route.relay && this.relayRuntimes.has(route.runtimeId)) {
-      const response = await relayHttpRequest(route, path, init, this.fetcher);
-      if (!response.ok) {
-        throw new Error(`Runtime request failed (${response.status}): ${await response.text()}`);
-      }
-      return response.json() as Promise<T>;
+      return relayHttpRequest(route, path, init, this.relayRequest);
     }
     const headers = new Headers(init.headers);
     headers.set('x-secret-key', route.access.token);
@@ -440,10 +473,9 @@ export class RuntimeHttpTransport implements RuntimeTransport {
     } catch (error) {
       if (!route.relay) throw error;
       this.relayRuntimes.add(route.runtimeId);
-      response = await relayHttpRequest(route, path, init, this.fetcher);
+      response = await relayHttpRequest(route, path, init, this.relayRequest);
     }
-    if (!response.ok) throw new Error(`Runtime request failed (${response.status}): ${await response.text()}`);
-    return response.json() as Promise<T>;
+    return response;
   }
 }
 

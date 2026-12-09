@@ -3,12 +3,15 @@ import type {
   ConversationRunAccepted,
   ConversationSession,
   ConversationSessionList,
-  RuntimeConversationAccess,
   SessionId,
   WorkspaceConnection,
   WorkspaceId,
-} from '@domainry/code-protocol';
-import { relayHttpRequest } from './relay.js';
+} from '@praxis/protocol';
+import {
+  browserRelayConnectionRequest,
+  relayHttpRequest,
+  type RelayConnectionRequestPort,
+} from './relay.js';
 import type { AgentSessionAdapter, AgentSessionSummary } from './types.js';
 
 export interface PendingConversationMessage {
@@ -22,23 +25,38 @@ export interface PendingConversationMessageStore {
   remove(key: string): Promise<void>;
 }
 
+export interface ConversationCommandPort {
+  promptConversation(
+    workspaceId: WorkspaceId,
+    sessionId: SessionId,
+    messageId: string,
+    content: ConversationContentBlock[],
+  ): Promise<ConversationRunAccepted>;
+  steerConversation(
+    workspaceId: WorkspaceId,
+    sessionId: SessionId,
+    runId: string,
+    messageId: string,
+    content: ConversationContentBlock[],
+  ): Promise<ConversationRunAccepted>;
+}
+
 export class WorkspaceHttpSessionAdapter implements AgentSessionAdapter {
   private readonly relayRuntimes = new Set<string>();
 
   constructor(
     private readonly workspaceId: WorkspaceId,
     private readonly route: (workspaceId: WorkspaceId) => Promise<WorkspaceConnection>,
-    private readonly conversation: (
-      workspaceId: WorkspaceId,
-    ) => Promise<RuntimeConversationAccess>,
+    private readonly conversation: ConversationCommandPort,
     private readonly pendingMessages: PendingConversationMessageStore,
     private readonly fetcher: typeof fetch = fetch,
+    private readonly relayRequest: RelayConnectionRequestPort = browserRelayConnectionRequest,
   ) {}
 
   async listSessions(workspaceId: WorkspaceId): Promise<readonly AgentSessionSummary[]> {
     this.assertWorkspace(workspaceId);
     const response = await this.request<ConversationSessionList>(
-      `/domainry/v1/workspaces/${encodeURIComponent(workspaceId)}/sessions`,
+      `/praxis/v1/workspaces/${encodeURIComponent(workspaceId)}/sessions`,
     );
     return response.sessions.map(sessionSummary);
   }
@@ -46,7 +64,7 @@ export class WorkspaceHttpSessionAdapter implements AgentSessionAdapter {
   async startSession(workspaceId: WorkspaceId): Promise<SessionId> {
     this.assertWorkspace(workspaceId);
     const session = await this.request<ConversationSession>(
-      `/domainry/v1/workspaces/${encodeURIComponent(workspaceId)}/sessions`,
+      `/praxis/v1/workspaces/${encodeURIComponent(workspaceId)}/sessions`,
       {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
@@ -61,17 +79,11 @@ export class WorkspaceHttpSessionAdapter implements AgentSessionAdapter {
     const key = this.pendingMessageKey('prompt', sessionId);
     const pending = await this.pendingMessage(key, content);
     try {
-      await this.request<ConversationRunAccepted>(
-        this.runCollectionPath(sessionId),
-        {
-          method: 'POST',
-          headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({
-            messageId: pending.messageId,
-            conversationContext: await this.conversationContext(),
-            content,
-          }),
-        },
+      await this.conversation.promptConversation(
+        this.workspaceId,
+        sessionId,
+        pending.messageId,
+        content,
       );
       await this.pendingMessages.remove(key);
     } catch (error) {
@@ -85,18 +97,12 @@ export class WorkspaceHttpSessionAdapter implements AgentSessionAdapter {
     const key = this.pendingMessageKey('steer', sessionId, runId);
     const pending = await this.pendingMessage(key, content);
     try {
-      await this.request<ConversationRunAccepted>(
-        `${this.runCollectionPath(sessionId)}/${encodeURIComponent(runId)}/steer`,
-        {
-          method: 'POST',
-          headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({
-            messageId: pending.messageId,
-            conversationContext: await this.conversationContext(),
-            expectedRunId: runId,
-            content,
-          }),
-        },
+      await this.conversation.steerConversation(
+        this.workspaceId,
+        sessionId,
+        runId,
+        pending.messageId,
+        content,
       );
       await this.pendingMessages.remove(key);
     } catch (error) {
@@ -119,21 +125,13 @@ export class WorkspaceHttpSessionAdapter implements AgentSessionAdapter {
   close(): void {}
 
   private runCollectionPath(sessionId: SessionId): string {
-    return `/domainry/v1/workspaces/${encodeURIComponent(this.workspaceId)}/sessions/${encodeURIComponent(sessionId)}/runs`;
+    return `/praxis/v1/workspaces/${encodeURIComponent(this.workspaceId)}/sessions/${encodeURIComponent(sessionId)}/runs`;
   }
 
   private assertWorkspace(workspaceId: WorkspaceId): void {
     if (workspaceId !== this.workspaceId) {
       throw new Error('AgentSessionAdapter cannot cross Workspace boundaries');
     }
-  }
-
-  private async conversationContext(): Promise<string> {
-    const access = await this.conversation(this.workspaceId);
-    if (!access.token.trim()) {
-      throw new Error('Workspace has no signed Conversation context');
-    }
-    return access.token;
   }
 
   private pendingMessageKey(
@@ -165,7 +163,7 @@ export class WorkspaceHttpSessionAdapter implements AgentSessionAdapter {
     const route = await this.route(this.workspaceId);
     let response: Response;
     if (route.relay && this.relayRuntimes.has(route.runtimeId)) {
-      response = await relayHttpRequest(route, path, init, this.fetcher);
+      response = await relayHttpRequest(route, path, init, this.relayRequest);
     } else {
       const headers = new Headers(init.headers);
       headers.set('x-secret-key', route.access.token);
@@ -178,7 +176,7 @@ export class WorkspaceHttpSessionAdapter implements AgentSessionAdapter {
       } catch (error) {
         if (!route.relay) throw error;
         this.relayRuntimes.add(route.runtimeId);
-        response = await relayHttpRequest(route, path, init, this.fetcher);
+        response = await relayHttpRequest(route, path, init, this.relayRequest);
       }
     }
     if (!response.ok) {

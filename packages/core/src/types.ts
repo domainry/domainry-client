@@ -1,12 +1,11 @@
 import type {
   ApprovalRequest,
   CodingAgentAuthentication,
-  DeliveryEvidence,
-  DeliveryEvidenceRequest,
   ResolveApprovalCommand,
   ResolveApprovalResult,
   ResolveCodingAgentAuthenticationRequest,
   Run,
+  RunId,
   SessionId,
   WorkspaceEvent,
   WorkspaceEventBatch,
@@ -19,9 +18,48 @@ import type {
   WorkspaceServiceLog,
   WorkspaceTerminalCommand,
   WorkspaceTerminalResult,
-} from '@domainry/code-protocol';
+} from '@praxis/protocol';
 
 export type Unsubscribe = () => void;
+
+export interface ExecutionEvidenceRequest {
+  workspaceId: WorkspaceId;
+  sessionId: SessionId;
+  expectedRunId: RunId;
+}
+
+export interface ExecutionRepositoryFact {
+  branch?: string;
+  head?: string;
+  clean: boolean;
+  observedChangeCount: number;
+}
+
+export interface ExecutionPullRequestFact {
+  number: number;
+  title: string;
+  state: string;
+  url: string;
+  isDraft: boolean;
+  headRefName: string;
+  baseRefName: string;
+}
+
+export interface ExecutionPullRequestObservation {
+  provider: string;
+  pullRequest?: ExecutionPullRequestFact;
+}
+
+export interface ExecutionEvidence {
+  contractVersion: 'praxis-code-execution-evidence-v1';
+  workspaceId: WorkspaceId;
+  sessionId: SessionId;
+  runId: RunId;
+  runStatus: 'completed' | 'failed' | 'cancelled';
+  observedAt: number;
+  repository: ExecutionRepositoryFact;
+  pullRequest: ExecutionPullRequestObservation;
+}
 
 export interface RuntimeTransport {
   listEvents(workspaceId: WorkspaceId, afterSequence: number, limit: number): Promise<WorkspaceEventBatch>;
@@ -40,7 +78,7 @@ export interface RuntimeTransport {
     workspaceId: WorkspaceId,
     request: ResolveCodingAgentAuthenticationRequest,
   ): Promise<CodingAgentAuthentication>;
-  deliveryEvidence(request: DeliveryEvidenceRequest): Promise<DeliveryEvidence>;
+  executionEvidence(request: ExecutionEvidenceRequest): Promise<ExecutionEvidence>;
   listFiles(workspaceId: WorkspaceId, path: string): Promise<WorkspaceDirectoryListing>;
   readFile(workspaceId: WorkspaceId, path: string): Promise<WorkspaceFileContent>;
   diff(workspaceId: WorkspaceId): Promise<WorkspaceDiff>;

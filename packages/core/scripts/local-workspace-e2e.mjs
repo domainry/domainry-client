@@ -1,5 +1,7 @@
-import { PROTOCOL_VERSION as DOMAINRY_PROTOCOL_VERSION } from '@domainry/code-protocol';
+import { PROTOCOL_VERSION as PRAXIS_PROTOCOL_VERSION } from '@praxis/protocol';
+import { spawn } from 'node:child_process';
 import { webcrypto } from 'node:crypto';
+import { createServer } from 'node:http';
 
 const consoleUrl = (process.env.DOMAINRY_CONSOLE_URL ?? 'http://127.0.0.1:31800').replace(/\/$/, '');
 const consoleLogin = process.env.DOMAINRY_CONSOLE_LOGIN?.trim() || 'admin@example.com';
@@ -10,9 +12,12 @@ const suffix = `${startedAt}_${Math.random().toString(16).slice(2)}`;
 const repositoryCloneUrl = requiredEnvironment('DOMAINRY_E2E_REPOSITORY_CLONE_URL');
 const repositoryBranch = process.env.DOMAINRY_E2E_REPOSITORY_BRANCH?.trim() || 'main';
 const provider = process.env.DOMAINRY_E2E_PROVIDER?.trim() || 'openai';
-const providerModel = requiredEnvironment('DOMAINRY_E2E_PROVIDER_MODEL');
 const providerProtocol = process.env.DOMAINRY_E2E_PROVIDER_PROTOCOL?.trim() || 'openai';
 const codingAgentProvider = process.env.DOMAINRY_E2E_CODING_AGENT_PROVIDER?.trim() || 'codex-acp';
+const providerModel = process.env.DOMAINRY_E2E_PROVIDER_MODEL?.trim()
+  || (codingAgentProvider === 'codex-acp'
+    ? 'current'
+    : requiredEnvironment('DOMAINRY_E2E_PROVIDER_MODEL'));
 const providerSecrets = codingAgentProvider === 'codex-acp'
   ? null
   : parseProviderSecrets(requiredEnvironment('DOMAINRY_E2E_PROVIDER_SECRETS_JSON'));
@@ -121,7 +126,7 @@ async function login(loginName, password) {
     },
     body: JSON.stringify({ login: loginName, password }),
   });
-  if (!session.access_token || !session.tenant_id || !session.user?.id) {
+  if (!session.access_token || !session.tenant_id || !session.user?.user_id) {
     throw new Error(`Console returned an invalid Identity session: ${JSON.stringify(session)}`);
   }
   return session;
@@ -177,6 +182,99 @@ async function runtime(path, init = {}) {
   return requestJson(`${route.endpoint.replace(/\/$/, '')}${path}`, { ...init, headers });
 }
 
+async function runtimeResponse(path, init = {}) {
+  const route = await connection();
+  const headers = new Headers(init.headers);
+  headers.set('x-secret-key', route.access.token);
+  return fetch(`${route.endpoint.replace(/\/$/, '')}${path}`, {
+    cache: 'no-store',
+    ...init,
+    headers,
+  });
+}
+
+async function completeCodexBrowserOAuth(challenge) {
+  const authorizationUrl = new URL(challenge.url);
+  if (
+    authorizationUrl.protocol !== 'https:'
+    || authorizationUrl.hostname !== 'auth.openai.com'
+    || authorizationUrl.searchParams.get('redirect_uri') !== 'http://127.0.0.1:1455/auth/callback'
+  ) {
+    throw new Error('Codex returned an invalid browser OAuth authorization URL');
+  }
+
+  let complete;
+  const completed = new Promise((resolve, reject) => {
+    complete = { resolve, reject };
+  });
+  const server = createServer(async (request, response) => {
+    try {
+      const callback = new URL(request.url ?? '/', 'http://127.0.0.1:1455');
+      if (request.method !== 'GET' || callback.pathname !== '/auth/callback' || !callback.search) {
+        response.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' });
+        response.end('Not found');
+        return;
+      }
+      const upstream = await runtimeResponse(
+        `/praxis/v1/workspaces/${encodeURIComponent(workspaceId)}/coding-agent/authentication/callback`,
+        {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ rawQuery: callback.search.slice(1) }),
+        },
+      );
+      const body = await upstream.text();
+      response.writeHead(upstream.status, {
+        'content-type': upstream.headers.get('content-type') ?? 'text/html; charset=utf-8',
+        'content-length': Buffer.byteLength(body),
+        'cache-control': 'no-store',
+      });
+      response.end(body);
+      if (!upstream.ok) throw new Error(`Codex OAuth callback failed (${upstream.status}): ${body}`);
+      complete.resolve();
+    } catch (error) {
+      complete.reject(error);
+    } finally {
+      server.close();
+    }
+  });
+  server.on('error', error => complete.reject(error));
+  await new Promise((resolve, reject) => {
+    server.listen(1455, '127.0.0.1', resolve);
+    server.once('error', reject);
+  });
+
+  process.stdout.write(`\nCodex 浏览器 OAuth：${challenge.message}\n${challenge.url}\n\n`);
+  openDefaultBrowser(challenge.url);
+  const timer = setTimeout(
+    () => complete.reject(new Error('Codex browser OAuth callback timed out')),
+    Math.max(1, deadline() - Date.now()),
+  );
+  try {
+    await completed;
+  } finally {
+    clearTimeout(timer);
+    server.close();
+  }
+}
+
+function openDefaultBrowser(url) {
+  let command;
+  let args;
+  if (process.platform === 'darwin') {
+    command = '/usr/bin/open';
+    args = [url];
+  } else if (process.platform === 'win32') {
+    command = 'cmd';
+    args = ['/C', 'start', '', url];
+  } else {
+    command = 'xdg-open';
+    args = [url];
+  }
+  const child = spawn(command, args, { detached: true, stdio: 'ignore' });
+  child.unref();
+}
+
 async function completeCodingAgentAuthentication(operation) {
   if (codingAgentProvider !== 'codex-acp') return operation;
   let complete = false;
@@ -188,20 +286,24 @@ async function completeCodingAgentAuthentication(operation) {
   while (!complete) {
     ensureWithinDeadline('Codex login');
     const authentication = await runtime(
-      `/domainry/v1/workspaces/${encodeURIComponent(workspaceId)}/coding-agent/authentication`,
+      `/praxis/v1/workspaces/${encodeURIComponent(workspaceId)}/coding-agent/authentication`,
     );
     const challenge = authentication.challenge;
     if (authentication.state === 'awaiting_user' && challenge?.challengeId !== acceptedChallenge) {
       acceptedChallenge = challenge.challengeId;
-      process.stdout.write(`\nCodex 登录：${challenge.message}\n${challenge.url}\n\n`);
-      await runtime(
-        `/domainry/v1/workspaces/${encodeURIComponent(workspaceId)}/coding-agent/authentication`,
-        {
-          method: 'POST',
-          headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ challengeId: challenge.challengeId, decision: 'accept' }),
-        },
-      );
+      if (authentication.method === 'chat-gpt') {
+        await completeCodexBrowserOAuth(challenge);
+      } else {
+        process.stdout.write(`\nCodex 登录：${challenge.message}\n${challenge.url}\n\n`);
+        await runtime(
+          `/praxis/v1/workspaces/${encodeURIComponent(workspaceId)}/coding-agent/authentication`,
+          {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ challengeId: challenge.challengeId, decision: 'accept' }),
+          },
+        );
+      }
     }
     await delay(500);
   }
@@ -272,7 +374,7 @@ async function approveFromMobile(privateKey, approval) {
   const proof = { workspaceId, command };
   const authentication = {
     issuedAt,
-    signature: await sign(privateKey, proof, 'domainry-trusted-approval-v1', issuedAt),
+    signature: await sign(privateKey, proof, 'praxis-trusted-approval-v1', issuedAt),
   };
   const result = await control(
     `/v1/workspaces/${encodeURIComponent(workspaceId)}/approvals/${encodeURIComponent(approval.approvalId)}/resolve`,
@@ -312,7 +414,7 @@ class MobileEventMonitor {
   async poll() {
     const query = new URLSearchParams({ afterSequence: String(this.afterSequence), limit: '200' });
     const batch = await runtime(
-      `/domainry/v1/workspaces/${encodeURIComponent(workspaceId)}/events?${query}`,
+      `/praxis/v1/workspaces/${encodeURIComponent(workspaceId)}/events?${query}`,
     );
     let expected = this.afterSequence + 1;
     for (const event of batch.events) {
@@ -347,7 +449,7 @@ async function replayEvents(label, initialSequence = 0) {
   for (;;) {
     const query = new URLSearchParams({ afterSequence: String(afterSequence), limit: '200' });
     const batch = await runtime(
-      `/domainry/v1/workspaces/${encodeURIComponent(workspaceId)}/events?${query}`,
+      `/praxis/v1/workspaces/${encodeURIComponent(workspaceId)}/events?${query}`,
     );
     let expected = afterSequence + 1;
     for (const event of batch.events) {
@@ -365,8 +467,7 @@ async function replayEvents(label, initialSequence = 0) {
 async function provisionEngineer() {
   const users = await console('/api/identity/users', {}, administratorSession);
   const administrator = users.find(user =>
-    user.user_id === administratorSession.user.id ||
-    user.id === administratorSession.user.id ||
+    user.user_id === administratorSession.user.user_id ||
     user.email === administratorSession.user.email,
   );
   const organizationId = administrator?.org_id?.trim();
@@ -552,6 +653,8 @@ async function provisionEnvironment({ node, organizationId, modelId, budgetId })
         workspaceDiskBytes: 0,
         pidsLimit: 512,
       },
+      codingAgentProvider,
+      codingAgentMode: 'approve',
       requestedModelId: modelId,
       toolIds: [],
       networkPolicy: 'runtime_default',
@@ -646,9 +749,9 @@ async function main() {
     configuration.protocolVersion.minor,
     configuration.protocolVersion.patch,
   ].join('.');
-  if (configuredProtocol !== DOMAINRY_PROTOCOL_VERSION) {
+  if (configuredProtocol !== PRAXIS_PROTOCOL_VERSION) {
     throw new Error(
-      `expected Domainry protocol ${DOMAINRY_PROTOCOL_VERSION}, received ${configuredProtocol}`,
+      `expected Praxis protocol ${PRAXIS_PROTOCOL_VERSION}, received ${configuredProtocol}`,
     );
   }
   let node;
@@ -668,7 +771,7 @@ async function main() {
   if (start.result !== 'accepted') throw new Error(`Workspace start failed: ${JSON.stringify(start)}`);
   const readyBeforeRestart = await waitForWorkspaceStatus('ready');
 
-  const repository = await runtime(`/domainry/v1/workspaces/${encodeURIComponent(workspaceId)}/terminal`, {
+  const repository = await runtime(`/praxis/v1/workspaces/${encodeURIComponent(workspaceId)}/terminal`, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({
@@ -686,7 +789,7 @@ async function main() {
   }
 
   const mobile = new MobileEventMonitor(mobilePrivateKey);
-  const sessionOperation = runtime(`/domainry/v1/workspaces/${encodeURIComponent(workspaceId)}/sessions`, {
+  const sessionOperation = runtime(`/praxis/v1/workspaces/${encodeURIComponent(workspaceId)}/sessions`, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ title: 'Domainry local acceptance', tags: { acceptance: 'local' } }),
@@ -697,7 +800,7 @@ async function main() {
     `/v1/workspaces/${encodeURIComponent(workspaceId)}/conversation-context`,
   );
   const promptOutcome = runtime(
-    `/domainry/v1/workspaces/${encodeURIComponent(workspaceId)}/sessions/${encodeURIComponent(sessionId)}/runs`,
+    `/praxis/v1/workspaces/${encodeURIComponent(workspaceId)}/sessions/${encodeURIComponent(sessionId)}/runs`,
     {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
@@ -712,13 +815,15 @@ async function main() {
         ],
       }),
     },
-  )
-    .then(() => null, error => error);
-
-  const created = await mobile.waitFor(
-    event => event.data.event === 'run_created' && event.sessionId === sessionId,
-    'Run creation',
   );
+
+  const created = await Promise.race([
+    mobile.waitFor(
+      event => event.data.event === 'run_created' && event.sessionId === sessionId,
+      'Run creation',
+    ),
+    promptOutcome.then(() => new Promise(() => {})),
+  ]);
   const runId = created.data.payload.runId;
   await mobile.enableApprovals();
 
@@ -734,7 +839,7 @@ async function main() {
     throw new Error(`Run ended as ${terminal.data.payload.current}: ${JSON.stringify(terminal.data.payload.error)}`);
   }
   if (mobile.approved.size === 0) {
-    throw new Error('Run completed without an approval; use the acceptance Provider file with params.GOOSE_MODE="approve"');
+    throw new Error('Run completed without the approval required by the Environment Blueprint codingAgentMode');
   }
   const usage = await waitForUsage(sessionId, runId);
   const audit = await waitForAudit(engineer.engineerUserId);
@@ -755,16 +860,16 @@ async function main() {
   }
 
   const fileBeforeRestart = await runtime(
-    `/domainry/v1/workspaces/${encodeURIComponent(workspaceId)}/file?${new URLSearchParams({ path: 'domainry-e2e.txt' })}`,
+    `/praxis/v1/workspaces/${encodeURIComponent(workspaceId)}/file?${new URLSearchParams({ path: 'domainry-e2e.txt' })}`,
   );
   if (fileBeforeRestart.content.trim() !== 'DOMAINRY_E2E_OK') {
     throw new Error(`Agent produced unexpected file content: ${JSON.stringify(fileBeforeRestart)}`);
   }
-  const diff = await runtime(`/domainry/v1/workspaces/${encodeURIComponent(workspaceId)}/diff`);
+  const diff = await runtime(`/praxis/v1/workspaces/${encodeURIComponent(workspaceId)}/diff`);
   if (!diff.patch.includes('domainry-e2e.txt') || !diff.patch.includes('DOMAINRY_E2E_OK')) {
     throw new Error('Workspace diff does not contain the Agent change');
   }
-  const gitStatus = await runtime(`/domainry/v1/workspaces/${encodeURIComponent(workspaceId)}/git`);
+  const gitStatus = await runtime(`/praxis/v1/workspaces/${encodeURIComponent(workspaceId)}/git`);
   const changedPaths = [...new Set(gitStatus.changes.map(change => change.path))];
   if (changedPaths.length !== 1 || changedPaths[0] !== 'domainry-e2e.txt') {
     throw new Error(`Agent modified unexpected Workspace paths: ${JSON.stringify(changedPaths)}`);
@@ -787,13 +892,13 @@ async function main() {
   }
 
   const fileAfterRestart = await runtime(
-    `/domainry/v1/workspaces/${encodeURIComponent(workspaceId)}/file?${new URLSearchParams({ path: 'domainry-e2e.txt' })}`,
+    `/praxis/v1/workspaces/${encodeURIComponent(workspaceId)}/file?${new URLSearchParams({ path: 'domainry-e2e.txt' })}`,
   );
   if (fileAfterRestart.content !== fileBeforeRestart.content) {
     throw new Error('Workspace file did not survive Runtime restart');
   }
   const sessions = await runtime(
-    `/domainry/v1/workspaces/${encodeURIComponent(workspaceId)}/sessions`,
+    `/praxis/v1/workspaces/${encodeURIComponent(workspaceId)}/sessions`,
   );
   if (!sessions.sessions.some(item => String(item.sessionId) === sessionId)) {
     throw new Error('HTTP Session did not survive Runtime restart');

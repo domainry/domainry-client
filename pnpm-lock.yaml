@@ -32,12 +32,12 @@ importers:
       '@domainry/client-core':
         specifier: workspace:*
         version: link:../../packages/core
-      '@domainry/code-protocol':
-        specifier: https://github.com/domainry/domainry-code-protocol/releases/download/v2.8.0/domainry-code-protocol-2.8.0.tgz
-        version: https://github.com/domainry/domainry-code-protocol/releases/download/v2.8.0/domainry-code-protocol-2.8.0.tgz
       '@domainry/role-engineer':
         specifier: workspace:*
         version: link:../../packages/role-engineer
+      '@praxis/protocol':
+        specifier: https://github.com/domainry/praxis-protocol/releases/download/v4.0.0/praxis-protocol-4.0.0.tgz
+        version: https://github.com/domainry/praxis-protocol/releases/download/v4.0.0/praxis-protocol-4.0.0.tgz
       '@tauri-apps/api':
         specifier: ^2.13.0
         version: 2.13.0
@@ -48,27 +48,27 @@ importers:
 
   packages/core:
     dependencies:
-      '@domainry/code-protocol':
-        specifier: https://github.com/domainry/domainry-code-protocol/releases/download/v2.8.0/domainry-code-protocol-2.8.0.tgz
-        version: https://github.com/domainry/domainry-code-protocol/releases/download/v2.8.0/domainry-code-protocol-2.8.0.tgz
+      '@praxis/protocol':
+        specifier: https://github.com/domainry/praxis-protocol/releases/download/v4.0.0/praxis-protocol-4.0.0.tgz
+        version: https://github.com/domainry/praxis-protocol/releases/download/v4.0.0/praxis-protocol-4.0.0.tgz
 
   packages/role-engineer:
     dependencies:
       '@domainry/client-core':
         specifier: workspace:*
         version: link:../core
-      '@domainry/code-protocol':
-        specifier: https://github.com/domainry/domainry-code-protocol/releases/download/v2.8.0/domainry-code-protocol-2.8.0.tgz
-        version: https://github.com/domainry/domainry-code-protocol/releases/download/v2.8.0/domainry-code-protocol-2.8.0.tgz
+      '@praxis/protocol':
+        specifier: https://github.com/domainry/praxis-protocol/releases/download/v4.0.0/praxis-protocol-4.0.0.tgz
+        version: https://github.com/domainry/praxis-protocol/releases/download/v4.0.0/praxis-protocol-4.0.0.tgz
 
 packages:
 
-  '@domainry/code-protocol@https://github.com/domainry/domainry-code-protocol/releases/download/v2.8.0/domainry-code-protocol-2.8.0.tgz':
-    resolution: {integrity: sha512-8/dS7ZiVI8UXdUYIzND8VXz9O6Tco8sEXsOEMU3EVSKxRsvMYnVWtmUZA656mbg0sdONFfzxzbD2lQSfC6S2tg==, tarball: https://github.com/domainry/domainry-code-protocol/releases/download/v2.8.0/domainry-code-protocol-2.8.0.tgz}
-    version: 2.8.0
-
   '@oxc-project/types@0.160.0':
     resolution: {integrity: sha512-gw4k9syEmnckbOgw2A2FU1TBDdX9hfwV9jEn/uio65pguPzwWiXQS3OIJDMEhv9m06tj9XiEe6RoD0YA+LgreA==}
+
+  '@praxis/protocol@https://github.com/domainry/praxis-protocol/releases/download/v4.0.0/praxis-protocol-4.0.0.tgz':
+    resolution: {integrity: sha512-WJoDaQwfr89Iu7h3Ic8i1b0+oIuvQin77ZK2X3LfJk1AeKxVUU0Aav04qNm5Rym+f7U3Hnrd7EQBEBRja900RA==, tarball: https://github.com/domainry/praxis-protocol/releases/download/v4.0.0/praxis-protocol-4.0.0.tgz}
+    version: 4.0.0
 
   '@rolldown/binding-android-arm-eabi@1.3.4':
     resolution: {integrity: sha512-xCW8CkL/ualx/SbYqeG9iK87lJCZGDQ0soE+kaORJ0Bd+pHALyE4qK7BStmEAyYWLEzZ3/biSIpA6/7GDFvzIg==}
@@ -440,9 +440,9 @@ packages:
 
 snapshots:
 
-  '@domainry/code-protocol@https://github.com/domainry/domainry-code-protocol/releases/download/v2.8.0/domainry-code-protocol-2.8.0.tgz': {}
-
   '@oxc-project/types@0.160.0': {}
+
+  '@praxis/protocol@https://github.com/domainry/praxis-protocol/releases/download/v4.0.0/praxis-protocol-4.0.0.tgz': {}
 
   '@rolldown/binding-android-arm-eabi@1.3.4':
     optional: true

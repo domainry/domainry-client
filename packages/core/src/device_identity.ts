@@ -2,7 +2,7 @@ import type {
   ResolveApprovalCommand,
   TrustedApprovalRequest,
   WorkspaceId,
-} from '@domainry/code-protocol';
+} from '@praxis/protocol';
 import type { DeviceRegistrationInput, ConsoleDevice } from './transports.js';
 
 const DATABASE_NAME = 'domainry-device-identity';
@@ -49,6 +49,7 @@ export async function createTrustedApprovalRequest(
   const unsigned = {
     workspaceId,
     command: {
+      commandId: command.commandId,
       approvalId: command.approvalId,
       expectedVersion: command.expectedVersion,
       deviceId: command.deviceId,
@@ -64,11 +65,78 @@ export async function createTrustedApprovalRequest(
       signature: await sign(
         key.privateKey,
         unsigned,
-        'domainry-trusted-approval-v1',
+        'praxis-trusted-approval-v1',
         issuedAt,
       ),
     },
   };
+}
+
+export async function relayProofKeyThumbprint(): Promise<string> {
+  const key = await deviceKey();
+  const publicKey = base64Url(new Uint8Array(await crypto.subtle.exportKey('raw', key.publicKey)));
+  const canonical = new TextEncoder().encode(
+    `{"crv":"Ed25519","kty":"OKP","x":"${publicKey}"}`,
+  );
+  return base64Url(new Uint8Array(await crypto.subtle.digest('SHA-256', canonical)));
+}
+
+export async function createRelayConnectionProof(
+  connectionTicket: string,
+  method: 'GET' | 'POST',
+  targetUri: string,
+): Promise<string> {
+  if (
+    !connectionTicket ||
+    connectionTicket !== connectionTicket.trim() ||
+    connectionTicket.length > 16 * 1024 ||
+    /\s/.test(connectionTicket)
+  ) {
+    throw new Error('Relay Connection Ticket is invalid');
+  }
+  const target = new URL(targetUri);
+  const development =
+    target.protocol === 'http:' &&
+    (target.hostname === 'localhost' || target.hostname === '127.0.0.1' || target.hostname === '[::1]');
+  if (
+    (target.protocol !== 'https:' && !development) ||
+    target.username ||
+    target.password ||
+    target.search ||
+    target.hash
+  ) {
+    throw new Error('Relay proof target is invalid');
+  }
+  const key = await deviceKey();
+  const publicKey = base64Url(new Uint8Array(await crypto.subtle.exportKey('raw', key.publicKey)));
+  const header = base64Url(
+    new TextEncoder().encode(
+      JSON.stringify({
+        alg: 'EdDSA',
+        typ: 'dpop+jwt',
+        jwk: { kty: 'OKP', crv: 'Ed25519', x: publicKey },
+      }),
+    ),
+  );
+  const ticketHash = new Uint8Array(
+    await crypto.subtle.digest('SHA-256', new TextEncoder().encode(connectionTicket)),
+  );
+  const payload = base64Url(
+    new TextEncoder().encode(
+      JSON.stringify({
+        htm: method,
+        htu: target.toString(),
+        iat: Math.floor(Date.now() / 1000),
+        jti: crypto.randomUUID(),
+        ath: base64Url(ticketHash),
+      }),
+    ),
+  );
+  const signingInput = `${header}.${payload}`;
+  const signature = new Uint8Array(
+    await crypto.subtle.sign('Ed25519', key.privateKey, new TextEncoder().encode(signingInput)),
+  );
+  return `${signingInput}.${base64Url(signature)}`;
 }
 
 async function deviceKey(): Promise<StoredDeviceKey> {

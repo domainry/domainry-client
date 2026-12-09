@@ -5,7 +5,7 @@ import type {
   RunStatusChanged,
   SessionId,
   WorkspaceEvent,
-} from '@domainry/code-protocol';
+} from '@praxis/protocol';
 
 export class RunStore {
   readonly runs = new Map<string, Run>();

@@ -10,6 +10,6 @@
     "acceptance:local": "node scripts/local-workspace-e2e.mjs"
   },
   "dependencies": {
-    "@domainry/code-protocol": "https://github.com/domainry/domainry-code-protocol/releases/download/v2.8.0/domainry-code-protocol-2.8.0.tgz"
+    "@praxis/protocol": "https://github.com/domainry/praxis-protocol/releases/download/v4.0.0/praxis-protocol-4.0.0.tgz"
   }
 }

@@ -4,7 +4,6 @@ import {
   WorkspaceHttpSessionAdapter,
   WorkspaceEventController,
   createDeviceRegistration,
-  createTrustedApprovalRequest,
   type AgentSessionSummary,
   type ClientStateStorage,
   type NotificationPort,
@@ -29,7 +28,7 @@ import type {
   WorkspacePullRequestStatus,
   WorkspaceServiceLog,
   WorkspaceTerminalResult,
-} from '@domainry/code-protocol';
+} from '@praxis/protocol';
 import {
   IdentityChallengeRequired,
   login,
@@ -39,6 +38,10 @@ import {
   type IdentityProviderChallenge,
   type IdentitySession,
 } from './console_auth.js';
+import {
+  relayConnectionRequestPort,
+  relayProofKeyThumbprintPort,
+} from './desktop_relay.js';
 import './styles.css';
 
 const appElement = document.querySelector<HTMLDivElement>('#app');
@@ -113,7 +116,7 @@ const state: {
   loading: false,
 };
 
-let control = new ControlPlaneClient(state.controlUrl, deviceId);
+let control = new ControlPlaneClient(state.controlUrl, fetch, relayProofKeyThumbprintPort);
 let refreshingWorkspaces = false;
 const storage: ClientStateStorage = {
   async readNumber(key) {
@@ -167,6 +170,9 @@ app.addEventListener('click', event => {
   if (action === 'refresh') void refreshWorkspaces();
   if (action === 'open-create') getCreateDialog().showModal();
   if (action === 'close-create') getCreateDialog().close();
+  if (action === 'delete') getDeleteDialog().showModal();
+  if (action === 'close-delete') getDeleteDialog().close();
+  if (action === 'confirm-delete') void deleteWorkspace();
   if (action === 'select') void selectWorkspace(target.dataset.workspaceId ?? '');
   if (action === 'new-session') void newSession();
   if (action === 'accept-coding-agent-authentication') void resolveCodingAgentAuthentication('accept');
@@ -188,7 +194,6 @@ app.addEventListener('click', event => {
   if (action === 'start' || action === 'stop' || action === 'sleep' || action === 'resume') {
     void lifecycle(action);
   }
-  if (action === 'delete') void deleteWorkspace();
   if (action === 'pair-device') void pairCurrentDevice();
   if (action === 'logout') void logoutCurrentSession();
   if (action === 'cancel-auth-challenge') {
@@ -308,12 +313,18 @@ async function selectWorkspace(workspaceId: string): Promise<void> {
   await execute(async () => {
     const selectedId = state.selected?.workspaceId;
     if (!selectedId) return;
-    const transport = new RuntimeHttpTransport(id => control.workspaceConnection(id));
+    const transport = new RuntimeHttpTransport(
+      id => control.workspaceConnection(id),
+      fetch,
+      relayConnectionRequestPort,
+    );
     const sessionAdapter = new WorkspaceHttpSessionAdapter(
       selectedId,
       id => control.workspaceConnection(id),
-      id => control.workspaceConversationContext(id),
+      control,
       pendingMessages,
+      fetch,
+      relayConnectionRequestPort,
     );
     const controller = new WorkspaceEventController(selectedId, transport, storage, notifications);
     controller.onEvent(event => {
@@ -330,6 +341,7 @@ async function selectWorkspace(workspaceId: string): Promise<void> {
       controller.connect(),
       sessionAdapter.listSessions(selectedId),
       transport.listFiles(selectedId, ''),
+      refreshCodingAgentAuthentication(selectedId),
     ]);
     state.sessions = sessions;
     state.selectedSessionId =
@@ -351,7 +363,7 @@ async function selectWorkspace(workspaceId: string): Promise<void> {
 function updateConnection(data: FormData): void {
   state.controlUrl = String(data.get('controlUrl') ?? DEFAULT_CONTROL_URL).replace(/\/$/, '');
   localStorage.setItem(CONTROL_URL_KEY, state.controlUrl);
-  control = new ControlPlaneClient(state.controlUrl, deviceId);
+  control = new ControlPlaneClient(state.controlUrl, fetch, relayProofKeyThumbprintPort);
   state.session = null;
   state.authChallenge = null;
   state.authLoading = true;
@@ -402,7 +414,7 @@ async function loginCurrentSession(data: FormData): Promise<void> {
   if (consoleUrl !== state.controlUrl) {
     state.controlUrl = consoleUrl;
     localStorage.setItem(CONTROL_URL_KEY, consoleUrl);
-    control = new ControlPlaneClient(consoleUrl, deviceId);
+    control = new ControlPlaneClient(consoleUrl, fetch, relayProofKeyThumbprintPort);
   }
   state.loading = true;
   state.error = null;
@@ -472,15 +484,23 @@ async function createWorkspace(data: FormData): Promise<void> {
     render();
     return;
   }
-  const runtimeImage = state.configuration?.runtimeImage;
-  if (!runtimeImage) {
+  const configuration = state.configuration;
+  if (!configuration) {
     state.error = 'Control 尚未返回 Runtime 发布镜像配置';
     render();
     return;
   }
+  const executionProfile = String(data.get('executionProfile'));
+  const profile = configuration.runtimeProfiles.find(item => item.executionProfile === executionProfile);
+  if (!profile) {
+    state.error = '请选择 Control 发布的 Runtime 资源档位';
+    render();
+    return;
+  }
   const workspaceDiskGiB = Number(data.get('workspaceDiskGiB'));
-  if (!Number.isInteger(workspaceDiskGiB) || workspaceDiskGiB < 0 || workspaceDiskGiB > 1024) {
-    state.error = 'Workspace 磁盘配额必须是 0 到 1024 GiB 的整数';
+  const workspaceDiskBytes = workspaceDiskGiB * 1024 * 1024 * 1024;
+  if (!Number.isInteger(workspaceDiskGiB) || workspaceDiskGiB < 1 || workspaceDiskBytes > profile.resources.volumeBytes) {
+    state.error = 'Workspace 磁盘配额必须是正整数，且不能超过所选资源档位';
     render();
     return;
   }
@@ -492,28 +512,15 @@ async function createWorkspace(data: FormData): Promise<void> {
       preferredNodeId: null,
       spec: {
         displayName: String(data.get('displayName')),
-        tenantId: session.tenantId,
-        organizationId: String(data.get('organizationId')),
-        ownerUserId: session.user.user_id,
-        ownerRole: session.defaultRole,
         codingAgentProvider: 'codex-acp',
         codingAgentMode: 'smart_approve',
         requestedModelId: String(data.get('requestedModelId')).trim() || null,
+        executionProfile,
+        workspaceDiskBytes,
         repositoryBindingId: null,
         environmentId: null,
         budgetId: null,
         repository: null,
-        autoSleepAfterSeconds: 1800,
-        runtime: {
-          driver: 'docker',
-          image: runtimeImage,
-          resources: {
-            cpuMillis: 2000,
-            memoryBytes: 4 * 1024 * 1024 * 1024,
-            workspaceDiskBytes: workspaceDiskGiB * 1024 * 1024 * 1024,
-            pidsLimit: 512,
-          },
-        },
       },
     },
   };
@@ -583,6 +590,38 @@ async function resolveCodingAgentAuthentication(decision: 'accept' | 'cancel'): 
   const transport = state.transport;
   const challenge = state.codingAgentAuthentication?.challenge;
   if (!workspaceId || !transport || !challenge) return;
+  if (decision === 'accept' && state.codingAgentAuthentication?.method === 'chat-gpt') {
+    if (!('__TAURI_INTERNALS__' in window)) {
+      state.error = 'Codex 浏览器 OAuth 需要 Domainry Code 桌面客户端接收本机回调。';
+      render();
+      return;
+    }
+    state.codingAgentAuthentication = {
+      ...state.codingAgentAuthentication,
+      state: 'authenticating',
+    };
+    render();
+    let callbackPending = false;
+    try {
+      const rawQuery = await invokeDesktop<string>('desktop_codex_oauth_start', {
+        authorizationUrl: challenge.url,
+      });
+      callbackPending = true;
+      const html = await transport.forwardCodingAgentAuthenticationCallback(workspaceId, rawQuery);
+      await invokeDesktop('desktop_codex_oauth_complete', { html, success: true });
+      callbackPending = false;
+      await refreshCodingAgentAuthentication(workspaceId);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      if (callbackPending) {
+        await invokeDesktop('desktop_codex_oauth_complete', { html: message, success: false })
+          .catch(() => undefined);
+      }
+      state.error = message;
+      await refreshCodingAgentAuthentication(workspaceId);
+    }
+    return;
+  }
   if (decision === 'accept') {
     window.open(challenge.url, '_blank', 'noopener,noreferrer');
   }
@@ -596,6 +635,14 @@ async function resolveCodingAgentAuthentication(decision: 'accept' | 'cancel'): 
     state.error = error instanceof Error ? error.message : String(error);
     render();
   }
+}
+
+async function invokeDesktop<T = unknown>(
+  command: string,
+  args: Record<string, string | boolean>,
+): Promise<T> {
+  const { invoke } = await import('@tauri-apps/api/core');
+  return invoke<T>(command, args);
 }
 
 async function refreshCodingAgentAuthentication(workspaceId: string): Promise<void> {
@@ -740,17 +787,14 @@ function activeRun(): { runId: string } | null {
 
 async function deleteWorkspace(): Promise<void> {
   const workspaceId = state.selected?.workspaceId;
-  if (
-    !workspaceId ||
-    !window.confirm('删除 Runtime 和 Workspace 元数据？持久化 Volume 会保留。')
-  ) {
-    return;
-  }
+  if (!workspaceId) return;
+  const deleteData = getDeleteDialog().querySelector<HTMLInputElement>('[name="deleteData"]')?.checked ?? false;
   await execute(async () => {
     await control.workspaceCommand({
       command: 'delete',
-      params: { commandId: commandId('delete'), workspaceId, deleteVolume: false },
+      params: { commandId: commandId('delete'), workspaceId, deleteData },
     });
+    getDeleteDialog().close();
     state.selected = null;
     state.controller?.disconnect();
     state.sessionAdapter?.close();
@@ -766,26 +810,16 @@ async function resolveApproval(
   const workspaceId = state.selected?.workspaceId;
   const request = pendingApprovals().find(item => item.approvalId === approvalId);
   if (!workspaceId || !request || !state.transport) return;
-  if (decision === 'approve' && request.trustedDeviceRequired && !currentDeviceTrusted()) {
-    state.error = '该审批要求可信设备。请先登记本机，再由企业管理员在 Console 中提升为可信设备。';
-    render();
-    return;
-  }
   await execute(async () => {
     const command = {
+      commandId: commandId('approval'),
       approvalId: request.approvalId,
       expectedVersion: request.version,
       deviceId: deviceId(),
       decision,
       respondedAt: Date.now(),
     } as const;
-    if (decision === 'approve' && request.trustedDeviceRequired) {
-      await control.resolveTrustedApproval(
-        await createTrustedApprovalRequest(workspaceId, command),
-      );
-    } else {
-      await state.transport?.resolveApproval(workspaceId, command);
-    }
+    await state.transport?.resolveApproval(workspaceId, command);
   });
 }
 
@@ -903,6 +937,7 @@ function render(): void {
       </section>
     </main>
     ${hasPermission('code.workspaces.manage') ? createDialog() : ''}
+    ${hasPermission('code.workspaces.manage') && state.selected ? deleteDialog(state.selected) : ''}
     ${state.loading ? '<div class="loading-bar" role="status" aria-label="正在加载"></div>' : ''}
   `;
 }
@@ -922,6 +957,7 @@ function workspaceItem(workspace: Workspace): string {
 
 function workspaceDetail(workspace: Workspace): string {
   const node = state.nodes.find(item => item.nodeId === workspace.assignedNodeId);
+  const profile = state.configuration?.runtimeProfiles.find(item => item.executionProfile === workspace.spec.executionProfile);
   return `<div class="workspace-header">
       <div><span class="eyebrow">Workspace / ${escapeHtml(workspace.workspaceId)}</span><h2>${escapeHtml(workspace.spec.displayName)}</h2></div>
       <div class="actions">${workspaceActions(workspace)}</div>
@@ -929,7 +965,7 @@ function workspaceDetail(workspace: Workspace): string {
     <div class="metric-grid">
       <article><span>状态</span><strong>${statusLabel(workspace.status)}</strong><small>${node ? `${escapeHtml(node.displayName)} · ${nodeStatusLabel(node)}` : workspace.assignedNodeId ? `Node · ${escapeHtml(workspace.assignedNodeId)}` : '等待 Node'}</small></article>
       <article><span>Runtime</span><strong>${workspace.activeRuntimeId ? '已分配' : '未创建'}</strong><small>${escapeHtml(workspace.activeRuntimeId ?? '—')}</small></article>
-      <article><span>资源</span><strong>${workspace.spec.runtime.resources.cpuMillis / 1000} CPU · ${formatBytes(workspace.spec.runtime.resources.memoryBytes)}</strong><small>${workspace.spec.runtime.resources.workspaceDiskBytes > 0 ? `${formatBytes(workspace.spec.runtime.resources.workspaceDiskBytes)} 硬配额` : '磁盘不设硬配额'} · PID ${workspace.spec.runtime.resources.pidsLimit}</small></article>
+      <article><span>资源</span><strong>${profile ? `${profile.resources.cpuMillis / 1000} CPU · ${formatBytes(profile.resources.memoryBytes)}` : escapeHtml(workspace.spec.executionProfile)}</strong><small>${formatBytes(workspace.spec.workspaceDiskBytes)} Workspace 配额${profile ? ` · PID ${profile.resources.pidsLimit}` : ''}</small></article>
     </div>
     ${codingAgentAuthenticationCard()}
     <div class="workbench-grid">
@@ -954,7 +990,19 @@ function workspaceDetail(workspace: Workspace): string {
 
 function codingAgentAuthenticationCard(): string {
   const authentication = state.codingAgentAuthentication;
-  if (!authentication || authentication.state === 'idle' || authentication.state === 'authenticated') return '';
+  if (!authentication) return '';
+  if (authentication.state === 'idle') {
+    const action = state.sessions.length === 0 ? '连接 Codex 并创建 Session' : '重新连接并创建 Session';
+    return `<section class="coding-agent-authentication" role="status">
+      <div><span class="eyebrow">Codex account</span><strong>Codex 尚未连接</strong><p>登录凭证只保存在当前 Workspace Runtime 内存中；Runtime 重启后需要重新登录。</p></div>
+      <div class="actions"><button type="button" data-action="new-session">${action}</button></div>
+    </section>`;
+  }
+  if (authentication.state === 'authenticated') {
+    return `<section class="coding-agent-authentication" role="status">
+      <div><span class="eyebrow">Codex account</span><strong>Codex 已连接</strong><p>当前 Workspace Runtime 可以使用你的 ChatGPT 账号；凭证不会写入 Workspace 或暴露给 Agent Shell。</p></div>
+    </section>`;
+  }
   const challenge = authentication.challenge;
   if (challenge && authentication.state === 'awaiting_user') {
     return `<section class="coding-agent-authentication" role="status">
@@ -1070,12 +1118,11 @@ function sessionCards(): string {
 
 function workspaceActions(workspace: Workspace): string {
   if (!hasPermission('code.workspaces.manage')) return '';
-  if (
-    workspace.status === 'pending' ||
-    workspace.status === 'stopped' ||
-    workspace.status === 'failed'
-  ) {
+  if (workspace.status === 'stopped' || workspace.status === 'failed') {
     return '<button data-action="start">启动</button><button class="danger" data-action="delete">删除</button>';
+  }
+  if (workspace.status === 'pending') {
+    return '<button class="quiet" disabled>等待调度</button><button class="danger" data-action="delete">删除</button>';
   }
   if (workspace.status === 'sleeping') {
     return '<button data-action="resume">恢复</button><button class="danger" data-action="delete">删除</button>';
@@ -1172,10 +1219,9 @@ function approvalCards(): string {
   return approvals
     .map(
       request => `<article class="approval-card">
-        <div><span class="risk ${request.risk}">${request.risk}</span><strong>${escapeHtml(request.title)}</strong></div>
+        <div><span class="risk">approval</span><strong>${escapeHtml(request.title)}</strong></div>
         <p>${escapeHtml(request.description)}</p>
-        ${request.trustedDeviceRequired ? `<small>${currentDeviceTrusted() ? '本机可信，可批准' : '需要可信设备'}</small>` : ''}
-        <footer><button class="quiet" data-action="deny" data-approval-id="${escapeHtml(request.approvalId)}">拒绝</button><button data-action="approve" data-approval-id="${escapeHtml(request.approvalId)}" ${request.trustedDeviceRequired && !currentDeviceTrusted() ? 'disabled' : ''}>允许一次</button></footer>
+        <footer><button class="quiet" data-action="deny" data-approval-id="${escapeHtml(request.approvalId)}">拒绝</button><button data-action="approve" data-approval-id="${escapeHtml(request.approvalId)}">允许一次</button></footer>
       </article>`,
     )
     .join('');
@@ -1204,17 +1250,29 @@ function createDialog(): string {
   const image = runtimeImage
     ? `${runtimeImage.reference}@${runtimeImage.digest}`
     : '等待 Control 配置';
+  const profiles = state.configuration?.runtimeProfiles ?? [];
   return `<dialog id="create-dialog">
     <form id="create-form" class="create-form">
       <div class="dialog-heading"><div><span class="eyebrow">New environment</span><h2>创建 Workspace</h2></div><button type="button" class="icon-button" data-action="close-create">×</button></div>
       <label>名称<input name="displayName" required placeholder="Customer API" /></label>
-      <label>组织 ID<input name="organizationId" value="organization_local" /></label>
+      <label>资源档位<select name="executionProfile" required>${profiles.map(profile => `<option value="${escapeHtml(profile.executionProfile)}">${escapeHtml(profile.executionProfile)} · ${profile.resources.cpuMillis / 1000} CPU / ${Math.round(profile.resources.memoryBytes / 1024 / 1024 / 1024)} GiB</option>`).join('')}</select></label>
       <label>指定模型 ID（可选）<input name="requestedModelId" placeholder="留空时按企业策略路由" /></label>
       <label>Workspace ID<input name="workspaceId" required value="workspace_${crypto.randomUUID().slice(0, 8)}" pattern="[A-Za-z0-9_-]+" /></label>
-      <label>磁盘硬配额（GiB）<input name="workspaceDiskGiB" type="number" min="0" max="1024" step="1" value="0" required /></label>
+      <label>磁盘硬配额（GiB）<input name="workspaceDiskGiB" type="number" min="1" max="1024" step="1" value="20" required /></label>
       <p>Runtime 发布镜像：<code>${escapeHtml(image)}</code></p>
-      <p>租户、所有者和角色来自当前 Identity 会话，客户端不能覆盖；组织范围仍由 Console 与 Control 按当前 Data Scope 复核。镜像由 Control 锁定，客户端不能替换。代码和 Session 保存在独立命名 Volume；删除 Runtime 不会删除 Volume。0 表示本地开发不设硬配额；大于 0 时只会调度到已配置企业配额 Volume Driver 的 Node。</p>
+      <p>租户、用户、Runtime 镜像、资源上限与 Node 调度全部由 Control 从可信会话和服务端策略派生，客户端不能覆盖。Workspace 只选择已发布资源档位；代码和 Session 保存在该用户独立 Volume 中。</p>
       <footer><button type="button" class="quiet" data-action="close-create">取消</button><button type="submit">创建</button></footer>
+    </form>
+  </dialog>`;
+}
+
+function deleteDialog(workspace: Workspace): string {
+  return `<dialog id="delete-dialog">
+    <form class="create-form" method="dialog">
+      <div class="dialog-heading"><div><span class="eyebrow">Delete workspace</span><h2>删除 ${escapeHtml(workspace.spec.displayName)}</h2></div><button type="button" class="icon-button" data-action="close-delete">×</button></div>
+      <p>删除后 Control 不再展示此 Workspace。默认保留用户 Volume 中的目录，便于使用相同 Workspace ID 恢复。</p>
+      <label class="checkbox-row"><input name="deleteData" type="checkbox" /> 同时删除 Workspace 目录和其中的数据</label>
+      <footer><button type="button" class="quiet" data-action="close-delete">取消</button><button type="button" class="danger" data-action="confirm-delete">确认删除</button></footer>
     </form>
   </dialog>`;
 }
@@ -1283,6 +1341,12 @@ async function notify(title: string, body: string): Promise<void> {
 function getCreateDialog(): HTMLDialogElement {
   const dialog = document.querySelector<HTMLDialogElement>('#create-dialog');
   if (!dialog) throw new Error('Create dialog is missing');
+  return dialog;
+}
+
+function getDeleteDialog(): HTMLDialogElement {
+  const dialog = document.querySelector<HTMLDialogElement>('#delete-dialog');
+  if (!dialog) throw new Error('Delete dialog is missing');
   return dialog;
 }
 

@@ -1,4 +1,4 @@
-import type { WorkspaceId } from '@domainry/code-protocol';
+import type { WorkspaceId } from '@praxis/protocol';
 import type {
   AgentSessionAdapter,
   CapabilityAction,
