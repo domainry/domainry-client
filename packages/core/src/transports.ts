@@ -36,11 +36,28 @@ import {
   type RelayConnectionRequestPort,
 } from './relay.js';
 
+export type PublicationInput =
+  | { action: 'list' }
+  | { action: 'preview'; paths: string[] }
+  | { action: 'publish'; paths: string[]; proof: string; until: number };
+
+export interface PublicationView {
+  repository: string;
+  head: string;
+  paths?: string[];
+  files?: Record<string, string>;
+  until?: number;
+  proof?: string;
+  pull?: string;
+}
+
 export type FetchPort = typeof fetch;
 export type RelayProofKeyThumbprintPort = () => Promise<string>;
 
 export type ConsoleSession = {
   accessToken: string;
+  controlToken: () => Promise<string>;
+  invalidateControlToken: (rejected: string) => void;
   tenantId: string;
 };
 
@@ -90,6 +107,13 @@ export class ControlPlaneClient {
       method: 'POST',
       headers,
       body: JSON.stringify(command),
+    }, command.command === 'get' || command.command === 'list');
+  }
+
+  workspacePlugins(workspace: string, runtime: string, signal: AbortSignal, ticket?: string): Promise<unknown> {
+    return this.codeRequest('/v1/workspaces/plugins', {
+      method: 'POST', headers: { 'content-type': 'application/json' }, signal,
+      body: JSON.stringify({ workspace, runtime, ticket }),
     });
   }
 
@@ -139,12 +163,20 @@ export class ControlPlaneClient {
     );
   }
 
+  async sessionDirectory(workspaceIds: WorkspaceId[]): Promise<import('./sessionDirectory.js').SessionDirectoryGrant> {
+    return this.codeRequest('/v1/workspaces/session-directory', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ workspaceIds, proofKeyThumbprint: await this.relayProofKey() }),
+    }, true);
+  }
+
   async workspaceConnection(workspaceId: WorkspaceId): Promise<WorkspaceConnection> {
     return this.codeRequest(`/v1/workspaces/${encodeURIComponent(workspaceId)}/connection`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ proofKeyThumbprint: await this.relayProofKey() }),
-    });
+    }, true);
   }
 
   promptConversation(
@@ -157,7 +189,7 @@ export class ControlPlaneClient {
       `/v1/workspaces/${encodeURIComponent(workspaceId)}/sessions/${encodeURIComponent(sessionId)}/runs`,
       {
         method: 'POST',
-        headers: { 'content-type': 'application/json' },
+        headers: { 'content-type': 'application/json', 'idempotency-key': `code-${messageId}` },
         body: JSON.stringify({ messageId, content }),
       },
     );
@@ -174,36 +206,62 @@ export class ControlPlaneClient {
       `/v1/workspaces/${encodeURIComponent(workspaceId)}/sessions/${encodeURIComponent(sessionId)}/runs/${encodeURIComponent(runId)}/steer`,
       {
         method: 'POST',
-        headers: { 'content-type': 'application/json' },
+        headers: { 'content-type': 'application/json', 'idempotency-key': `code-${messageId}` },
         body: JSON.stringify({ messageId, expectedRunId: runId, content }),
       },
     );
   }
 
-  private codeRequest<T>(path: string, init?: RequestInit): Promise<T> {
+  githubPublication(workspaceId: string, sessionId: string, runId: string, input: PublicationInput): Promise<PublicationView> {
+    return this.codeRequest(
+      `/v1/workspaces/${encodeURIComponent(workspaceId)}/sessions/${encodeURIComponent(sessionId)}/runs/${encodeURIComponent(runId)}/github-publication`,
+      { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(input) },
+    );
+  }
+
+  private codeRequest<T>(path: string, init?: RequestInit, retryAuth = !init?.method || init.method === 'GET'): Promise<T> {
     const headers = new Headers(init?.headers);
     if (path !== '/v1/workspaces/command' && init?.method && init.method !== 'GET' && !headers.has('idempotency-key')) {
       headers.set('idempotency-key', `code-${crypto.randomUUID()}`);
     }
-    return this.request(`/api/code${path}`, { ...init, headers });
+    return this.request(`/api/code${path}`, { ...init, headers }, retryAuth);
   }
 
   private consoleRequest<T>(path: string, init?: RequestInit): Promise<T> {
     return this.request(path, init);
   }
 
-  private async request<T>(path: string, init?: RequestInit): Promise<T> {
-    if (!this.session) throw new Error('请先登录 Domainry Console');
+  private async request<T>(path: string, init?: RequestInit, retryAuth = false): Promise<T> {
+    if (!this.session) throw new Error('请先登录企业控制台');
     const headers = new Headers(init?.headers);
     headers.set('accept', 'application/json');
-    headers.set('authorization', `Bearer ${this.session.accessToken}`);
+    const session = this.session;
+    const control = path.startsWith('/api/code/');
+    const token = control ? await session.controlToken() : session.accessToken;
+    if (this.session !== session) throw new Error('登录身份已变更');
+    headers.set('authorization', `Bearer ${token}`);
     const response = await this.fetcher(joinUrl(this.baseUrl, path), {
       cache: 'no-store',
       ...init,
       credentials: 'omit',
       headers,
     });
-    if (!response.ok) throw new Error(`Console request failed (${response.status}): ${await response.text()}`);
+    if (this.session !== session) throw new Error('登录身份已变更');
+    if (control && response.status === 401) {
+      session.invalidateControlToken(token);
+      void response.body?.cancel().catch(() => {});
+      if (retryAuth) return this.request(path, init, false);
+      throw Object.assign(new Error('工作区授权已失效，请重新登录。'), { status: 401 });
+    }
+    if (control && response.status === 403) {
+      void response.body?.cancel().catch(() => {});
+      throw Object.assign(new Error('当前账号没有执行此工作区操作的权限（403）。'), { status: 403 });
+    }
+    if (!response.ok) {
+      throw Object.assign(new Error(`Console request failed (${response.status}): ${await response.text()}`), {
+        status: response.status,
+      });
+    }
     if (response.status === 204) return undefined as T;
     return response.json() as Promise<T>;
   }
@@ -222,11 +280,18 @@ function consoleDevice(record: Record<string, unknown>): ConsoleDevice {
   };
 }
 
-export class RuntimeHttpTransport implements RuntimeTransport {
-  private readonly relayRuntimes = new Set<string>();
+export interface AgentCatalog {
+  workspaceId: string;
+  sessionId: string | null;
+  provider: string;
+  currentModelId: string;
+  models: string[];
+  canSwitch: boolean;
+}
 
+export class RuntimeHttpTransport implements RuntimeTransport {
   constructor(
-    private readonly connection: (workspaceId: WorkspaceId) => Promise<WorkspaceConnection>,
+    private readonly connection: (workspaceId: WorkspaceId, expired?: WorkspaceConnection) => Promise<WorkspaceConnection>,
     private readonly fetcher: FetchPort = fetch,
     private readonly relayRequest: RelayConnectionRequestPort = browserRelayConnectionRequest,
   ) {}
@@ -241,6 +306,7 @@ export class RuntimeHttpTransport implements RuntimeTransport {
       afterSequence: String(afterSequence),
       limit: String(limit),
     });
+    if (typeof DecompressionStream !== 'undefined') query.set('gzip', 'true');
     return this.runtimeRequest(
       route,
       `/praxis/v1/workspaces/${encodeURIComponent(workspaceId)}/events?${query}`,
@@ -276,6 +342,31 @@ export class RuntimeHttpTransport implements RuntimeTransport {
     );
   }
 
+  async agentCatalog(workspaceId: WorkspaceId, sessionId?: string, modelId?: string): Promise<AgentCatalog> {
+    if (modelId !== undefined && (!sessionId || !modelId)) throw new Error('请选择会话和模型');
+    const route = await this.connection(workspaceId);
+    const base = `/praxis/v1/workspaces/${encodeURIComponent(workspaceId)}`;
+    const session = encodeURIComponent(sessionId ?? '');
+    const catalog = await this.runtimeRequest<AgentCatalog>(route,
+      modelId ? `${base}/sessions/${session}/model` :
+        `${base}/coding-agent/models${session ? '?sessionId=' + session : ''}`,
+      modelId ? {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ modelId }),
+      } : undefined,
+    );
+    if (catalog.workspaceId !== workspaceId || catalog.sessionId !== (sessionId ?? null) ||
+        typeof catalog.provider !== 'string' || !catalog.provider ||
+        typeof catalog.canSwitch !== 'boolean' || !Array.isArray(catalog.models) ||
+        !catalog.models.every(id => typeof id === 'string' && id.trim()) ||
+        !catalog.models.includes(catalog.currentModelId) ||
+        (modelId && catalog.currentModelId !== modelId)) {
+      throw new Error('运行时未确认所选模型');
+    }
+    return catalog;
+  }
+
   async codingAgentAuthentication(
     workspaceId: WorkspaceId,
   ): Promise<CodingAgentAuthentication> {
@@ -283,6 +374,22 @@ export class RuntimeHttpTransport implements RuntimeTransport {
     return this.runtimeRequest(
       route,
       `/praxis/v1/workspaces/${encodeURIComponent(workspaceId)}/coding-agent/authentication`,
+    );
+  }
+
+  async setCodingAgentAuthenticationMethod(
+    workspaceId: WorkspaceId,
+    method: 'chat-gpt' | 'chat-gpt-device-code',
+  ): Promise<CodingAgentAuthentication> {
+    const route = await this.connection(workspaceId);
+    return this.runtimeRequest(
+      route,
+      `/praxis/v1/workspaces/${encodeURIComponent(workspaceId)}/coding-agent/authentication/method`,
+      {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ method }),
+      },
     );
   }
 
@@ -320,7 +427,7 @@ export class RuntimeHttpTransport implements RuntimeTransport {
       },
     );
     if (!response.ok) {
-      throw new Error(`Runtime request failed (${response.status}): ${await response.text()}`);
+      throw Object.assign(new Error(`Runtime request failed (${response.status}): ${await response.text()}`), { status: response.status });
     }
     return response.text();
   }
@@ -338,7 +445,7 @@ export class RuntimeHttpTransport implements RuntimeTransport {
     path: string,
   ): Promise<WorkspaceDirectoryListing> {
     const route = await this.connection(workspaceId);
-    const query = new URLSearchParams({ path });
+    const query = workspacePathQuery(path);
     return this.runtimeRequest(
       route,
       `/praxis/v1/workspaces/${encodeURIComponent(workspaceId)}/files?${query}`,
@@ -347,26 +454,26 @@ export class RuntimeHttpTransport implements RuntimeTransport {
 
   async readFile(workspaceId: WorkspaceId, path: string): Promise<WorkspaceFileContent> {
     const route = await this.connection(workspaceId);
-    const query = new URLSearchParams({ path });
+    const query = workspacePathQuery(path);
     return this.runtimeRequest(
       route,
       `/praxis/v1/workspaces/${encodeURIComponent(workspaceId)}/file?${query}`,
     );
   }
 
-  async diff(workspaceId: WorkspaceId): Promise<WorkspaceDiff> {
+  async diff(workspaceId: WorkspaceId, path?: string): Promise<WorkspaceDiff> {
     const route = await this.connection(workspaceId);
     return this.runtimeRequest(
       route,
-      `/praxis/v1/workspaces/${encodeURIComponent(workspaceId)}/diff`,
+      `/praxis/v1/workspaces/${encodeURIComponent(workspaceId)}/diff${path ? "?" + workspacePathQuery(path) : ""}`,
     );
   }
 
-  async gitStatus(workspaceId: WorkspaceId): Promise<WorkspaceGitStatus> {
+  async gitStatus(workspaceId: WorkspaceId, path?: string): Promise<WorkspaceGitStatus | null> {
     const route = await this.connection(workspaceId);
     return this.runtimeRequest(
       route,
-      `/praxis/v1/workspaces/${encodeURIComponent(workspaceId)}/git`,
+      `/praxis/v1/workspaces/${encodeURIComponent(workspaceId)}/git${path ? "?" + workspacePathQuery(path) : ""}`,
     );
   }
 
@@ -418,28 +525,26 @@ export class RuntimeHttpTransport implements RuntimeTransport {
       headers: { accept: 'text/event-stream' },
       signal,
     };
-    let response: Response;
-    if (route.relay && this.relayRuntimes.has(route.runtimeId)) {
-      response = await relayHttpRequest(route, path, init, this.relayRequest);
-    } else try {
-      const headers = new Headers(init.headers);
-      headers.set('x-secret-key', route.access.token);
-      response = await this.fetcher(
-        joinUrl(route.endpoint, path),
-        { ...init, headers },
-      );
-    } catch (error) {
-      if (!route.relay || signal.aborted) throw error;
-      this.relayRuntimes.add(route.runtimeId);
-      response = await relayHttpRequest(route, path, init, this.relayRequest);
-    }
+    const response = await this.runtimeResponse(route, path, init);
     if (!response.ok || !response.body) {
       throw new Error(`Runtime event stream failed (${response.status}): ${await response.text()}`);
     }
-    await consumeSse(response.body, event => {
-      if (event.type === 'workspace_event') onEvent(JSON.parse(event.data) as WorkspaceEvent);
-      if (event.type === 'error') throw new Error(event.data);
-    });
+    // Control replaces routes in the final five seconds. Request the successor
+    // while this stream can still deliver events, without restarting the stream.
+    const renewal = route.relay ? setTimeout(() => {
+      if (!signal.aborted) void this.connection(workspaceId, route).catch(() => {});
+    }, Math.max(0, route.relay.expiresAt - Date.now() - 4000)) : undefined;
+    const clearRenewal = () => clearTimeout(renewal);
+    signal.addEventListener('abort', clearRenewal, { once: true });
+    try {
+      await consumeSse(response.body, event => {
+        if (event.type === 'workspace_event') onEvent(JSON.parse(event.data) as WorkspaceEvent);
+        if (event.type === 'error') throw new Error(event.data);
+      });
+    } finally {
+      clearRenewal();
+      signal.removeEventListener('abort', clearRenewal);
+    }
     if (!signal.aborted) throw new Error('Runtime event stream closed');
   }
 
@@ -449,7 +554,10 @@ export class RuntimeHttpTransport implements RuntimeTransport {
     init: RequestInit = {},
   ): Promise<T> {
     const response = await this.runtimeResponse(route, path, init);
-    if (!response.ok) throw new Error(`Runtime request failed (${response.status}): ${await response.text()}`);
+    if (!response.ok) throw Object.assign(new Error(`Runtime request failed (${response.status}): ${await response.text()}`), { status: response.status });
+    if (response.body && response.headers.get('content-type') === 'application/gzip') {
+      return new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).json() as Promise<T>;
+    }
     return response.json() as Promise<T>;
   }
 
@@ -458,24 +566,10 @@ export class RuntimeHttpTransport implements RuntimeTransport {
     path: string,
     init: RequestInit = {},
   ): Promise<Response> {
-    if (route.relay && this.relayRuntimes.has(route.runtimeId)) {
-      return relayHttpRequest(route, path, init, this.relayRequest);
-    }
+    if (route.relay) return relayHttpRequest(route, path, init, this.relayRequest, expired => this.connection(route.workspaceId, expired));
     const headers = new Headers(init.headers);
     headers.set('x-secret-key', route.access.token);
-    let response: Response;
-    try {
-      response = await this.fetcher(joinUrl(route.endpoint, path), {
-        ...init,
-        cache: 'no-store',
-        headers,
-      });
-    } catch (error) {
-      if (!route.relay) throw error;
-      this.relayRuntimes.add(route.runtimeId);
-      response = await relayHttpRequest(route, path, init, this.relayRequest);
-    }
-    return response;
+    return this.fetcher(joinUrl(route.endpoint, path), { ...init, cache: 'no-store', headers });
   }
 }
 
@@ -493,7 +587,9 @@ async function consumeSse(
   let buffer = '';
   for (;;) {
     const { done, value } = await reader.read();
-    buffer += decoder.decode(value, { stream: !done }).replaceAll('\r\n', '\n');
+    buffer += decoder.decode(value, { stream: !done });
+    // A Relay frame can end between CR and LF, including the event delimiter.
+    if (buffer.includes('\r')) buffer = buffer.replaceAll('\r\n', '\n');
     let boundary = buffer.indexOf('\n\n');
     while (boundary >= 0) {
       const block = buffer.slice(0, boundary);
@@ -518,6 +614,16 @@ function parseSseBlock(block: string): SseMessage | null {
     if (field === 'data') data.push(value);
   }
   return data.length === 0 ? null : { type, data: data.join('\n') };
+}
+
+function workspacePathQuery(path: string): string {
+  const parts = path.split('/');
+  if (parts.some(part => part === '..' || part === '.' || /[\\\x00-\x1f]/.test(part)) ||
+      (path && parts.includes(''))) {
+    throw new Error('工作区文件路径无效');
+  }
+  // The Node accepts literal directory separators and rejects encoded slashes.
+  return 'path=' + parts.map(encodeURIComponent).join('/');
 }
 
 function joinUrl(base: string, path: string): string {

@@ -10,14 +10,29 @@ import type {
 export class RunStore {
   readonly runs = new Map<string, Run>();
 
-  applyCreated(run: Run): void {
+  private readonly active = new Map<SessionId, Run>();
+
+  activeForSession(sessionId: SessionId): Run | undefined {
+    return this.active.get(sessionId);
+  }
+
+  private record(run: Run): void {
     this.runs.set(run.runId, run);
+    if (run.status === 'queued' || run.status === 'running' || run.status === 'awaiting_input') {
+      this.active.set(run.sessionId, run);
+    } else if (this.active.get(run.sessionId)?.runId === run.runId) {
+      this.active.delete(run.sessionId);
+    }
+  }
+
+  applyCreated(run: Run): void {
+    this.record(run);
   }
 
   applyStatus(change: RunStatusChanged): void {
     const current = this.runs.get(change.runId);
     if (!current) return;
-    this.runs.set(change.runId, {
+    this.record({
       ...current,
       status: change.current,
       error: change.error,

@@ -74,6 +74,10 @@ export interface RuntimeTransport {
     command: ResolveApprovalCommand,
   ): Promise<ResolveApprovalResult>;
   codingAgentAuthentication(workspaceId: WorkspaceId): Promise<CodingAgentAuthentication>;
+  setCodingAgentAuthenticationMethod(
+    workspaceId: WorkspaceId,
+    method: 'chat-gpt' | 'chat-gpt-device-code',
+  ): Promise<CodingAgentAuthentication>;
   resolveCodingAgentAuthentication(
     workspaceId: WorkspaceId,
     request: ResolveCodingAgentAuthenticationRequest,
@@ -82,7 +86,7 @@ export interface RuntimeTransport {
   listFiles(workspaceId: WorkspaceId, path: string): Promise<WorkspaceDirectoryListing>;
   readFile(workspaceId: WorkspaceId, path: string): Promise<WorkspaceFileContent>;
   diff(workspaceId: WorkspaceId): Promise<WorkspaceDiff>;
-  gitStatus(workspaceId: WorkspaceId): Promise<WorkspaceGitStatus>;
+  gitStatus(workspaceId: WorkspaceId): Promise<WorkspaceGitStatus | null>;
   pullRequest(workspaceId: WorkspaceId): Promise<WorkspacePullRequestStatus>;
   serviceLog(workspaceId: WorkspaceId): Promise<WorkspaceServiceLog>;
   runTerminal(
@@ -110,6 +114,9 @@ export interface AgentSessionAdapter {
 }
 
 export interface AgentSessionSummary {
+  projectId?: string;
+  directory?: string;
+  history?: { sequence: number; lastSequence: number; runId: string };
   sessionId: SessionId;
   title: string;
   updatedAt: string | null;

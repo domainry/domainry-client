@@ -1,0 +1,16 @@
+.praxis-working {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  color: var(--foreground);
+}
+.praxis-orbit { flex: none; color: #3168d9; }
+.dark .praxis-orbit { color: #80afff; }
+.praxis-working[data-size="sm"] .praxis-orbit { width: 14px; height: 14px; }
+@media (prefers-reduced-motion: no-preference) {
+  .praxis-orbit { animation: praxis-orbit 960ms linear infinite; }
+}
+@keyframes praxis-orbit {
+  to { transform: rotate(360deg); }
+}

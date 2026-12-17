@@ -3,7 +3,7 @@
 Domainry 工程师编码环境包含共享 Client Core、PWA、Rust/Tauri Desktop 客户端和职业角色模块。
 
 - Desktop 位于 `apps/desktop`，原生宿主由 Rust/Tauri 实现，不使用 Electron。
-- Desktop、Web 和手机 PWA 复用同一套工程师页面与 Client Core，产品可见品牌统一为 Domainry Code。
+- Desktop、Web 和手机 PWA 复用同一套工程师页面与 Client Core，产品可见品牌统一为 Praxis Code。
 - Desktop 不启动本机 Agent 或直接挂载物理目录；它与 Web/PWA 一样通过 Control 连接 Local/Cloud Node 的 Workspace Container。
 - Goose Runtime、Session 与 Run 始终由 Workspace Container 持有，关闭客户端不结束 Run。
 - 每个客户端安装必须向 `WorkspaceHttpSessionAdapter` 提供持久化的 `PendingConversationMessageStore`。Guard 不可用、网络中断或等待人工复核时，存储必须跨进程重启保留同一 `message_id` 与内容指纹；Core 不提供会静默退化为内存的默认实现。

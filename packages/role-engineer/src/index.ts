@@ -8,11 +8,11 @@ import type {
 export type EngineerSessionAdapterFactory = (workspaceId: WorkspaceId) => AgentSessionAdapter;
 
 const engineerNavigation: readonly CapabilityAction[] = [
-  { capability: 'code.workspaces.manage', label: 'Workspaces', route: '/engineer/workspaces' },
-  { capability: 'code.sessions.list', label: 'Sessions', route: '/engineer/sessions' },
-  { capability: 'code.agent.prompt', label: 'Agent', route: '/engineer/agent' },
-  { capability: 'code.connections.get', label: 'Files', route: '/engineer/files' },
-  { capability: 'code.connections.get', label: 'Diff', route: '/engineer/diff' },
+  { capability: 'code.workspaces.read', label: 'Workspaces', route: '/engineer/workspaces' },
+  { capability: 'code.sessions.read', label: 'Sessions', route: '/engineer/sessions' },
+  { capability: 'code.runtime.execute', label: 'Agent', route: '/engineer/agent' },
+  { capability: 'code.runtime.execute', label: 'Files', route: '/engineer/files' },
+  { capability: 'code.runtime.execute', label: 'Diff', route: '/engineer/diff' },
 ];
 
 export class EngineerRoleModule implements RoleModule {

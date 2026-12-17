@@ -1,0 +1,15 @@
+/*
+ * The ZCode desktop shell keeps the workspace mounted under Settings and uses
+ * opacity to hide it. WKWebView can still composite that transparent surface
+ * through the macOS under-window material. Visibility removes the stale layer
+ * from composition while the Settings surface is active, without unmounting it.
+ */
+.platform-mac-desktop [data-root-workspace-surface="inert"] {
+  visibility: hidden;
+}
+
+/* Keep single line breaks from the coding agent in both live and replayed text. */
+[data-row-id][class~="group/assistant-row"] > [data-conversation-selectable] p {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}

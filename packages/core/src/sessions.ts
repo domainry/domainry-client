@@ -3,12 +3,15 @@ import type {
   ConversationRunAccepted,
   ConversationSession,
   ConversationSessionList,
+  Run,
   SessionId,
   WorkspaceConnection,
   WorkspaceId,
 } from '@praxis/protocol';
 import {
   browserRelayConnectionRequest,
+  RelayAuthorizationError,
+  isRelayRouteReady,
   relayHttpRequest,
   type RelayConnectionRequestPort,
 } from './relay.js';
@@ -42,11 +45,9 @@ export interface ConversationCommandPort {
 }
 
 export class WorkspaceHttpSessionAdapter implements AgentSessionAdapter {
-  private readonly relayRuntimes = new Set<string>();
-
   constructor(
     private readonly workspaceId: WorkspaceId,
-    private readonly route: (workspaceId: WorkspaceId) => Promise<WorkspaceConnection>,
+    private readonly route: (workspaceId: WorkspaceId, expired?: WorkspaceConnection) => Promise<WorkspaceConnection>,
     private readonly conversation: ConversationCommandPort,
     private readonly pendingMessages: PendingConversationMessageStore,
     private readonly fetcher: typeof fetch = fetch,
@@ -61,31 +62,80 @@ export class WorkspaceHttpSessionAdapter implements AgentSessionAdapter {
     return response.sessions.map(sessionSummary);
   }
 
-  async startSession(workspaceId: WorkspaceId): Promise<SessionId> {
-    this.assertWorkspace(workspaceId);
-    const session = await this.request<ConversationSession>(
-      `/praxis/v1/workspaces/${encodeURIComponent(workspaceId)}/sessions`,
-      {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ title: null, tags: {} }),
-      },
+  async sessionSequence(sessionId: SessionId, signal?: AbortSignal): Promise<number> {
+    const revision = await this.request<{ workspaceId: string; sessionId: string; eventSequence: number }>(
+      `/praxis/v1/workspaces/${encodeURIComponent(this.workspaceId)}/sessions/${encodeURIComponent(sessionId)}/revision`,
+      signal ? { signal } : {},
     );
-    return session.sessionId;
+    if (revision.workspaceId !== this.workspaceId || revision.sessionId !== sessionId ||
+        !Number.isSafeInteger(revision.eventSequence) || revision.eventSequence < 0) return 0;
+    return revision.eventSequence;
+  }
+
+  async changeProject(change: object) {
+    return this.request<{ id: string | null; projects: import('./sessionDirectory.js').WorkspaceProject[] }>(
+      `/praxis/v1/workspaces/${encodeURIComponent(this.workspaceId)}/projects`,
+      { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(change) },
+    );
+  }
+
+  async startSession(workspaceId: WorkspaceId, signal?: AbortSignal, title?: string,
+    project?: { id: string; directory: string }): Promise<SessionId> {
+    this.assertWorkspace(workspaceId);
+    const base = `/praxis/v1/workspaces/${encodeURIComponent(workspaceId)}`;
+    const initial = await this.route(workspaceId);
+    let route = initial;
+    const checkScope = (next: WorkspaceConnection) => {
+      if (next.workspaceId !== initial.workspaceId || next.runtimeId !== initial.runtimeId ||
+          next.nodeId !== initial.nodeId || !next.relay ||
+          next.relay.scope.tenantId !== initial.relay?.scope.tenantId ||
+          next.relay.scope.userId !== initial.relay?.scope.userId) throw new Error('工作区连接不匹配');
+      return next;
+    };
+    for (let attempt = 0; ; attempt++) {
+      signal?.throwIfAborted();
+      if (route.relay && !isRelayRouteReady(route, this.relayRequest)) {
+        await this.request(base + '/events?afterSequence=0&limit=1', signal ? { signal } : {}, route);
+        route = checkScope(await this.route(workspaceId));
+      }
+      signal?.throwIfAborted();
+      try {
+        const session = await this.request<ConversationSession>(base + '/sessions', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ title: title ?? null, tags: project ? { "praxis.projectId": project.id, "praxis.directory": project.directory } : {} }),
+        }, route);
+        return session.sessionId;
+      } catch (error) {
+        // Only the outer Relay admission 401 is known to precede forwarding to the Node.
+        if (attempt || !route.relay || !(error instanceof RelayAuthorizationError)) throw error;
+        signal?.throwIfAborted();
+        route = checkScope(await this.route(workspaceId, route));
+      }
+    }
   }
 
   async prompt(sessionId: SessionId, input: unknown): Promise<void> {
+    await this.submitPrompt(sessionId, input);
+  }
+
+  async hasPendingPrompt(sessionId: SessionId): Promise<boolean> {
+    return (await this.pendingMessages.read(this.pendingMessageKey('prompt', sessionId))) !== null;
+  }
+
+  async submitPrompt(sessionId: SessionId, input: unknown): Promise<ConversationRunAccepted> {
     const content = promptBlocks(input);
     const key = this.pendingMessageKey('prompt', sessionId);
     const pending = await this.pendingMessage(key, content);
     try {
-      await this.conversation.promptConversation(
+      const accepted = await this.conversation.promptConversation(
         this.workspaceId,
         sessionId,
         pending.messageId,
         content,
       );
       await this.pendingMessages.remove(key);
+      return accepted;
     } catch (error) {
       if (!isRetryableAdmissionFailure(error)) await this.pendingMessages.remove(key);
       throw error;
@@ -112,14 +162,27 @@ export class WorkspaceHttpSessionAdapter implements AgentSessionAdapter {
   }
 
   async stop(sessionId: SessionId, runId: string): Promise<void> {
-    await this.request(
-      `${this.runCollectionPath(sessionId)}/${encodeURIComponent(runId)}/stop`,
-      {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ reason: 'user_requested' }),
-      },
-    );
+    const path = `${this.runCollectionPath(sessionId)}/${encodeURIComponent(runId)}`;
+    const route = await this.route(this.workspaceId);
+    const verify = (run: Run) => {
+      if (run.workspaceId !== this.workspaceId || run.sessionId !== sessionId || run.runId !== runId) {
+        throw new Error('停止请求返回了其他任务的状态');
+      }
+      return run.status === 'cancelled';
+    };
+    if (route.relay && !isRelayRouteReady(route, this.relayRequest)) {
+      const current = await this.request<Run>(path, {}, route);
+      if (verify(current)) return;
+      if (current.status === 'completed' || current.status === 'failed') {
+        throw new Error('任务已经结束');
+      }
+    }
+    const result = await this.request<Run>(path + '/stop', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ commandId: crypto.randomUUID(), reason: 'user_requested' }),
+    });
+    if (!verify(result)) throw new Error('运行时尚未确认停止任务');
   }
 
   close(): void {}
@@ -159,25 +222,18 @@ export class WorkspaceHttpSessionAdapter implements AgentSessionAdapter {
     return created;
   }
 
-  private async request<T>(path: string, init: RequestInit = {}): Promise<T> {
-    const route = await this.route(this.workspaceId);
+  private async request<T>(path: string, init: RequestInit = {}, resolved?: WorkspaceConnection): Promise<T> {
+    let route = resolved ?? await this.route(this.workspaceId);
     let response: Response;
-    if (route.relay && this.relayRuntimes.has(route.runtimeId)) {
-      response = await relayHttpRequest(route, path, init, this.relayRequest);
+    if (route.relay) {
+      response = await relayHttpRequest(route, path, init, this.relayRequest, async expired => {
+        route = await this.route(this.workspaceId, expired);
+        return route;
+      });
     } else {
       const headers = new Headers(init.headers);
       headers.set('x-secret-key', route.access.token);
-      try {
-        response = await this.fetcher(joinUrl(route.endpoint, path), {
-          ...init,
-          cache: 'no-store',
-          headers,
-        });
-      } catch (error) {
-        if (!route.relay) throw error;
-        this.relayRuntimes.add(route.runtimeId);
-        response = await relayHttpRequest(route, path, init, this.relayRequest);
-      }
+      response = await this.fetcher(joinUrl(route.endpoint, path), { ...init, cache: 'no-store', headers });
     }
     if (!response.ok) {
       throw new RuntimeRequestError(response.status, await response.text());
@@ -233,15 +289,8 @@ async function messageFingerprint(
 }
 
 function isRetryableAdmissionFailure(error: unknown): boolean {
-  return (
-    !(error instanceof RuntimeRequestError) ||
-    error.status === 408 ||
-    error.status === 409 ||
-    error.status === 423 ||
-    error.status === 425 ||
-    error.status === 429 ||
-    error.status >= 500
-  );
+  if (!(error instanceof Error) || !('status' in error) || typeof error.status !== 'number') return true;
+  return [408, 409, 423, 425, 429].includes(error.status) || error.status >= 500;
 }
 
 function joinUrl(base: string, path: string): string {

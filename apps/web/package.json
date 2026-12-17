@@ -9,11 +9,28 @@
   },
   "dependencies": {
     "@domainry/client-core": "workspace:*",
-    "@praxis/protocol": "https://github.com/domainry/praxis-protocol/releases/download/v4.0.0/praxis-protocol-4.0.0.tgz",
     "@domainry/role-engineer": "workspace:*",
-    "@tauri-apps/api": "^2.13.0"
+    "@praxis/protocol": "https://github.com/domainry/praxis-protocol/releases/download/v4.0.0/praxis-protocol-4.0.0.tgz",
+    "@tanstack/react-virtual": "^3.13.23",
+    "@tauri-apps/api": "^2.13.0",
+    "@zcode/client": "workspace:*",
+    "@zcode/rpc": "workspace:*",
+    "@zcode/services": "workspace:*",
+    "@zcode/shared": "workspace:*",
+    "@zcode/ui": "workspace:*",
+    "croner": "10.0.1",
+    "lucide-react": "^1.17.0",
+    "praxis-mermaid": "npm:@streamdown/mermaid@1.0.6",
+    "react": "^19.2.7",
+    "react-dom": "^19.2.7"
   },
   "devDependencies": {
+    "@tailwindcss/typography": "^0.5.19",
+    "@tailwindcss/vite": "^4.2.2",
+    "@types/react": "^19.2.14",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^6.0.1",
+    "tailwindcss": "^4.2.2",
     "vite": "^8.4.1"
   }
 }

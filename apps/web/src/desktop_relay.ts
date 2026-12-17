@@ -1,5 +1,8 @@
 import {
   browserRelayConnectionRequest,
+  decodeBase64,
+  encodeBase64,
+  RelayAuthorizationError,
   relayProofKeyThumbprint as browserRelayProofKeyThumbprint,
   type RelayConnectionRequestPort,
   type RelayProofKeyThumbprintPort,
@@ -17,7 +20,14 @@ export const relayProofKeyThumbprintPort: RelayProofKeyThumbprintPort = isDeskto
 
 export const relayConnectionRequestPort: RelayConnectionRequestPort = isDesktopShell()
   ? nativeRelayConnectionRequest
-  : browserRelayConnectionRequest;
+  : (endpoint, ticket, body, signal) =>
+      browserRelayConnectionRequest(endpoint, ticket, body, signal, async (input, init) => {
+        const url = new URL(String(input));
+        if (url.pathname.startsWith('/v1/routes/') && (import.meta.env.DEV || url.origin !== window.location.origin)) {
+          return fetch('/api/engineer/relay' + url.pathname, init);
+        }
+        return fetch(input, init);
+      });
 
 async function nativeRelayProofKeyThumbprint(): Promise<string> {
   const { invoke } = await import('@tauri-apps/api/core');
@@ -71,8 +81,12 @@ async function nativeRelayConnectionRequest(
   const events = new Channel<NativeRelayEvent>();
   events.onmessage = event => {
     if (completed) return;
+    if (event.type === 'error') {
+      fail(event.reason === 'Relay 请求失败（401）' ? new RelayAuthorizationError() : new Error(event.reason));
+      return;
+    }
     if (event.type === 'head') {
-      if (headReceived || event.status !== 200 || event.content_type !== 'application/x-ndjson') {
+      if (headReceived || (event.status !== 503 && (event.status !== 200 || event.content_type !== 'application/x-ndjson'))) {
         fail(new Error('Relay returned invalid response metadata'));
         return;
       }
@@ -85,7 +99,12 @@ async function nativeRelayConnectionRequest(
       return;
     }
     if (event.type === 'chunk') {
-      streamController.enqueue(decodeBase64(event.data));
+      try {
+        streamController.enqueue(decodeBase64(event.data));
+      } catch {
+        cancelNative();
+        fail(new Error('桌面 Relay 返回了无法解码的数据'));
+      }
       return;
     }
     if (event.type === 'end') {
@@ -94,7 +113,6 @@ async function nativeRelayConnectionRequest(
       streamController.close();
       return;
     }
-    fail(new Error(event.reason));
   };
   try {
     await invoke('desktop_relay_request', {
@@ -116,17 +134,4 @@ async function nativeRelayConnectionRequest(
 
 function isDesktopShell(): boolean {
   return '__TAURI_INTERNALS__' in window;
-}
-
-function encodeBase64(value: Uint8Array): string {
-  let binary = '';
-  for (let offset = 0; offset < value.length; offset += 0x8000) {
-    binary += String.fromCharCode(...value.subarray(offset, offset + 0x8000));
-  }
-  return btoa(binary);
-}
-
-function decodeBase64(value: string): Uint8Array {
-  const binary = atob(value);
-  return Uint8Array.from(binary, character => character.charCodeAt(0));
 }

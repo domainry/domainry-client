@@ -1,4 +1,4 @@
-# Domainry Code design contract
+# Praxis Code design contract
 
 ## One product across devices
 
@@ -24,3 +24,11 @@ The warm-paper, fluorescent green and black-header prototype is retired. It must
 ## Motion and accessibility
 
 The shared application owns reduced-motion behavior, keyboard navigation, contrast, focus rings and non-color status cues. Tauri must not override those behaviors with a separate desktop theme.
+
+## Authentication
+
+Praxis Code uses a single centered sign-in column with a blue folded P mark, system type, 44px primary controls and a visible console origin. The server editor expands in place. A separate native dialog names the workspace requesting Codex authorization, with a single primary action and a quiet method switch. Errors replace waiting feedback. Use the same semantic colors, focus outlines and control radii in both themes. Keep short windows scrollable and suppress spinner motion when reduced motion is requested.
+
+## New task
+
+The empty workspace shows a folded blue P without a wordmark. Fine static contours fade toward the edges and frame the mark. The composer has a single restrained blue focus edge. Keep artwork noninteractive and confined to the empty state. Short and narrow windows reduce the illustration first. Conversation history stays visually quiet.

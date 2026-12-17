@@ -218,6 +218,17 @@ async fn stream_relay_response(
         .await
         .map_err(|_| "Relay 网络请求失败".to_owned())?;
     drop(ticket);
+    if response.status().as_u16() == 503 {
+        on_event
+            .send(RelayStreamEvent::Head {
+                status: 503,
+                content_type: String::new(),
+            })
+            .map_err(|_| "Relay 前端通道已关闭".to_owned())?;
+        return on_event
+            .send(RelayStreamEvent::End)
+            .map_err(|_| "Relay 前端通道已关闭".to_owned());
+    }
     if response.status().as_u16() != 200 {
         return Err(format!("Relay 请求失败（{}）", response.status().as_u16()));
     }

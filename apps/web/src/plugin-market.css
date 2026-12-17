@@ -1,0 +1,310 @@
+.px-market {
+  container-type: inline-size;
+  width: 100%;
+  margin-inline: auto;
+  max-width: 56rem;
+  color: var(--foreground);
+  --edge: var(--border);
+  --secondary: var(--muted-foreground);
+  --selected: color-mix(in srgb, var(--primary) 6%, var(--background));
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.px-market :is(header, .px-client, .px-filters, .px-switch, .px-filters label, button, li) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.px-market header h1 {
+  font-size: 19px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+.px-market :is(h2, h3, strong) {
+  font-weight: 600;
+}
+.px-market h2 {
+  font-size: 16px;
+}
+.px-market button {
+  cursor: pointer;
+  border-radius: 8px;
+  justify-content: center;
+  min-height: 32px;
+  padding: 5px 9px;
+  font-size: 13px;
+  font-weight: 500;
+}
+.px-market button:hover:not(:disabled) {
+  background: var(--muted);
+}
+.px-market button:focus-visible,
+.px-market :is(select, textarea):focus-visible,
+.px-market .px-filters label:focus-within {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.px-market button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.px-market header button:last-child {
+  margin-left: auto;
+  color: var(--secondary);
+}
+.px-market .px-muted,
+.px-market small,
+.px-market .px-desc,
+.px-market .px-message {
+  color: var(--secondary);
+  font-size: 13px;
+  line-height: 1.55;
+}
+.px-market > p {
+  margin-top: 6px;
+}
+.px-market .px-filters {
+  flex-wrap: wrap;
+  margin: 22px 0 16px;
+  gap: 10px;
+}
+.px-market .px-switch {
+  padding: 3px;
+  gap: 2px;
+  background: var(--muted);
+  border-radius: 10px;
+  margin-right: auto;
+}
+.px-market .px-switch button {
+  color: var(--secondary);
+  padding: 5px 11px;
+  min-height: 30px;
+}
+.px-market .px-switch button[aria-pressed='true'] {
+  color: var(--foreground);
+  background: var(--background);
+  box-shadow: 0 1px 3px #0001;
+}
+.px-market .px-switch span {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.px-market :is(select, textarea),
+.px-market .px-filters label {
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  padding: 7px 11px;
+  font-size: 13px;
+  background: var(--background);
+  min-height: 36px;
+  min-width: 0;
+}
+.px-market .px-filters label {
+  color: var(--secondary);
+  flex: 0 1 240px;
+}
+.px-market .px-filters input {
+  color: var(--foreground);
+  outline: none;
+  min-width: 0;
+  flex: 1;
+}
+.px-market .px-message,
+.px-market [role='alert'],
+.px-market pre {
+  border-radius: 9px;
+  padding: 12px 14px;
+  background: var(--muted);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.px-market > .px-message {
+  margin-bottom: 14px;
+}
+.px-market [role='alert'] {
+  color: var(--destructive);
+  font-size: 13px;
+}
+.px-market .px-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+}
+.px-market :is(ul, aside) {
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  background: var(--background);
+  min-width: 0;
+}
+.px-market ul {
+  list-style: none;
+  padding: 0;
+  overflow: hidden;
+  margin: 0;
+}
+.px-market li {
+  padding: 12px 15px;
+  gap: 12px;
+}
+.px-market li + li {
+  border-top: 1px solid var(--edge);
+}
+.px-market li:hover {
+  background: color-mix(in srgb, var(--muted) 45%, transparent);
+}
+.px-market li[data-selected='true'] {
+  background: var(--selected);
+  box-shadow: inset 3px 0 var(--primary);
+}
+.px-market button.px-summary,
+.px-market button.px-summary:hover:not(:disabled) {
+  flex: 1;
+  min-width: 0;
+  justify-content: start;
+  align-items: start;
+  background: none;
+  text-align: left;
+  gap: 12px;
+  font-size: 14px;
+  font-weight: 400;
+  padding: 3px 0;
+}
+.px-market .px-summary span {
+  min-width: 0;
+}
+.px-market .px-summary :is(small, strong, .px-desc) {
+  display: block;
+}
+.px-market .px-summary small {
+  margin-top: 2px;
+  font-size: 12px;
+}
+.px-market .px-desc {
+  margin-top: 4px;
+}
+.px-market .px-logo {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: var(--muted);
+  color: var(--secondary);
+}
+.px-market .px-logo[data-kind='skill'] {
+  color: #9271df;
+  background: #9874ec16;
+}
+.px-market .px-logo[data-kind='mcp'] {
+  color: #25928f;
+  background: #24a5a41a;
+}
+.px-market .px-action {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  padding-inline: 14px;
+  min-width: 62px;
+}
+.px-market .px-action:hover:not(:disabled) {
+  background: var(--primary);
+  opacity: 0.88;
+}
+.px-market aside {
+  display: grid;
+  gap: 12px;
+  padding: 18px;
+  grid-template-columns: minmax(0, 1fr);
+  position: sticky;
+  top: 12px;
+  max-height: calc(100dvh - 112px);
+  overflow: auto;
+}
+.px-market aside > h3 {
+  padding-top: 14px;
+  border-top: 1px solid var(--edge);
+}
+.px-market .px-client {
+  justify-content: space-between;
+  font-size: 13px;
+}
+.px-market .px-client span {
+  color: var(--secondary);
+}
+.px-market aside label {
+  display: grid;
+  gap: 7px;
+  font-size: 13px;
+}
+.px-market textarea {
+  resize: vertical;
+  font: inherit;
+  line-height: 1.6;
+}
+.px-market pre {
+  max-height: 280px;
+  overflow: auto;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.px-market .px-empty {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 52px 10px;
+  color: var(--secondary);
+}
+.px-market .px-empty button,
+.px-market .px-refresh {
+  border: 1px solid var(--edge);
+}
+@container (min-width:710px) {
+  .px-market .px-layout[data-open='true'] {
+    grid-template-columns: minmax(0, 1.24fr) minmax(312px, 1fr);
+  }
+}
+@container (max-width:709px) {
+  .px-market aside {
+    position: static;
+    max-height: none;
+    grid-row: 1;
+  }
+  .px-market .px-switch {
+    flex-basis: 100%;
+    width: auto;
+  }
+  .px-market .px-switch button,
+  .px-market .px-filters label {
+    flex: 1;
+  }
+  .px-market li {
+    padding: 11px;
+    gap: 6px;
+  }
+  .px-market button.px-summary {
+    gap: 8px;
+  }
+  .px-market .px-logo {
+    width: 30px;
+    height: 30px;
+  }
+}
+.px-market .px-clients {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0 0 14px;
+}
+.px-market .px-clients button {
+  color: var(--secondary);
+  gap: 6px;
+}
+.px-market .px-clients button[aria-pressed='true'] {
+  color: var(--foreground);
+  background: var(--muted);
+}
+.px-market .px-clients span {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}

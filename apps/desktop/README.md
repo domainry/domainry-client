@@ -1,6 +1,6 @@
-# Domainry Code Desktop
+# Praxis Code Desktop
 
-Domainry Code Desktop 是 Web/PWA 工程师客户端的 Rust/Tauri 原生壳。Desktop、Web 和 Mobile 使用同一套页面、Client Core、Control 连接和 Runtime 事件协议。
+Praxis Code Desktop 是 Web/PWA 工程师客户端的 Rust/Tauri 原生壳。Desktop、Web 和 Mobile 使用同一套页面、Client Core、Control 连接和 Runtime 事件协议。
 
 ## Runtime ownership
 

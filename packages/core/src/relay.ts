@@ -6,6 +6,7 @@ const decoder = new TextDecoder();
 const keyContext = encoder.encode('praxis-relay-http-v1\0');
 
 interface RelayHttpEnvelope {
+  access: WorkspaceConnection['access'];
   method: string;
   path: string;
   contentType: string | null;
@@ -30,14 +31,15 @@ export type RelayConnectionRequestPort = (
   signal?: AbortSignal,
 ) => Promise<Response>;
 
-export const browserRelayConnectionRequest: RelayConnectionRequestPort = async (
-  endpoint,
-  connectionTicket,
-  body,
-  signal,
-) => {
+export const browserRelayConnectionRequest = async (
+  endpoint: string,
+  connectionTicket: string,
+  body: Uint8Array,
+  signal?: AbortSignal,
+  fetcher: typeof fetch = fetch,
+): Promise<Response> => {
   const proof = await createRelayConnectionProof(connectionTicket, 'POST', endpoint);
-  return fetch(endpoint, {
+  return fetcher(endpoint, {
     method: 'POST',
     cache: 'no-store',
     credentials: 'omit',
@@ -53,11 +55,26 @@ export const browserRelayConnectionRequest: RelayConnectionRequestPort = async (
   });
 };
 
+export class RelayAuthorizationError extends Error {
+  constructor() {
+    super('Relay 连接认证失败（401）');
+  }
+}
+
+// A completed exchange proves this tunnel is attached, even when another adapter read it.
+const readyRoutes = new WeakMap<WorkspaceConnection, RelayConnectionRequestPort>();
+
+export function isRelayRouteReady(route: WorkspaceConnection, port: RelayConnectionRequestPort) {
+  return readyRoutes.get(route) === port;
+}
+
 export async function relayHttpRequest(
   route: WorkspaceConnection,
   path: string,
   init: RequestInit,
   relayRequest: RelayConnectionRequestPort = browserRelayConnectionRequest,
+  renew?: (expired: WorkspaceConnection) => Promise<WorkspaceConnection>,
+  readDeadline = Date.now() + 12_000,
 ): Promise<Response> {
   if (!route.relay) throw new Error('Workspace has no Relay route');
   if (
@@ -67,27 +84,74 @@ export async function relayHttpRequest(
   ) {
     throw new Error('Workspace Relay route is invalid or expired');
   }
+  const relay = route.relay;
+  if (!('frameKey' in relay) || typeof relay.frameKey !== 'string' || !relay.frameKey) {
+    throw new Error('工作区连接缺少 Relay 加密密钥');
+  }
+  const access = route.access;
+  if (!access || !('workspaceId' in access) || access.workspaceId !== route.workspaceId ||
+      !('profile' in access) || access.profile !== 'workspace_client_v1' ||
+      !access.token || !Number.isFinite(access.expiresAt) || access.expiresAt <= Date.now()) {
+    throw new Error('工作区授权无效或已过期');
+  }
+  const frameKey = await relayKey(relay.frameKey);
   const headers = new Headers(init.headers);
   const envelope: RelayHttpEnvelope = {
+    access,
     method: init.method ?? 'GET',
     path,
     contentType: headers.get('content-type'),
     body: init.body == null ? null : encodeBase64(await bodyBytes(init.body)),
   };
   const sealed = await seal(
-    route.access.token,
+    frameKey,
     'client-http',
     0,
     encoder.encode(JSON.stringify(envelope)),
   );
-  const response = await relayRequest(
-    route.relay.endpoint,
-    route.relay.connectionTicket,
-    sealed,
-    init.signal ?? undefined,
-  );
+  const retryRead = async () => {
+    if (!renew || envelope.method !== 'GET') throw new RelayAuthorizationError();
+    init.signal?.throwIfAborted();
+    const fresh = await renew(route);
+    init.signal?.throwIfAborted();
+    if (fresh.workspaceId !== route.workspaceId || fresh.runtimeId !== route.runtimeId ||
+        fresh.relay?.scope.tenantId !== relay.scope.tenantId || fresh.relay?.scope.userId !== relay.scope.userId) {
+      throw new Error('工作区连接不匹配');
+    }
+    if (Date.now() >= readDeadline) throw new Error('工作区重连超时，请稍后重试');
+    return relayHttpRequest(fresh, path, init, relayRequest, undefined, readDeadline);
+  };
+  // The node attaches the tunnel on its next 10-second heartbeat. Never replay a mutation.
+  const deadline = Math.min(relay.expiresAt, readDeadline);
+  let response: Response;
+  let delay = 150;
+  try {
+    for (;;) {
+      response = await relayRequest(relay.endpoint, relay.connectionTicket, sealed, init.signal ?? undefined);
+      if (!response.ok) readyRoutes.delete(route);
+      if (response.status === 401) {
+        await response.body?.cancel();
+        throw new RelayAuthorizationError();
+      }
+      if (response.status !== 503 || envelope.method !== 'GET') break;
+      // A tunnel can disappear before its ticket expires. Rotate once within the original read budget.
+      if (renew && (delay >= 1000 || Date.now() + delay >= deadline)) {
+        await response.body?.cancel();
+        return retryRead();
+      }
+      if (Date.now() + delay >= deadline) break;
+      await response.body?.cancel();
+      await new Promise(resolve => setTimeout(resolve, delay));
+      init.signal?.throwIfAborted();
+      delay = Math.min(delay * 2, 1000);
+    }
+  } catch (error) {
+    readyRoutes.delete(route);
+    if (!(error instanceof RelayAuthorizationError)) throw error;
+    return retryRead();
+  }
   if (!response.ok) {
-    throw new Error(`Relay request failed (${response.status})`);
+    throw Object.assign(new Error(`Relay request failed (${response.status})`), { status: response.status });
   }
   if (!response.body) throw new Error('Relay returned an empty HTTP stream');
   const frames = relayFrameReader(response.body);
@@ -97,7 +161,7 @@ export async function relayHttpRequest(
     throw new Error('Relay HTTP stream did not start with response metadata');
   }
   const plaintext = await open(
-    route.access.token,
+    frameKey,
     'node-http-start',
     0,
     decodeBase64(first.data.payload),
@@ -106,6 +170,10 @@ export async function relayHttpRequest(
   if (!Number.isInteger(responseHead.status) || responseHead.status < 100 || responseHead.status > 599) {
     await frames.cancel();
     throw new Error('Relay Runtime response status is invalid');
+  }
+  if (responseHead.status === 401 && renew && envelope.method === 'GET') {
+    await frames.cancel();
+    return retryRead();
   }
   const responseHeaders = new Headers();
   if (responseHead.contentType) {
@@ -118,6 +186,7 @@ export async function relayHttpRequest(
         const frame = await frames.next();
         if (!frame) throw new Error('Relay HTTP stream closed before the end frame');
         if (frame.frame === 'end') {
+          if (responseHead.status >= 200 && responseHead.status < 300) readyRoutes.set(route, relayRequest);
           controller.close();
           return;
         }
@@ -126,7 +195,7 @@ export async function relayHttpRequest(
           throw new Error('Relay HTTP stream sequence is invalid');
         }
         const chunk = await open(
-          route.access.token,
+          frameKey,
           'node-http-chunk',
           expectedSequence,
           decodeBase64(frame.data.payload),
@@ -134,6 +203,7 @@ export async function relayHttpRequest(
         expectedSequence += 1;
         controller.enqueue(chunk);
       } catch (error) {
+        readyRoutes.delete(route);
         controller.error(error);
         await frames.cancel(error);
       }
@@ -185,7 +255,7 @@ function relayFrameReader(stream: ReadableStream<Uint8Array>): {
 }
 
 async function seal(
-  token: string,
+  key: CryptoKey,
   direction: string,
   sequence: number,
   plaintext: Uint8Array,
@@ -200,7 +270,7 @@ async function seal(
         iv: nonce,
         additionalData: encoder.encode(`praxis-relay-http-v1:${direction}:${sequence}`),
       },
-      await relayKey(token),
+      key,
       ownedBuffer(plaintext),
     ),
   );
@@ -208,7 +278,7 @@ async function seal(
 }
 
 async function open(
-  token: string,
+  key: CryptoKey,
   direction: string,
   sequence: number,
   sealed: Uint8Array,
@@ -223,7 +293,7 @@ async function open(
         iv: sealed.slice(8, 20),
         additionalData: encoder.encode(`praxis-relay-http-v1:${direction}:${sequence}`),
       },
-      await relayKey(token),
+      key,
       sealed.slice(20),
     ),
   );
@@ -261,7 +331,9 @@ function ownedBuffer(value: Uint8Array): ArrayBuffer {
   return buffer;
 }
 
-function encodeBase64(value: Uint8Array): string {
+export function encodeBase64(value: Uint8Array): string {
+  const bytes = value as Uint8Array & { toBase64?(): string };
+  if (bytes.toBase64) return bytes.toBase64();
   let binary = '';
   for (let offset = 0; offset < value.length; offset += 0x8000) {
     binary += String.fromCharCode(...value.subarray(offset, offset + 0x8000));
@@ -269,7 +341,11 @@ function encodeBase64(value: Uint8Array): string {
   return btoa(binary);
 }
 
-function decodeBase64(value: string): Uint8Array {
+export function decodeBase64(value: string): Uint8Array {
+  const bytes = Uint8Array as typeof Uint8Array & { fromBase64?(encoded: string): Uint8Array };
+  if (bytes.fromBase64) return bytes.fromBase64(value);
   const binary = atob(value);
-  return Uint8Array.from(binary, character => character.charCodeAt(0));
+  const output = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) output[i] = binary.charCodeAt(i);
+  return output;
 }

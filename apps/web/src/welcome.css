@@ -1,0 +1,55 @@
+.praxis-welcome {
+  position: relative;
+  isolation: isolate;
+  pointer-events: none;
+  margin: clamp(-82px, -8dvh, -32px) auto 20px;
+  text-align: center;
+}
+.praxis-emblem {
+  position: relative;
+  height: clamp(78px, 12dvh, 110px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.praxis-emblem::before {
+  position: absolute;
+  content: "";
+  inset: -60% 0 -65%;
+  background: radial-gradient(ellipse, #387bfa14, transparent 66%);
+}
+.dark .praxis-emblem::before {
+  background: radial-gradient(ellipse, #386ff524, #384ba30a 48%, transparent 70%);
+}
+.praxis-ribbon {
+  position: absolute;
+  width: 100%;
+  max-height: 155%;
+  opacity: .75;
+}
+.praxis-emblem img {
+  position: absolute;
+  width: clamp(60px, 9dvh, 82px);
+  height: clamp(60px, 9dvh, 82px);
+  max-height: 100%;
+  object-fit: contain;
+  transform: translateX(3%);
+  filter: drop-shadow(0 5px 11px #2457d62b);
+}
+.dark .praxis-emblem img { filter: brightness(1.18) drop-shadow(0 6px 16px #3567ff42); }
+[data-session-pane-root]:has(.praxis-welcome) .chat-composer-input-surface {
+  box-shadow: 0 0 0 1px #617bab32, 0 12px 38px -14px #182f6429;
+}
+[data-session-pane-root]:has(.praxis-welcome) .chat-composer-input-surface:focus-within {
+  box-shadow: 0 0 0 1px #638ff57a, 0 7px 34px -10px #375eee30;
+}
+[data-session-pane-root]:has(.praxis-welcome) [data-testid="v4-composer-send"]:enabled {
+  background: #3261d8;
+  color: white;
+}
+@media (max-height: 590px), (max-width: 520px) {
+  .praxis-welcome { margin: 0 0 8px; }
+  .praxis-emblem { height: 60px; }
+}
+.praxis-welcome[data-compact="true"] { margin: 0; }
+.praxis-welcome[data-compact="true"] .praxis-emblem { height: 48px; }
