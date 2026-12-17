@@ -343,14 +343,26 @@ function PraxisZCodeBootstrap() {
             <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
               <button
                 type="button"
+                disabled={submitting}
                 style={{ padding: '6px 12px', borderRadius: 6, cursor: 'pointer' }}
                 onClick={() => {
+                  setSubmitting(true);
+                  setCloudSummary(prev => ({
+                    ...prev,
+                    stateLabel: prev.hasInstance ? '正在唤醒云端开发机...' : '正在连接...',
+                  }));
                   localStorage.setItem(EXECUTION_MODE_KEY, 'cloud');
                   setExecutionMode('cloud');
-                  void bootWithSession(activeSession.url, activeSession.session);
+                  void bootWithSession(activeSession.url, activeSession.session).finally(() =>
+                    setSubmitting(false),
+                  );
                 }}
               >
-                {cloudSummary.hasInstance ? '继续开发（自动唤醒）' : '连接云端开发机'}
+                {submitting
+                  ? '正在唤醒并连接...'
+                  : cloudSummary.hasInstance
+                    ? '继续开发（自动唤醒）'
+                    : '连接云端开发机'}
               </button>
               {cloudSummary.loaded && !cloudSummary.hasInstance && (
                 <a

@@ -347,6 +347,63 @@ export function LocalDevWorkbench({
     }
   };
 
+  // C10: On-demand WebSocket data-plane for attached cross-device sessions with bounded backoff,
+  // clean unmount/logout teardown (zero leaked sockets or timers), and immediate close on revocation.
+  React.useEffect(() => {
+    if (!sessionId || !grantId || !status?.running) return;
+    let disposed = false;
+    let ws: WebSocket | null = null;
+    let retryTimer: number | null = null;
+    let retryDelayMs = 1000;
+
+    const connect = () => {
+      if (disposed) return;
+      const wsBase = controlUrl.replace(/\/$/, '').replace(/^http/i, 'ws');
+      const wsUrl = `${wsBase}/api/code/v1/personal-devices/ws/${encodeURIComponent(sessionId)}/${encodeURIComponent(grantId)}/${encodeURIComponent(deviceId)}`;
+      try {
+        ws = new WebSocket(wsUrl);
+      } catch {
+        return;
+      }
+      ws.onopen = () => {
+        retryDelayMs = 1000;
+      };
+      ws.onmessage = ev => {
+        if (disposed || typeof ev.data !== 'string') return;
+        setAttachedNotice(`实时会话同步事件：${ev.data.slice(0, 120)}`);
+      };
+      ws.onclose = ev => {
+        ws = null;
+        if (disposed) return;
+        // Close code 1008 (Policy Violation) = grant_revoked -> stop immediately, do NOT reconnect.
+        if (ev.code === 1008) {
+          setGrantId(null);
+          setSessionId(null);
+          setAttachedNotice(null);
+          setStatus(null);
+          setError('远端设备授权已撤销（WS 1008），已立即断开实时连接。');
+          return;
+        }
+        const jitter = Math.floor(Math.random() * 500);
+        retryTimer = window.setTimeout(connect, retryDelayMs + jitter);
+        retryDelayMs = Math.min(retryDelayMs * 2, 30_000);
+      };
+    };
+
+    connect();
+    return () => {
+      disposed = true;
+      if (retryTimer !== null) {
+        window.clearTimeout(retryTimer);
+        retryTimer = null;
+      }
+      if (ws && (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING)) {
+        ws.close(1000, 'client_cleanup');
+      }
+      ws = null;
+    };
+  }, [sessionId, grantId, status?.running, controlUrl, deviceId]);
+
   // C10: Periodically verify active personal-device grant with Control so remote revocation
   // immediately disconnects local sessions on this device.
   React.useEffect(() => {
