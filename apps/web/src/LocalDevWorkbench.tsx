@@ -347,33 +347,74 @@ export function LocalDevWorkbench({
     }
   };
 
-  // C10: On-demand WebSocket data-plane for attached cross-device sessions with bounded backoff,
-  // clean unmount/logout teardown (zero leaked sockets or timers), and immediate close on revocation.
+  // C10: On-demand WebSocket data-plane for attached cross-device sessions with:
+  // - Single active socket guard (cancels pending retry & closes superseded socket — zero duplicates)
+  // - App-level {"type":"ping"} heartbeat every 25s + 60s dead-peer timeout
+  // - Bounded exponential backoff with jitter; stops permanently on 1008 (grant_revoked)
+  // - Guaranteed cleanup of socket & timers on unmount/logout/revoke.
   React.useEffect(() => {
     if (!sessionId || !grantId || !status?.running) return;
     let disposed = false;
     let ws: WebSocket | null = null;
     let retryTimer: number | null = null;
+    let heartbeatTimer: number | null = null;
+    let lastActivityAt = Date.now();
     let retryDelayMs = 1000;
+
+    const clearTimers = () => {
+      if (retryTimer !== null) {
+        window.clearTimeout(retryTimer);
+        retryTimer = null;
+      }
+      if (heartbeatTimer !== null) {
+        window.clearInterval(heartbeatTimer);
+        heartbeatTimer = null;
+      }
+    };
 
     const connect = () => {
       if (disposed) return;
+      clearTimers();
+      if (ws && (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING)) {
+        ws.close(1000, 'superseded_reconnect');
+      }
       const wsBase = controlUrl.replace(/\/$/, '').replace(/^http/i, 'ws');
       const wsUrl = `${wsBase}/api/code/v1/personal-devices/ws/${encodeURIComponent(sessionId)}/${encodeURIComponent(grantId)}/${encodeURIComponent(deviceId)}`;
+      let socket: WebSocket;
       try {
-        ws = new WebSocket(wsUrl);
+        socket = new WebSocket(wsUrl);
       } catch {
         return;
       }
-      ws.onopen = () => {
+      ws = socket;
+      socket.onopen = () => {
+        if (disposed || ws !== socket) {
+          socket.close(1000, 'stale_open');
+          return;
+        }
         retryDelayMs = 1000;
+        lastActivityAt = Date.now();
+        heartbeatTimer = window.setInterval(() => {
+          if (disposed || ws !== socket) return;
+          if (Date.now() - lastActivityAt > 60_000) {
+            socket.close(4000, 'heartbeat_timeout');
+            return;
+          }
+          if (socket.readyState === WebSocket.OPEN) {
+            socket.send('{"type":"ping"}');
+          }
+        }, 25_000);
       };
-      ws.onmessage = ev => {
-        if (disposed || typeof ev.data !== 'string') return;
+      socket.onmessage = ev => {
+        if (disposed || ws !== socket || typeof ev.data !== 'string') return;
+        lastActivityAt = Date.now();
+        if (ev.data.trim() === '{"type":"pong"}') return;
         setAttachedNotice(`实时会话同步事件：${ev.data.slice(0, 120)}`);
       };
-      ws.onclose = ev => {
+      socket.onclose = ev => {
+        if (ws !== socket) return;
         ws = null;
+        clearTimers();
         if (disposed) return;
         // Close code 1008 (Policy Violation) = grant_revoked -> stop immediately, do NOT reconnect.
         if (ev.code === 1008) {
@@ -393,10 +434,7 @@ export function LocalDevWorkbench({
     connect();
     return () => {
       disposed = true;
-      if (retryTimer !== null) {
-        window.clearTimeout(retryTimer);
-        retryTimer = null;
-      }
+      clearTimers();
       if (ws && (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING)) {
         ws.close(1000, 'client_cleanup');
       }
