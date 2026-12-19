@@ -1,0 +1,81 @@
+.toolbar-container {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--color-8);
+  border-radius: 4px;
+  background-color: var(--bg-plan-detail-toolbar);
+  backdrop-filter: blur(15px);
+  box-shadow: 0 4px 10px 0 rgba(0, 0, 0, 0.1);
+}
+
+.text-btn {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  justify-content: center;
+  padding: 0 8px;
+  height: 20px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  color: var(--text-85);
+  background: transparent;
+  border: none;
+  border-radius: 2px;
+  cursor: pointer;
+  outline: none;
+  white-space: nowrap;
+  transition: background-color 0.15s ease;
+
+  &:hover {
+    background-color: var(--color-9);
+  }
+
+  &:active {
+    background-color: var(--color-9);
+  }
+}
+
+.dropdown-trigger {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  justify-content: center;
+  padding: 0 8px;
+  height: 20px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  color: var(--text-85);
+  background: transparent;
+  border: none;
+  border-radius: 2px;
+  cursor: pointer;
+  outline: none;
+  white-space: nowrap;
+  transition: background-color 0.15s ease;
+
+  span {
+    font-weight: 400;
+  }
+
+  &:hover {
+    background-color: var(--color-9);
+  }
+
+  &[aria-expanded='true'] {
+    background-color: var(--color-9);
+  }
+}
+
+.chevron {
+  color: var(--text-45);
+}
+
+.divider {
+  width: 1px;
+  height: 12px;
+  background-color: var(--color-6);
+}

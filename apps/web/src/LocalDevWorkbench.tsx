@@ -112,7 +112,7 @@ export function LocalDevWorkbench({
   onLogout: () => void;
 }) {
   const tenantId = session.tenantId || 'tenant-default';
-  const userId = session.userId || 'local-user';
+  const userId = session.user.user_id;
   const deviceId = `${navigator.platform || 'desktop'}-${userId}`;
   const recentProjectsKey = `${RECENT_PROJECTS_KEY}:${tenantId}:${userId}`;
   const draftKey = (dir: string) => `praxis.local.draft:${tenantId}:${userId}:${dir}`;
@@ -122,7 +122,7 @@ export function LocalDevWorkbench({
   const [agents, setAgents] = React.useState<LocalAgentStatus[]>([]);
   const [projects, setProjects] = React.useState<string[]>(() => {
     try {
-      const raw = localStorage.getItem(`${RECENT_PROJECTS_KEY}:${session.tenantId || 'tenant-default'}:${session.userId || 'local-user'}`);
+      const raw = localStorage.getItem(`${RECENT_PROJECTS_KEY}:${session.tenantId || 'tenant-default'}:${session.user.user_id}`);
       return raw ? (JSON.parse(raw) as string[]) : [];
     } catch {
       return [];

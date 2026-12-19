@@ -419,9 +419,7 @@ pub fn evaluate_provider_reuse(
                                     spec.min_compatible_major
                                 ),
                             },
-                            status_reason: format!(
-                                "版本不兼容（{ver}），请手动升级或选择其他版本"
-                            ),
+                            status_reason: format!("版本不兼容（{ver}），请手动升级或选择其他版本"),
                         };
                     }
                 }
@@ -481,7 +479,11 @@ pub fn evaluate_provider_reuse(
             )
         }
     } else {
-        (false, ReuseAction::NotInstalled, "本机未检测到该 CLI".into())
+        (
+            false,
+            ReuseAction::NotInstalled,
+            "本机未检测到该 CLI".into(),
+        )
     };
 
     DiscoveredProvider {

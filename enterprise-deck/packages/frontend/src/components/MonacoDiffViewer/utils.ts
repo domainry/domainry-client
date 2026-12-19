@@ -1,0 +1,37 @@
+export const getFileLanguage = (path: string): string => {
+  const ext = path.split('.').pop()?.toLowerCase();
+  const languageMap: Record<string, string> = {
+    ts: 'typescript',
+    tsx: 'typescript',
+    js: 'javascript',
+    jsx: 'javascript',
+    css: 'css',
+    scss: 'scss',
+    sass: 'sass',
+    less: 'less',
+    json: 'json',
+    md: 'markdown',
+    html: 'html',
+    xml: 'xml',
+    yml: 'yaml',
+    yaml: 'yaml',
+    py: 'python',
+    java: 'java',
+    cpp: 'cpp',
+    c: 'c',
+    h: 'c',
+    hpp: 'cpp',
+    rs: 'rust',
+    go: 'go',
+    rb: 'ruby',
+    php: 'php',
+    swift: 'swift',
+    kt: 'kotlin',
+    scala: 'scala',
+    sh: 'shell',
+    bash: 'shell',
+    sql: 'sql',
+    svg: 'xml',
+  };
+  return languageMap[ext || ''] || 'plaintext';
+};

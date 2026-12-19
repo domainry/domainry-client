@@ -1,0 +1,15 @@
+<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <circle cx="10" cy="10" r="8.165" stroke="white" />
+  <mask id="mask0_7139_2026" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="2" y="2"
+    width="16" height="16">
+    <circle cx="9.99967" cy="10.0002" r="7.27777" fill="#00A674" stroke="#ADADAD"
+      stroke-width="1.09222" />
+  </mask>
+  <g mask="url(#mask0_7139_2026)">
+    <path
+      d="M16.8819 16.6176C16.8819 19.1029 16.8819 21.1176 9.99954 21.1176C3.11719 21.1176 3.11719 19.1029 3.11719 16.6176C3.11719 14.1323 6.19852 12.1176 9.99954 12.1176C13.8006 12.1176 16.8819 14.1323 16.8819 16.6176Z"
+      stroke="white" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <circle cx="9.9996" cy="7.88241" r="2.64706" stroke="white" stroke-linecap="round"
+    stroke-linejoin="round" />
+</svg>

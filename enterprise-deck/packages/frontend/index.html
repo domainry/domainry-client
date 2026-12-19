@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self';
+               img-src 'self' data: blob: verdent-preview: https://www.gravatar.com https: http://localhost:* http://127.0.0.1:*;
+               media-src 'self' data: blob: verdent-preview: https: http://localhost:* http://127.0.0.1:*;
+               connect-src 'self' blob: https: wss: http://localhost:* http://127.0.0.1:* http://*.dev-preview.localhost:* ws://localhost:* ws://127.0.0.1:* ws://*.dev-preview.localhost:*;
+               style-src 'self' 'unsafe-inline';
+               font-src 'self' data:;
+               script-src 'self' 'unsafe-inline';
+               worker-src 'self' blob:;
+               frame-src 'self' verdent-preview: https: http://localhost:* http://127.0.0.1:* http://*.dev-preview.localhost:*" />
+  <link rel="icon" type="image/x-icon" href="./favicon.ico" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Verdent</title>
+  <script>
+    (function () {
+      const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.classList.add(isDark ? 'dark' : 'light');
+    })();
+  </script>
+</head>
+
+<body>
+  <div id="root"></div>
+  <script type="module" src="/src/main.tsx"></script>
+</body>
+
+</html>

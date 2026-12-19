@@ -1,0 +1,1 @@
+export const AUTOMATION_PROMPT_MAX_CHARS = 3000;

@@ -1,0 +1,121 @@
+{
+  "messages": {
+    "+q9sxk": ["No se pudo realizar la acción de la cuenta de Empresa"],
+    "/egh5n": ["Dirección de Verdent Knowledge"],
+    "/iXIga": ["Cargando cuentas de cuota…"],
+    "/jp1Pl": ["No se puede cargar la configuración de Enterprise"],
+    "0CEB7F": [
+      "Deck abre Verdent Knowledge dentro de la aplicación y usa el inicio de sesión único de Enterprise. Las credenciales de Knowledge permanecen en la sesión de escritorio protegida."
+    ],
+    "0FS7SW": [
+      "Los modelos se cargan desde Verdent Enterprise. Las rutas, credenciales y políticas de acceso las administra tu administrador de Enterprise."
+    ],
+    "0uZRBH": ["Queda menos del 1%"],
+    "1FkS9F": ["Actualmente no hay ninguna habilidad de Enterprise autorizada para tu cuenta."],
+    "1wsm+L": [
+      "Inicia sesión desde la configuración de Enterprise para ver tus habilidades autorizadas."
+    ],
+    "3mOykv": [
+      "El servicio del modelo no puede procesar esta solicitud por un problema de facturación. Contacta con tu administrador para comprobar el saldo o el estado de facturación."
+    ],
+    "56UPUF": ["Dirección de Enterprise"],
+    "6gRgw8": ["Reintentar"],
+    "6h5QdE": ["Abrir menú de cuenta"],
+    "7FaY4u": ["Uso"],
+    "7MuXko": ["Personal"],
+    "7baljC": [
+      "El catálogo de modelos y las credenciales del proveedor se administran en tu servidor de Enterprise."
+    ],
+    "C1lKit": ["Cuenta de cuota"],
+    "CifUuG": ["Actualización disponible"],
+    "DbleRQ": ["Solicitar créditos adicionales"],
+    "DeC8Ek": ["Riesgo medio"],
+    "ECHWMn": ["No hay modelos de Enterprise disponibles."],
+    "EkH9pt": ["Actualizar"],
+    "FDdVxP": ["Cargando habilidades de Enterprise…"],
+    "FmtSSl": ["Preferencias generales, apariencia, actualizaciones y conexión de Enterprise"],
+    "G5T2ha": ["Inicia sesión en Verdent Enterprise para cargar los modelos."],
+    "GDDQoI": ["Inicia sesión en Enterprise para abrir Knowledge con inicio de sesión único."],
+    "GDvlUT": ["Rol"],
+    "GpB8YV": ["Empresa"],
+    "H5wBQ4": ["No se puede instalar la habilidad de Enterprise"],
+    "Ht5SHH": ["Créditos solicitados"],
+    "Hzbz8t": ["Explica por qué se necesitan créditos adicionales."],
+    "ItNC5e": ["No se puede abrir Verdent Knowledge"],
+    "J5nMvr": [
+      "Deck usa este origen HTTPS para iniciar sesión en Enterprise y solicitar modelos administrados. Los secretos del proveedor permanecen en el servidor de Enterprise."
+    ],
+    "JwIckx": ["No se pudo enviar la solicitud de créditos."],
+    "LhSzqf": ["Verdent Knowledge"],
+    "M73whl": ["Contexto"],
+    "N86U7C": ["Pide a tu administrador de Enterprise que publique una ruta de modelo."],
+    "NWuEJU": ["Configura primero las direcciones de Enterprise y Knowledge."],
+    "NncaLS": [
+      "Los créditos de Empresa se han agotado. Esta solicitud seguirá el flujo de aprobación configurado por tu administrador."
+    ],
+    "NpGVIX": ["Actualizar modelos"],
+    "P39Lrb": ["Conexión de Enterprise"],
+    "PddSoi": ["Se necesitan créditos adicionales para continuar esta conversación con el modelo."],
+    "QAbR3e": ["No se pudo cargar la cuota de Empresa."],
+    "Qki3dx": ["Enviar solicitud"],
+    "RdjNWX": ["Explorar subcarpetas"],
+    "SJE/aT": ["Riesgo alto"],
+    "T17m5t": ["La solicitud está pendiente en el flujo de aprobación de Empresa configurado."],
+    "TKQ7K+": ["Instalar"],
+    "VJScHU": ["Motivo"],
+    "XTEIPy": [
+      "Introduce una cantidad de créditos mayor que cero con un máximo de seis decimales."
+    ],
+    "YGIi/c": ["Reinstalar"],
+    "ZtFWrD": ["Cargando modelos de Enterprise…"],
+    "af8yqT": ["Solicitar créditos"],
+    "alPB7Y": ["Aplicar a proyectos"],
+    "aoQjPU": ["Autorizando Knowledge con tu cuenta de Enterprise…"],
+    "bojOuF": ["Actualizar modelos de Enterprise"],
+    "cMmu7I": ["Hay una actualización de habilidad de Enterprise disponible"],
+    "d35ETO": ["Iniciar sesión en Empresa"],
+    "dr/E2c": [
+      "Tus créditos de Empresa no son suficientes para esta solicitud del modelo. Solicita créditos y vuelve a intentarlo cuando se aprueben."
+    ],
+    "e3nmyM": ["Instalando…"],
+    "f38a//": ["Cuenta de Empresa"],
+    "fcWrnU": ["Cerrar sesión"],
+    "g3bylg": ["Créditos disponibles: ", ["availableCredits"]],
+    "gIGni3": ["No se pueden cargar las habilidades de Enterprise"],
+    "gh06VD": ["Salida"],
+    "i7zGDv": ["No hay ninguna cuenta de cuota agotada disponible para solicitar créditos."],
+    "i88V8+": ["No se pueden cargar los modelos de Enterprise"],
+    "iLFolp": ["Ninguna habilidad de Enterprise coincide con tu búsqueda."],
+    "l75tCy": ["No se puede abrir la consola de Enterprise"],
+    "ldp/6n": ["Dirección de Knowledge"],
+    "mDHNll": [
+      ["skillName"],
+      " ",
+      ["installedVersion"],
+      " → ",
+      ["currentVersion"],
+      " (aviso ",
+      ["reminderNumber"],
+      "/",
+      ["reminderLimit"],
+      ")"
+    ],
+    "nfDS8L": ["Queda el ", ["percentage"], "%"],
+    "oGW/9f": ["Dirección de Verdent Enterprise"],
+    "owGS71": ["Riesgo bajo"],
+    "t0ZxLz": ["Solicitud de créditos enviada"],
+    "ucgZ0o": ["Organización"],
+    "utmbll": ["Falló la solicitud de Enterprise"],
+    "+SC7p0": ["Diapositiva ", ["slide"]],
+    "6jNcpk": ["Contexto posterior"],
+    "DxIOEK": ["Imagen coincidente"],
+    "QzOeid": ["Contenido relacionado"],
+    "bCT5IV": [["sheet"], " · Filas ", ["start"], "–", ["end"]],
+    "iyJE+O": ["Párrafo ", ["paragraph"]],
+    "j7wxdG": [["startSeconds"], "–", ["endSeconds"], " segundos"],
+    "o0IxmT": ["Contexto anterior"],
+    "tiq7kl": ["Página ", ["page"]],
+    "v0Wyr1": ["Contenido coincidente"],
+    "vzLWLn": ["Líneas ", ["start"], "–", ["end"]]
+  }
+}

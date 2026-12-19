@@ -1,0 +1,181 @@
+/**
+ * Conflict resolution styles for Monaco editor
+ * Colors from Figma design:
+ * - Current (green): #0CBA8C / rgba(12, 186, 140, 1)
+ * - Incoming (blue): #387BFF / rgba(56, 123, 255, 1)
+ */
+
+/* Conflict marker lines (<<<<<<< , =======, >>>>>>>) */
+.conflict-marker-line {
+  background-color: var(--vscode-diffEditor-diagonalFill, rgba(128, 128, 128, 0.2)) !important;
+  opacity: 0.7;
+}
+
+/* Current (ours) content region - green tint */
+.conflict-current-region {
+  background-color: rgba(12, 186, 140, 0.1) !important;
+}
+
+/* Current (ours) header line (<<<<<<< HEAD) - darker green */
+.conflict-current-header {
+  background-color: rgba(12, 186, 140, 0.2) !important;
+}
+
+/* Incoming (theirs) content region - blue tint */
+.conflict-incoming-region {
+  background-color: rgba(56, 123, 255, 0.1) !important;
+}
+
+/* Incoming (theirs) header line (>>>>>>> branch) - darker blue */
+.conflict-incoming-header {
+  background-color: rgba(56, 123, 255, 0.2) !important;
+}
+
+/* Separator line (=======) */
+.conflict-separator-line {
+  background-color: var(--vscode-diffEditor-diagonalFill, rgba(128, 128, 128, 0.3)) !important;
+}
+
+/* Glyph margin icon for conflict start */
+.conflict-glyph-start {
+  background-color: rgba(255, 171, 0, 0.9);
+  width: 3px !important;
+  margin: 0;
+  border-radius: 0;
+}
+
+/* Inline label for current change (after <<<<<<< HEAD) */
+.conflict-current-change-label {
+  color: rgb(157, 157, 157) !important;
+  font-style: italic;
+  margin-left: 8px;
+}
+
+/* Inline label for incoming change (after >>>>>>> branch) */
+.conflict-incoming-change-label {
+  color: rgb(157, 157, 157) !important;
+  font-style: italic;
+  margin-left: 8px;
+}
+
+/* Action bar container (ViewZone) */
+.conflict-action-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 0;
+  padding: 2px 0;
+  background-color: transparent;
+  font-size: 11px;
+  line-height: 16px;
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif;
+  pointer-events: auto;
+  position: relative;
+  z-index: 10;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+/* Action link style (VS Code style) */
+.conflict-action-link {
+  background: none;
+  border: none;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  font-size: 11px;
+  line-height: 16px;
+  color: rgba(0, 0, 0, 0.45);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.conflict-action-link:hover {
+  text-decoration: underline;
+  color: var(--color-link-2, rgba(51, 142, 247, 1));
+}
+
+.conflict-action-link:active {
+  opacity: 0.8;
+}
+
+/* Separator between action links */
+.conflict-action-separator {
+  color: rgba(255, 255, 255, 0.25);
+  margin: 0 4px;
+  user-select: none;
+  font-size: 11px;
+  line-height: 16px;
+}
+
+/* Dark mode - use lighter text color */
+.vs-dark .conflict-action-link,
+.hc-black .conflict-action-link {
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.vs-dark .conflict-action-separator,
+.hc-black .conflict-action-separator {
+  color: rgba(255, 255, 255, 0.25);
+}
+
+/* Dark mode adjustments */
+@media (prefers-color-scheme: dark) {
+  .conflict-current-region {
+    background-color: rgba(12, 186, 140, 0.1) !important;
+  }
+
+  .conflict-current-header {
+    background-color: rgba(12, 186, 140, 0.2) !important;
+  }
+
+  .conflict-incoming-region {
+    background-color: rgba(56, 123, 255, 0.1) !important;
+  }
+
+  .conflict-incoming-header {
+    background-color: rgba(56, 123, 255, 0.2) !important;
+  }
+}
+
+/* VS Code dark theme class override */
+.vs-dark .conflict-current-region,
+.hc-black .conflict-current-region {
+  background-color: rgba(12, 186, 140, 0.1) !important;
+}
+
+.vs-dark .conflict-current-header,
+.hc-black .conflict-current-header {
+  background-color: rgba(12, 186, 140, 0.2) !important;
+}
+
+.vs-dark .conflict-incoming-region,
+.hc-black .conflict-incoming-region {
+  background-color: rgba(56, 123, 255, 0.1) !important;
+}
+
+.vs-dark .conflict-incoming-header,
+.hc-black .conflict-incoming-header {
+  background-color: rgba(56, 123, 255, 0.2) !important;
+}
+
+/* Active conflict action bar - no persistent background */
+.conflict-action-bar-active {
+  border-radius: 4px;
+  padding: 2px 8px;
+  margin-left: -8px;
+}
+
+/* Flash animation for conflict navigation - yellow highlight */
+.conflict-action-bar-flash {
+  animation: conflict-flash 1.2s ease-out;
+}
+
+@keyframes conflict-flash {
+  0% {
+    background-color: rgba(255, 213, 0, 0.5);
+  }
+  100% {
+    background-color: transparent;
+  }
+}

@@ -1,0 +1,121 @@
+{
+  "messages": {
+    "+q9sxk": ["Échec de l’action sur le compte Entreprise"],
+    "/egh5n": ["Adresse de Verdent Knowledge"],
+    "/iXIga": ["Chargement des comptes de quota…"],
+    "/jp1Pl": ["Impossible de charger les réglages Enterprise"],
+    "0CEB7F": [
+      "Deck ouvre Verdent Knowledge dans l’application et utilise l’authentification unique Enterprise. Les identifiants Knowledge restent dans la session de bureau protégée."
+    ],
+    "0FS7SW": [
+      "Les modèles sont chargés depuis Verdent Enterprise. Les routes, identifiants et politiques d’accès sont gérés par votre administrateur Enterprise."
+    ],
+    "0uZRBH": ["Moins de 1 % restant"],
+    "1FkS9F": ["Aucune compétence Enterprise n’est actuellement autorisée pour votre compte."],
+    "1wsm+L": [
+      "Connectez-vous depuis les réglages Enterprise pour voir vos compétences autorisées."
+    ],
+    "3mOykv": [
+      "Le service du modèle ne peut pas traiter cette demande en raison d’un problème de facturation. Contactez votre administrateur pour vérifier le solde ou l’état de la facturation."
+    ],
+    "56UPUF": ["Adresse Enterprise"],
+    "6gRgw8": ["Réessayer"],
+    "6h5QdE": ["Ouvrir le menu du compte"],
+    "7FaY4u": ["Utilisation"],
+    "7MuXko": ["Personnel"],
+    "7baljC": [
+      "Le catalogue de modèles et les identifiants du fournisseur sont gérés par votre serveur Enterprise."
+    ],
+    "C1lKit": ["Compte de quota"],
+    "CifUuG": ["Mise à jour disponible"],
+    "DbleRQ": ["Demander des crédits supplémentaires"],
+    "DeC8Ek": ["Risque moyen"],
+    "ECHWMn": ["Aucun modèle Enterprise n’est disponible."],
+    "EkH9pt": ["Mettre à jour"],
+    "FDdVxP": ["Chargement des compétences Enterprise…"],
+    "FmtSSl": ["Préférences générales, apparence, mises à jour et connexion Enterprise"],
+    "G5T2ha": ["Connectez-vous à Verdent Enterprise pour charger les modèles."],
+    "GDDQoI": ["Connectez-vous à Enterprise pour ouvrir Knowledge avec l’authentification unique."],
+    "GDvlUT": ["Rôle"],
+    "GpB8YV": ["Entreprise"],
+    "H5wBQ4": ["Impossible d’installer la compétence Enterprise"],
+    "Ht5SHH": ["Crédits demandés"],
+    "Hzbz8t": ["Expliquez pourquoi des crédits supplémentaires sont nécessaires."],
+    "ItNC5e": ["Impossible d’ouvrir Verdent Knowledge"],
+    "J5nMvr": [
+      "Deck utilise cette origine HTTPS pour la connexion Enterprise et les requêtes de modèles gérés. Les secrets du fournisseur restent sur le serveur Enterprise."
+    ],
+    "JwIckx": ["Impossible d’envoyer la demande de crédits."],
+    "LhSzqf": ["Verdent Knowledge"],
+    "M73whl": ["Contexte"],
+    "N86U7C": ["Demandez à votre administrateur Enterprise de publier une route de modèle."],
+    "NWuEJU": ["Configurez d’abord les adresses Enterprise et Knowledge."],
+    "NncaLS": [
+      "Les crédits Entreprise sont épuisés. Cette demande suivra le circuit d’approbation configuré par votre administrateur."
+    ],
+    "NpGVIX": ["Actualiser les modèles"],
+    "P39Lrb": ["Connexion Enterprise"],
+    "PddSoi": [
+      "Des crédits supplémentaires sont nécessaires pour poursuivre cette conversation avec le modèle."
+    ],
+    "QAbR3e": ["Impossible de charger le quota Entreprise."],
+    "Qki3dx": ["Envoyer la demande"],
+    "RdjNWX": ["Parcourir les sous-dossiers"],
+    "SJE/aT": ["Risque élevé"],
+    "T17m5t": ["La demande est en attente dans le circuit d’approbation Entreprise configuré."],
+    "TKQ7K+": ["Installer"],
+    "VJScHU": ["Motif"],
+    "XTEIPy": ["Saisissez un nombre de crédits supérieur à zéro avec au maximum six décimales."],
+    "YGIi/c": ["Réinstaller"],
+    "ZtFWrD": ["Chargement des modèles Enterprise…"],
+    "af8yqT": ["Demander des crédits"],
+    "alPB7Y": ["Appliquer aux projets"],
+    "aoQjPU": ["Autorisation de Knowledge avec votre compte Enterprise…"],
+    "bojOuF": ["Actualiser les modèles Enterprise"],
+    "cMmu7I": ["Une mise à jour de compétence Enterprise est disponible"],
+    "d35ETO": ["Se connecter à Entreprise"],
+    "dr/E2c": [
+      "Vos crédits Entreprise sont insuffisants pour cette demande du modèle. Demandez des crédits, puis réessayez après leur approbation."
+    ],
+    "e3nmyM": ["Installation…"],
+    "f38a//": ["Compte Entreprise"],
+    "fcWrnU": ["Se déconnecter"],
+    "g3bylg": ["Crédits disponibles : ", ["availableCredits"]],
+    "gIGni3": ["Impossible de charger les compétences Enterprise"],
+    "gh06VD": ["Sortie"],
+    "i7zGDv": ["Aucun compte de quota épuisé n’est disponible pour une demande de crédits."],
+    "i88V8+": ["Impossible de charger les modèles Enterprise"],
+    "iLFolp": ["Aucune compétence Enterprise ne correspond à votre recherche."],
+    "l75tCy": ["Impossible d’ouvrir la console Enterprise"],
+    "ldp/6n": ["Adresse de Knowledge"],
+    "mDHNll": [
+      ["skillName"],
+      " ",
+      ["installedVersion"],
+      " → ",
+      ["currentVersion"],
+      " (rappel ",
+      ["reminderNumber"],
+      "/",
+      ["reminderLimit"],
+      ")"
+    ],
+    "nfDS8L": [["percentage"], " % restant"],
+    "oGW/9f": ["Adresse Verdent Enterprise"],
+    "owGS71": ["Risque faible"],
+    "t0ZxLz": ["Demande de crédits envoyée"],
+    "ucgZ0o": ["Organisation"],
+    "utmbll": ["Échec de la requête Enterprise"],
+    "+SC7p0": ["Diapositive ", ["slide"]],
+    "6jNcpk": ["Contexte suivant"],
+    "DxIOEK": ["Image correspondante"],
+    "QzOeid": ["Contenu associé"],
+    "bCT5IV": [["sheet"], " · Lignes ", ["start"], "–", ["end"]],
+    "iyJE+O": ["Paragraphe ", ["paragraph"]],
+    "j7wxdG": [["startSeconds"], "–", ["endSeconds"], " secondes"],
+    "o0IxmT": ["Contexte précédent"],
+    "tiq7kl": ["Page ", ["page"]],
+    "v0Wyr1": ["Contenu correspondant"],
+    "vzLWLn": ["Lignes ", ["start"], "–", ["end"]]
+  }
+}

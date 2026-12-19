@@ -1,0 +1,106 @@
+.settings-layout {
+  container-name: settings-layout;
+  container-type: inline-size;
+}
+
+.settings-card {
+  container-name: settings-card;
+  container-type: inline-size;
+}
+
+@container settings-layout (max-width: 760px) {
+  .settings-layout > .settings-sidebar.settings-sidebar--collapsible {
+    width: 64px;
+    min-width: 64px;
+    max-width: 64px;
+  }
+
+  .settings-sidebar--collapsible .settings-sidebar-title,
+  .settings-sidebar--collapsible .settings-sidebar-group-title,
+  .settings-sidebar--collapsible .settings-sidebar-tab-label {
+    display: none;
+  }
+
+  .settings-sidebar--collapsible .settings-sidebar-tab {
+    width: 32px;
+    height: 32px;
+    justify-content: center;
+    gap: 0;
+    padding: 0;
+  }
+
+  .settings-sidebar--collapsible .settings-sidebar-tab-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .settings-sidebar--collapsible .settings-sidebar-compact-divider {
+    display: block;
+  }
+
+  .settings-sidebar--collapsible .settings-sidebar-tab-list {
+    align-items: center;
+  }
+
+  .settings-sidebar--collapsible .settings-sidebar-nav-group:first-child {
+    margin-top: 0;
+  }
+}
+
+@container settings-layout (max-width: 1080px) {
+  .settings-responsive-header,
+  .settings-responsive-content {
+    padding-right: 20px;
+    padding-left: 20px;
+  }
+
+  .settings-responsive-header p {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+}
+
+@container settings-card (max-width: 560px) {
+  .settings-card-row.settings-card-row--stack {
+    align-items: stretch !important;
+    flex-direction: column !important;
+    gap: 8px;
+  }
+
+  .settings-card-row--stack > :first-child {
+    width: 100%;
+    text-align: left;
+  }
+
+  .settings-card-row--stack .settings-card-row-control {
+    width: 100%;
+  }
+
+  .settings-card-row--stack .settings-card-row-control > * {
+    width: 100% !important;
+    max-width: 100%;
+  }
+}
+
+@container settings-card (max-width: 720px) {
+  .settings-card-row.settings-card-row--stack-wide {
+    align-items: stretch !important;
+    flex-direction: column !important;
+    gap: 8px;
+  }
+
+  .settings-card-row--stack-wide > :first-child {
+    width: 100%;
+    text-align: left;
+  }
+
+  .settings-card-row--stack-wide .settings-card-row-control {
+    width: 100%;
+  }
+
+  .settings-card-row--stack-wide .settings-card-row-control > * {
+    width: 100% !important;
+    max-width: 100%;
+  }
+}

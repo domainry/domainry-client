@@ -1,0 +1,97 @@
+@tailwind components;
+
+.chatbox-wrapper .ProseMirror {
+  outline: none;
+  min-height: 50px;
+  max-height: 248px;
+  overflow-y: overlay;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.chatbox-wrapper .ProseMirror p.is-editor-empty[data-placeholder]::before {
+  color: var(--color-black-clear-25-v2);
+}
+
+/* Landing entry points (new task / new manager empty state): +1 line-height
+   over the shared 50px baseline, scoped by class so other Chatbox instances
+   (in-session chat, manager reply/topic panel, etc.) are unaffected. */
+.chatbox-wrapper.chatbox-landing .ProseMirror {
+  min-height: 70px;
+}
+
+.chatbox-wrapper .ProseMirror::-webkit-scrollbar {
+  display: none;
+  /* Chrome, Safari, Opera */
+}
+
+html[data-viewport='mobile'] .mobile-chatbox-container {
+  padding-left: 24px;
+  padding-right: 24px;
+}
+
+.node-mention,
+.node-command {
+  @apply inline-block;
+}
+
+@layer components {
+  .ProseMirror-selectednode.node-mention,
+  .ProseMirror-selectednode.node-command {
+    @apply dark:bg-[#3B5B78] bg-[#B4D7FF];
+  }
+
+  .project-message {
+    @apply py-[11px] px-[16px] flex items-center text-[12px];
+  }
+}
+
+/* 键盘和鼠标同时高亮会导致两个高亮，hover 的时候也会打 keyboard-selected，所以取消 hover 高亮，以键盘为准 */
+.popover[data-editor-popover] li[data-hover],
+.popover[data-editor-popover] li[data-focus] {
+  @apply bg-transparent;
+}
+
+.popover[data-editor-popover] li[data-keyboard-selected='true'] {
+  @apply bg-foreground-200;
+}
+
+.popover[data-editor-popover] li {
+  @apply text-foreground-800;
+}
+
+/* Shake animation for project prompt */
+@keyframes shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+
+  10%,
+  30%,
+  50%,
+  70%,
+  90% {
+    transform: translateX(-4px);
+  }
+
+  20%,
+  40%,
+  60%,
+  80% {
+    transform: translateX(4px);
+  }
+}
+
+.animate-shake {
+  animation: shake 0.5s ease-in-out;
+}
+
+/* Codex permissions use text for emphasis, independent of the popup portal. */
+li.cli-permission-option[role]:is(:focus, [data-focus='true'], [data-hover='true']) {
+  background-color: var(--color-black-clear-4-v2) !important;
+}
+
+li.cli-permission-option[role][data-selected='true']:not([data-hover='true']) {
+  background-color: transparent !important;
+}

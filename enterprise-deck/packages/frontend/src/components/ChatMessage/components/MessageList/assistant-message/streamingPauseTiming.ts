@@ -1,0 +1,1 @@
+export const STREAMING_PAUSE_DELAY_MS = 3_000;

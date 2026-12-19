@@ -1,0 +1,488 @@
+/* Pause all CSS animations to avoid continuous Layout/Paint on non-compositor SVG properties */
+.avatar-paused *,
+.avatar-paused {
+  animation-play-state: paused !important;
+}
+
+/* Green Avatar */
+.avatar-green-face-features {
+  animation: avatar-green-faceAction 8s ease-in-out infinite;
+}
+.avatar-green-eyes {
+  animation: avatar-green-eyeAction 8s ease-in-out infinite;
+}
+.avatar-green-eye-rect {
+  transform-origin: center;
+  transform-box: fill-box;
+  animation: avatar-green-blink 4s linear infinite;
+}
+.avatar-green-mouth {
+  transform-origin: center;
+  transform-box: fill-box;
+  animation: avatar-green-mouthAction 8s ease-in-out infinite;
+}
+
+@keyframes avatar-green-faceAction {
+  0%,
+  10% {
+    transform: translate(0px, 0px);
+  }
+  15%,
+  25% {
+    transform: translate(-2px, 0px);
+  }
+  30%,
+  40% {
+    transform: translate(2.5px, 0px);
+  }
+  45%,
+  55% {
+    transform: translate(0px, 0px);
+  }
+  60%,
+  75% {
+    transform: translate(2.5px, 2.5px);
+  }
+  80%,
+  90% {
+    transform: translate(2.5px, 2.5px);
+  }
+  95%,
+  100% {
+    transform: translate(0px, 0px);
+  }
+}
+
+@keyframes avatar-green-eyeAction {
+  0%,
+  10% {
+    transform: translate(0px, 0px);
+  }
+  15%,
+  25% {
+    transform: translate(-1px, 0px);
+  }
+  30%,
+  40% {
+    transform: translate(1px, 0px);
+  }
+  45%,
+  55% {
+    transform: translate(0px, 0px);
+  }
+  60%,
+  75% {
+    transform: translate(1px, 1px);
+  }
+  80%,
+  90% {
+    transform: translate(1px, 1px);
+  }
+  95%,
+  100% {
+    transform: translate(0px, 0px);
+  }
+}
+
+@keyframes avatar-green-blink {
+  0%,
+  46%,
+  50%,
+  96%,
+  100% {
+    transform: scaleY(1);
+  }
+  48%,
+  98% {
+    transform: scaleY(0.1);
+  }
+}
+
+@keyframes avatar-green-mouthAction {
+  0%,
+  10% {
+    transform: translate(0px, 0px) scale(1);
+    stroke-width: 2.39632;
+  }
+  15%,
+  25% {
+    transform: translate(1px, 1px) scale(1);
+    stroke-width: 2.39632;
+  }
+  30%,
+  40% {
+    transform: translate(-1px, 0px) scale(1);
+    stroke-width: 2.39632;
+  }
+  45%,
+  55% {
+    transform: translate(0px, 0px) scale(1);
+    stroke-width: 2.39632;
+  }
+  60%,
+  75% {
+    transform: translate(-1px, 3.5px) scale(0.85);
+    stroke-width: 2.8192;
+  }
+  80%,
+  90% {
+    transform: translate(-1px, 3.5px) scale(0.85);
+    stroke-width: 2.8192;
+  }
+  95%,
+  100% {
+    transform: translate(0px, 0px) scale(1);
+    stroke-width: 2.39632;
+  }
+}
+
+/* Blue Avatar */
+.avatar-blue-hand {
+  transform-origin: 45px 54px;
+  animation: avatar-blue-handAction 5s ease-in-out infinite;
+}
+.avatar-blue-face-features {
+  animation: avatar-blue-faceAction 5s ease-in-out infinite;
+}
+.avatar-blue-squint {
+  transform-origin: center;
+  transform-box: fill-box;
+  animation: avatar-blue-squintAction 5s ease-in-out infinite;
+}
+.avatar-blue-mouth {
+  transform-origin: center;
+  transform-box: fill-box;
+  animation: avatar-blue-mouthAction 5s ease-in-out infinite;
+}
+
+@keyframes avatar-blue-handAction {
+  0%,
+  100% {
+    transform: translate(0px, 1px) rotate(-2deg);
+  }
+  10%,
+  20% {
+    transform: translate(0px, 2px) rotate(-4deg);
+  }
+  40%,
+  70% {
+    transform: translate(-1.5px, -3.5px) rotate(6deg);
+  }
+  85%,
+  90% {
+    transform: translate(0px, 1px) rotate(-2deg);
+  }
+}
+
+@keyframes avatar-blue-faceAction {
+  0%,
+  100% {
+    transform: translateY(0.5px);
+  }
+  10%,
+  20% {
+    transform: translateY(1px);
+  }
+  40%,
+  70% {
+    transform: translateY(-2.5px);
+  }
+  85%,
+  90% {
+    transform: translateY(0.5px);
+  }
+}
+
+@keyframes avatar-blue-squintAction {
+  0%,
+  25% {
+    transform: rotate(-7.30026deg) scaleY(1);
+  }
+  35%,
+  75% {
+    transform: rotate(-7.30026deg) scaleY(0.2);
+  }
+  85%,
+  100% {
+    transform: rotate(-7.30026deg) scaleY(1);
+  }
+}
+
+@keyframes avatar-blue-mouthAction {
+  0%,
+  25% {
+    transform: scale(1);
+    stroke-width: 2.37605;
+  }
+  35%,
+  75% {
+    transform: scale(0.7);
+    stroke-width: 3.3943;
+  }
+  85%,
+  100% {
+    transform: scale(1);
+    stroke-width: 2.37605;
+  }
+}
+
+/* Purple Avatar */
+.avatar-purple-exclamation {
+  transform-origin: 17px 44px;
+  animation: avatar-purple-exclamationAction 3s infinite;
+}
+.avatar-purple-features {
+  animation: avatar-purple-featuresAction 3s infinite;
+}
+.avatar-purple-pupil-l {
+  transform-origin: 34.47px 32.14px;
+  animation: avatar-purple-eyePupilAction 3s infinite;
+}
+.avatar-purple-pupil-r {
+  transform-origin: 53.9px 32.14px;
+  animation: avatar-purple-eyePupilAction 3s infinite;
+}
+
+@keyframes avatar-purple-featuresAction {
+  0% {
+    transform: translateY(0);
+    animation-timing-function: ease-out;
+  }
+  20% {
+    transform: translateY(4.5px);
+    animation-timing-function: cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+  25%,
+  90% {
+    transform: translateY(0);
+    animation-timing-function: linear;
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+
+@keyframes avatar-purple-eyePupilAction {
+  0% {
+    transform: scaleY(1);
+    stroke-width: 0.457304px;
+  }
+  5%,
+  20% {
+    transform: scaleY(0.15);
+    stroke-width: 3px;
+  }
+  25%,
+  90% {
+    transform: scaleY(1);
+    stroke-width: 0.457304px;
+  }
+  100% {
+    transform: scaleY(1);
+    stroke-width: 0.457304px;
+  }
+}
+
+@keyframes avatar-purple-exclamationAction {
+  0%,
+  20% {
+    opacity: 0;
+    transform: scale(0.5) rotate(-30deg);
+    animation-timing-function: ease-out;
+  }
+  25% {
+    opacity: 1;
+    transform: scale(1.1) rotate(5deg);
+  }
+  30% {
+    opacity: 1;
+    transform: scale(0.95) rotate(-2deg);
+  }
+  35%,
+  90% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.5) rotate(-30deg);
+  }
+}
+
+/* Red Avatar */
+.avatar-red-face-features {
+  animation: avatar-red-faceAction 6s ease-in-out infinite;
+}
+.avatar-red-left-eye {
+  transform-origin: center;
+  transform-box: fill-box;
+  animation: avatar-red-winkAction 6s ease-in-out infinite;
+}
+.avatar-red-mouth {
+  transform-origin: right center;
+  transform-box: fill-box;
+  animation: avatar-red-mouthAction 6s ease-in-out infinite;
+}
+.avatar-red-sunglasses {
+  animation: avatar-red-glassesAction 6s ease-in-out infinite;
+}
+
+@keyframes avatar-red-faceAction {
+  0%,
+  25% {
+    transform: translateY(0px);
+  }
+  35% {
+    transform: translateY(7px);
+  }
+  45%,
+  70% {
+    transform: translateY(-1px);
+  }
+  75% {
+    transform: translateY(-3px);
+  }
+  85%,
+  100% {
+    transform: translateY(0px);
+  }
+}
+
+@keyframes avatar-red-winkAction {
+  0%,
+  5% {
+    transform: scaleY(1);
+  }
+  10%,
+  20% {
+    transform: scaleY(0.15);
+  }
+  25%,
+  100% {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes avatar-red-mouthAction {
+  0%,
+  5% {
+    transform: rotate(0deg);
+  }
+  10%,
+  20% {
+    transform: rotate(8deg);
+  }
+  25%,
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes avatar-red-glassesAction {
+  0%,
+  25% {
+    transform: translate(0, 0);
+  }
+  35% {
+    transform: translate(0, 10px);
+  }
+  45%,
+  70% {
+    transform: translate(0, 15px);
+  }
+  75% {
+    transform: translate(0, -3px);
+  }
+  85%,
+  100% {
+    transform: translate(0, 0);
+  }
+}
+
+/* Yellow Avatar */
+.avatar-yellow-features {
+  animation: avatar-yellow-featuresAction 3.5s infinite;
+}
+.avatar-yellow-mouth {
+  animation: avatar-yellow-mouthAction 3.5s infinite;
+  transform-origin: 37.83px 36.32px;
+}
+.avatar-yellow-hand {
+  animation: avatar-yellow-handAction 3.5s infinite;
+  transform-origin: 12px 48px;
+}
+.avatar-yellow-eye-left {
+  fill: none;
+  stroke: black;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  animation: avatar-yellow-eyeAction 3.5s infinite;
+}
+
+@keyframes avatar-yellow-featuresAction {
+  0%,
+  10% {
+    transform: translateY(0);
+    animation-timing-function: ease-out;
+  }
+  30% {
+    transform: translateY(-4px);
+    animation-timing-function: ease-in;
+  }
+  40%,
+  100% {
+    transform: translateY(0);
+  }
+}
+
+@keyframes avatar-yellow-mouthAction {
+  0%,
+  10% {
+    transform: scale(1);
+    stroke-width: 2.32584px;
+    animation-timing-function: ease-out;
+  }
+  30% {
+    transform: scale(0.85);
+    stroke-width: 2.736px;
+    animation-timing-function: ease-in;
+  }
+  40%,
+  100% {
+    transform: scale(1);
+    stroke-width: 2.32584px;
+  }
+}
+
+@keyframes avatar-yellow-handAction {
+  0%,
+  10% {
+    transform: rotate(0deg);
+    animation-timing-function: ease-out;
+  }
+  30% {
+    transform: rotate(-25deg);
+    animation-timing-function: ease-in;
+  }
+  40%,
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes avatar-yellow-eyeAction {
+  0%,
+  30% {
+    stroke-width: 3.256px;
+    d: path('M 32.6281 27.3181 L 32.6281 28.2485 L 32.6281 29.1789');
+  }
+  38%,
+  95% {
+    stroke-width: 2px;
+    d: path('M 31.8 27.0 L 33.8 28.2485 L 31.8 29.5');
+  }
+  100% {
+    stroke-width: 3.256px;
+    d: path('M 32.6281 27.3181 L 32.6281 28.2485 L 32.6281 29.1789');
+  }
+}

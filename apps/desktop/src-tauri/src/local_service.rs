@@ -1,6 +1,4 @@
-use crate::local_cli::{
-    discover_local_clis, CliUserPreferences, DiscoveredProvider, ReuseAction,
-};
+use crate::local_cli::{discover_local_clis, CliUserPreferences, DiscoveredProvider, ReuseAction};
 use base64::{engine::general_purpose::STANDARD as BASE64, Engine as _};
 use ed25519_dalek::{Signature, Verifier, VerifyingKey};
 use rand_core::{OsRng, RngCore};
@@ -193,8 +191,8 @@ pub fn verify_package_digest_and_signature(
         .try_into()
         .map_err(|_| "安装包 Ed25519 签名长度无效".to_string())?;
     let signature = Signature::from_bytes(&sig_arr);
-    let key = VerifyingKey::from_bytes(public_key_bytes)
-        .map_err(|_| "安装包验证公钥无效".to_string())?;
+    let key =
+        VerifyingKey::from_bytes(public_key_bytes).map_err(|_| "安装包验证公钥无效".to_string())?;
     key.verify(payload, &signature)
         .map_err(|_| "安装包 Ed25519 签名验证失败".to_string())
 }
@@ -267,7 +265,12 @@ pub fn install_verified_code_binary(
     public_key_bytes: &[u8; 32],
     version: &str,
 ) -> Result<PathBuf, String> {
-    verify_package_digest_and_signature(payload, expected_sha256_hex, signature_b64, public_key_bytes)?;
+    verify_package_digest_and_signature(
+        payload,
+        expected_sha256_hex,
+        signature_b64,
+        public_key_bytes,
+    )?;
     let bin_dir = praxis_home.join("bin");
     fs::create_dir_all(&bin_dir).map_err(|e| format!("创建本机 Code 目录失败：{e}"))?;
     let bin_name = if cfg!(windows) {
@@ -333,8 +336,8 @@ impl LocalLoopbackSession {
         if tenant_id.trim().is_empty() || user_id.trim().is_empty() {
             return Err("本机服务必须绑定企业与成员身份".into());
         }
-        let listener =
-            TcpListener::bind(("127.0.0.1", 0)).map_err(|e| format!("绑定本机回环端口失败：{e}"))?;
+        let listener = TcpListener::bind(("127.0.0.1", 0))
+            .map_err(|e| format!("绑定本机回环端口失败：{e}"))?;
         let addr = listener
             .local_addr()
             .map_err(|e| format!("读取本机端口失败：{e}"))?;
@@ -563,15 +566,31 @@ pub fn os_secure_store_command(account: &str, delete: bool) -> (String, Vec<Stri
             if delete {
                 vec![format!("/delete:praxis-local:{account}")]
             } else {
-                vec![format!("/generic:praxis-local:{account}"), format!("/user:{account}")]
+                vec![
+                    format!("/generic:praxis-local:{account}"),
+                    format!("/user:{account}"),
+                ]
             },
         ),
         _ => (
             "secret-tool".into(),
             if delete {
-                vec!["clear".into(), "service".into(), "praxis-local".into(), "account".into(), account.into()]
+                vec![
+                    "clear".into(),
+                    "service".into(),
+                    "praxis-local".into(),
+                    "account".into(),
+                    account.into(),
+                ]
             } else {
-                vec!["store".into(), "--label=Praxis Local".into(), "service".into(), "praxis-local".into(), "account".into(), account.into()]
+                vec![
+                    "store".into(),
+                    "--label=Praxis Local".into(),
+                    "service".into(),
+                    "praxis-local".into(),
+                    "account".into(),
+                    account.into(),
+                ]
             },
         ),
     }
@@ -747,7 +766,11 @@ mod tests {
         fs::create_dir_all(&res_dir).unwrap();
         let fake_exe = macos_dir.join("Praxis");
         fs::write(&fake_exe, b"exe").unwrap();
-        let bundled = res_dir.join(if cfg!(windows) { "praxis-code.exe" } else { "praxis-code" });
+        let bundled = res_dir.join(if cfg!(windows) {
+            "praxis-code.exe"
+        } else {
+            "praxis-code"
+        });
         fs::write(&bundled, b"bundled-code").unwrap();
 
         let found = find_bundled_code_binary(Some(&fake_exe));
@@ -765,26 +788,44 @@ mod tests {
         let pub_key = signing_key.verifying_key().to_bytes();
 
         let v1 = b"praxis-code-v1";
-        let v1_sha: String = Sha256::digest(v1).iter().map(|b| format!("{b:02x}")).collect();
+        let v1_sha: String = Sha256::digest(v1)
+            .iter()
+            .map(|b| format!("{b:02x}"))
+            .collect();
         let v1_sig = BASE64.encode(signing_key.sign(v1).to_bytes());
-        let installed = install_verified_code_binary(&dir, v1, &v1_sha, &v1_sig, &pub_key, "1.0.0").unwrap();
+        let installed =
+            install_verified_code_binary(&dir, v1, &v1_sha, &v1_sig, &pub_key, "1.0.0").unwrap();
         assert_eq!(fs::read(&installed).unwrap(), v1);
-        assert_eq!(fs::read_to_string(dir.join("version.txt")).unwrap(), "1.0.0");
+        assert_eq!(
+            fs::read_to_string(dir.join("version.txt")).unwrap(),
+            "1.0.0"
+        );
 
         // Tampered upgrade must fail BEFORE replacing v1.
         let v2_bad = b"praxis-code-v2-tampered";
-        let err = install_verified_code_binary(&dir, v2_bad, &v1_sha, &v1_sig, &pub_key, "2.0.0").unwrap_err();
+        let err = install_verified_code_binary(&dir, v2_bad, &v1_sha, &v1_sig, &pub_key, "2.0.0")
+            .unwrap_err();
         assert!(err.contains("校验失败"));
         assert_eq!(fs::read(&installed).unwrap(), v1);
-        assert_eq!(fs::read_to_string(dir.join("version.txt")).unwrap(), "1.0.0");
+        assert_eq!(
+            fs::read_to_string(dir.join("version.txt")).unwrap(),
+            "1.0.0"
+        );
 
         // Valid upgrade replaces v1 atomically.
         let v2 = b"praxis-code-v2";
-        let v2_sha: String = Sha256::digest(v2).iter().map(|b| format!("{b:02x}")).collect();
+        let v2_sha: String = Sha256::digest(v2)
+            .iter()
+            .map(|b| format!("{b:02x}"))
+            .collect();
         let v2_sig = BASE64.encode(signing_key.sign(v2).to_bytes());
-        let upgraded = install_verified_code_binary(&dir, v2, &v2_sha, &v2_sig, &pub_key, "2.0.0").unwrap();
+        let upgraded =
+            install_verified_code_binary(&dir, v2, &v2_sha, &v2_sig, &pub_key, "2.0.0").unwrap();
         assert_eq!(fs::read(&upgraded).unwrap(), v2);
-        assert_eq!(fs::read_to_string(dir.join("version.txt")).unwrap(), "2.0.0");
+        assert_eq!(
+            fs::read_to_string(dir.join("version.txt")).unwrap(),
+            "2.0.0"
+        );
 
         let _ = fs::remove_dir_all(&dir);
     }

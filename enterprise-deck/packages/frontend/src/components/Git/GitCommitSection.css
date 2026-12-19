@@ -1,0 +1,10 @@
+.commit-buttons-container {
+  container-type: inline-size;
+  container-name: commitbuttons;
+}
+
+@container commitbuttons (max-width: 150px) {
+  .continue-text {
+    display: none;
+  }
+}

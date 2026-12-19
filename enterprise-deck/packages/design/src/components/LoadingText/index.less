@@ -1,0 +1,17 @@
+@keyframes loading-text-fade {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.loading-text-dots {
+  display: inline-flex;
+}
+
+.loading-text-dot {
+  animation: loading-text-fade var(--loading-text-duration, 1.2s) ease-in-out infinite;
+}

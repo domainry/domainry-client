@@ -1,0 +1,166 @@
+.ProseMirror {
+  position: relative;
+  outline: none;
+}
+
+/* Inline form field embedded in the prompt editor. */
+.react-renderer.node-inlinePlaceholder {
+  display: inline-flex;
+}
+
+.inline-placeholder-node {
+  position: relative;
+  display: inline-block;
+  max-width: 360px;
+  padding-right: 6px;
+  padding-left: 6px;
+  color: var(--color-black-clear-45-v2);
+  vertical-align: baseline;
+  white-space: nowrap;
+}
+
+.inline-placeholder-measure {
+  display: block;
+  min-width: 1ch;
+  overflow: hidden;
+  visibility: hidden;
+  white-space: pre;
+}
+
+.inline-placeholder-node input {
+  position: absolute;
+  inset: 0 6px;
+  width: calc(100% - 12px);
+  min-width: 1ch;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--color-black-clear-45-v2);
+  font: inherit;
+  line-height: inherit;
+  outline: none;
+}
+
+.inline-placeholder-node input::placeholder {
+  color: var(--color-black-clear-45-v2);
+  opacity: 1;
+}
+
+/* Figma 10886:110164 — display-only label excluded from message serialization. */
+.display-label-node {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 4px;
+  padding: 1px 4px;
+  background: rgb(12 186 140 / 20%);
+  color: var(--color-black-clear-65-v2);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 18px;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.display-label-node svg {
+  flex-shrink: 0;
+}
+
+.display-label-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.rich-text-editor-content {
+  position: relative;
+  min-width: 0;
+  width: 100%;
+}
+
+.message-link-composer .message-link {
+  color: var(--color-status-info-info-v2);
+  cursor: text;
+  direction: ltr;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+  text-decoration-thickness: 0.5px;
+  text-underline-offset: 2px;
+  unicode-bidi: isolate;
+  word-break: break-all;
+}
+
+.message-link-composer .message-link:hover {
+  text-decoration-line: underline;
+}
+
+.message-link-composer .message-link-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 1lh;
+  margin-left: 2px;
+  margin-right: 3px;
+  color: var(--color-status-info-info-v2);
+  cursor: text;
+  line-height: inherit;
+  vertical-align: bottom;
+}
+
+.message-link-composer .message-link-icon svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+
+/* Composition can temporarily remove the link wrapper while retaining its widget. */
+.message-link-composer .message-link-icon:not(:has(+ .message-link, + * .message-link)) {
+  display: none;
+}
+
+.message-link-composer.message-link-readonly .message-link,
+.message-link-composer.message-link-readonly .message-link-icon {
+  cursor: pointer;
+}
+
+.display-label-placeholder-overlay {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  color: var(--color-black-clear-25-v2);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+  text-indent: var(--display-label-placeholder-indent, 0);
+  white-space: normal;
+}
+
+.has-mention-hint::after {
+  content: ' ' attr(data-mention-hint);
+  color: var(--color-black-clear-25-v2);
+  font-size: 14px;
+  line-height: 20px;
+  pointer-events: none;
+}
+
+.ProseMirror p.is-editor-empty[data-placeholder]::before {
+  content: attr(data-placeholder);
+  pointer-events: none; /* 避免遮挡点击 */
+  position: absolute;
+  left: 0px;
+  top: 0px;
+  color: hsl(var(--heroui-foreground-400));
+  font-size: 14px;
+  line-height: 20px;
+  outline: none;
+}

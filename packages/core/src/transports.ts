@@ -342,6 +342,29 @@ export class RuntimeHttpTransport implements RuntimeTransport {
     );
   }
 
+  async nativeCodexAuth(workspaceId: WorkspaceId, action: 'status' | 'start' | 'cancel' | 'logout', challengeId?: string) {
+    const route = await this.connection(workspaceId);
+    const path = `/praxis/v1/workspaces/${encodeURIComponent(workspaceId)}/coding-agent/authentication`;
+    if (action === 'status') return this.runtimeRequest<CodingAgentAuthentication>(route, path + '?native=true');
+    return this.runtimeRequest<CodingAgentAuthentication>(route, path, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(action === 'cancel' ? { native: action, challengeId } : { native: action }),
+    });
+  }
+
+  async nativeCatalog(workspaceId: WorkspaceId) {
+    const route = await this.connection(workspaceId);
+    const result = await this.runtimeRequest<{
+      agent: 'codex' | 'claude';
+      models: { id: string; label: string; efforts?: string[]; defaultEffort?: string }[];
+    }>(route, `/praxis/v1/workspaces/${encodeURIComponent(workspaceId)}/coding-agent/models?native=true`);
+    if (!['codex', 'claude'].includes(result.agent) || !Array.isArray(result.models) ||
+        !result.models.every(m => typeof m.id === 'string' && !!m.id && typeof m.label === 'string'))
+      throw Error('云端 CLI 模型列表无效');
+    return result;
+  }
+
   async agentCatalog(workspaceId: WorkspaceId, sessionId?: string, modelId?: string): Promise<AgentCatalog> {
     if (modelId !== undefined && (!sessionId || !modelId)) throw new Error('请选择会话和模型');
     const route = await this.connection(workspaceId);
@@ -452,6 +475,18 @@ export class RuntimeHttpTransport implements RuntimeTransport {
     );
   }
 
+  async searchWorkspace(workspaceId: WorkspaceId, path: string, grep: boolean, params: unknown) {
+    const query = workspacePathQuery(path);
+    if (path.split('/').some(part => part.startsWith('.'))) throw Error('无法搜索隐藏目录');
+    const bytes = new TextEncoder().encode(JSON.stringify({ grep, params }));
+    if (bytes.length > 2304) throw Error('搜索条件过长');
+    const search = btoa(String.fromCharCode(...bytes)).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '');
+    const url = `/praxis/v1/workspaces/${encodeURIComponent(workspaceId)}/files?${query}&search=${search}`;
+    if (url.length > 4096) throw Error('搜索路径过长');
+    const route = await this.connection(workspaceId);
+    return this.runtimeRequest<unknown>(route, url);
+  }
+
   async readFile(workspaceId: WorkspaceId, path: string): Promise<WorkspaceFileContent> {
     const route = await this.connection(workspaceId);
     const query = workspacePathQuery(path);
@@ -467,6 +502,81 @@ export class RuntimeHttpTransport implements RuntimeTransport {
       route,
       `/praxis/v1/workspaces/${encodeURIComponent(workspaceId)}/diff${path ? "?" + workspacePathQuery(path) : ""}`,
     );
+  }
+
+  async gitHistory(workspaceId: WorkspaceId, path: string, limit: number, offset: number) {
+    if (!Number.isSafeInteger(limit) || limit < 1 || !Number.isSafeInteger(offset) || offset < 0 || offset > 100000)
+      throw Error('提交分页参数无效');
+    const query = (path ? workspacePathQuery(path) + '&' : '') +
+      'history=' + encodeURIComponent(JSON.stringify([Math.min(limit, 100), offset]));
+    const route = await this.connection(workspaceId);
+    const result = await this.runtimeRequest<{ hash: string }[]>(
+      route, `/praxis/v1/workspaces/${encodeURIComponent(workspaceId)}/git?${query}`,
+    );
+    if (!Array.isArray(result) || result.length > Math.min(limit, 100) ||
+        result.some(item => !/^[0-9a-f]{40}$/.test(item?.hash))) throw Error('云端提交记录无效');
+    return result;
+  }
+
+  async gitCommit(workspaceId: WorkspaceId, path: string, hash: string, file?: string, original?: string) {
+    if (!/^[0-9a-f]{40}$/.test(hash) || file === '' || original === '' || (original && !file))
+      throw Error('提交参数无效');
+    let query = (path ? workspacePathQuery(path) + '&' : '') + 'commit=' + hash;
+    if (file) query += '&' + workspacePathQuery(file, 'file');
+    if (original) query += '&' + workspacePathQuery(original, 'original');
+    const route = await this.connection(workspaceId);
+    const url = `/praxis/v1/workspaces/${encodeURIComponent(workspaceId)}/git?${query}`;
+    if (!file) {
+      const files = await this.runtimeRequest<{ path: string; originalPath?: string }[]>(route, url);
+      if (!Array.isArray(files) || files.length > 2000 || files.some(item => !item?.path))
+        throw Error('云端提交文件列表无效');
+      return files;
+    }
+    const result = await this.runtimeRequest<{ path: string; original: string; modified: string; isBinary: boolean }>(route, url);
+    if (result?.path !== file || typeof result.original !== 'string' || typeof result.modified !== 'string' ||
+        typeof result.isBinary !== 'boolean') throw Error('云端提交差异不匹配');
+    return result;
+  }
+
+  async gitFileDiff(workspaceId: WorkspaceId, path: string, file: string, staged: boolean) {
+    if (!file || file.split('/').some(part => ['.git', '.praxis', '.verdent-trash'].includes(part)))
+      throw Error('文件路径无效');
+    const query = (path ? workspacePathQuery(path) + '&' : '') +
+      workspacePathQuery(file, staged ? 'staged' : 'unstaged');
+    const route = await this.connection(workspaceId);
+    const result = await this.runtimeRequest<{ path: string; before: string; after: string; isBinary: boolean }>(
+      route, `/praxis/v1/workspaces/${encodeURIComponent(workspaceId)}/git?${query}`,
+    );
+    if (result?.path !== file || typeof result.before !== 'string' || typeof result.after !== 'string' ||
+        typeof result.isBinary !== 'boolean') throw Error('云端 Git 文件差异不匹配');
+    return result;
+  }
+
+  async gitRepositories(workspaceId: WorkspaceId, path: string) {
+    const query = (path ? workspacePathQuery(path) + '&' : '') + 'repositories=true';
+    const route = await this.connection(workspaceId);
+    const result = await this.runtimeRequest<{ repositories: string[] }>(
+      route, `/praxis/v1/workspaces/${encodeURIComponent(workspaceId)}/git?${query}`,
+    );
+    if (!Array.isArray(result?.repositories) || result.repositories.length > 128)
+      throw Error('无法读取云端 Git 仓库');
+    for (const name of result.repositories) {
+      if (typeof name !== 'string' || name.split('/').some(part => part.startsWith('.')))
+        throw Error('云端仓库路径无效');
+      workspacePathQuery(name);
+    }
+    return result.repositories;
+  }
+
+  async gitBranches(workspaceId: WorkspaceId, path: string, includeRemote: boolean) {
+    const query = (path ? workspacePathQuery(path) + '&' : '') + 'branches=' + (includeRemote ? 'all' : 'local');
+    const route = await this.connection(workspaceId);
+    const result = await this.runtimeRequest<{ branches: unknown[]; detached: boolean }>(
+      route, `/praxis/v1/workspaces/${encodeURIComponent(workspaceId)}/git?${query}`,
+    );
+    if (!Array.isArray(result?.branches) || typeof result.detached !== 'boolean')
+      throw Error('无法读取云端 Git 分支');
+    return result;
   }
 
   async gitStatus(workspaceId: WorkspaceId, path?: string): Promise<WorkspaceGitStatus | null> {
@@ -616,14 +726,14 @@ function parseSseBlock(block: string): SseMessage | null {
   return data.length === 0 ? null : { type, data: data.join('\n') };
 }
 
-function workspacePathQuery(path: string): string {
+function workspacePathQuery(path: string, key: 'path' | 'staged' | 'unstaged' | 'file' | 'original' = 'path'): string {
   const parts = path.split('/');
   if (parts.some(part => part === '..' || part === '.' || /[\\\x00-\x1f]/.test(part)) ||
       (path && parts.includes(''))) {
     throw new Error('工作区文件路径无效');
   }
   // The Node accepts literal directory separators and rejects encoded slashes.
-  return 'path=' + parts.map(encodeURIComponent).join('/');
+  return key + '=' + parts.map(encodeURIComponent).join('/');
 }
 
 function joinUrl(base: string, path: string): string {

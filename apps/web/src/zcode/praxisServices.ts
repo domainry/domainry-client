@@ -163,7 +163,7 @@ function modelSelectionView(runtime: GooseAcpRuntime, input?: {
     providers: [
       {
         providerId: 'goose',
-        providerName: runtime.catalogNeedsCodexAuth ? 'Codex · 发送消息时授权' : 'Praxis Code',
+        providerName: catalog?.provider === 'local-cli' ? '客户端' : runtime.catalogNeedsCodexAuth ? 'Codex · 发送消息时授权' : 'Praxis Code',
         templateId: 'goose-acp',
         config: {
           group: 'standard-personal',

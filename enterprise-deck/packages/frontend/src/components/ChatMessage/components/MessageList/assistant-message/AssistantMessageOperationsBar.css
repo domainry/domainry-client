@@ -1,0 +1,60 @@
+.assistant-message-operations-container {
+  container-type: inline-size;
+  width: 100%;
+}
+
+.assistant-message-feedback-reveal {
+  display: grid;
+  grid-template-rows: 0fr;
+  width: 100%;
+  animation: assistant-message-feedback-expand 180ms cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+}
+
+@keyframes assistant-message-feedback-expand {
+  to {
+    grid-template-rows: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .assistant-message-feedback-reveal {
+    grid-template-rows: 1fr;
+    animation: none;
+  }
+}
+
+.assistant-message-operations-layout {
+  align-items: center;
+  display: flex;
+  min-height: 20px;
+  width: 100%;
+}
+
+.assistant-message-operations-actions {
+  display: flex;
+  flex: 1 1 0%;
+  align-items: center;
+  gap: 4px;
+  height: 20px;
+  min-width: 0;
+  width: 100%;
+}
+
+.assistant-message-operations-layout .assistant-message-operations-rating {
+  flex-shrink: 0;
+  height: 20px;
+  margin-left: auto;
+  width: max-content;
+}
+
+@container (max-width: 479px) {
+  .assistant-message-operations-rating > span,
+  .assistant-message-operations-detail > span {
+    display: none;
+  }
+
+  .assistant-message-operations-detail {
+    gap: 0;
+    padding-inline: 3px;
+  }
+}

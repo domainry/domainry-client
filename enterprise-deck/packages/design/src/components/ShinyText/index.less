@@ -1,0 +1,54 @@
+@keyframes shiny-text-sweep {
+  0% {
+    mask-position: -100% 0;
+  }
+  100% {
+    mask-position: 200% 0;
+  }
+}
+
+.shiny-text {
+  position: relative;
+  display: inline-block;
+}
+
+.shiny-text-content {
+  position: relative;
+  z-index: 1;
+}
+
+.shiny-text-glow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  pointer-events: none;
+  color: var(--shiny-glow-color);
+  mask: linear-gradient(
+    90deg,
+    transparent 0%,
+    transparent 20%,
+    black 45%,
+    black 55%,
+    transparent 80%,
+    transparent 100%
+  );
+  mask-size: 50% 100%;
+  mask-position: -100% 0;
+  mask-repeat: no-repeat;
+  -webkit-mask: linear-gradient(
+    90deg,
+    transparent 0%,
+    transparent 20%,
+    black 45%,
+    black 55%,
+    transparent 80%,
+    transparent 100%
+  );
+  -webkit-mask-size: 50% 100%;
+  -webkit-mask-position: -100% 0;
+  -webkit-mask-repeat: no-repeat;
+  animation: shiny-text-sweep var(--shiny-duration, 2s) steps(var(--shiny-steps, 30), end) infinite;
+}

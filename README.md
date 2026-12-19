@@ -1,27 +1,36 @@
-# domainry-client
+# Verdent Deck 企业版
 
-Domainry 工程师编码环境包含共享 Client Core、PWA、Rust/Tauri Desktop 客户端和职业角色模块。
+桌面端和 Web 默认入口共用 `enterprise-deck` 工作台。桌面端 Tauri 和浏览器共用构建目录 `apps/web/dist`。两者通过 `apps/web/src/enterprise/host.ts` 接入 Praxis Code。
 
-- Desktop 位于 `apps/desktop`，原生宿主由 Rust/Tauri 实现，不使用 Electron。
-- Desktop、Web 和手机 PWA 复用同一套工程师页面与 Client Core，产品可见品牌统一为 Praxis Code。
-- Desktop 不启动本机 Agent 或直接挂载物理目录；它与 Web/PWA 一样通过 Control 连接 Local/Cloud Node 的 Workspace Container。
-- Goose Runtime、Session 与 Run 始终由 Workspace Container 持有，关闭客户端不结束 Run。
-- 每个客户端安装必须向 `WorkspaceHttpSessionAdapter` 提供持久化的 `PendingConversationMessageStore`。Guard 不可用、网络中断或等待人工复核时，存储必须跨进程重启保留同一 `message_id` 与内容指纹；Core 不提供会静默退化为内存的默认实现。
+## 本机开发
 
-开发桌面客户端：
+- 企业登录使用 Praxis 账号。Codex 和 Claude Code 各自使用本机 CLI 的登录状态和模型列表。菜单第一项 Verdent 目前仅作展示。
+- 桌面端初始化本机 Praxis Code，向 Control 申请设备授权。项目目录选择、终端和 MCP 管理由桌面端提供。
+- 浏览器开发入口仅监听 `127.0.0.1:4173`，复用同一台机器上已有的 Praxis Code 和设备授权。每次请求都由 Control 核对浏览器账号是否有权使用该设备授权。同一台机器、同一企业账号下，已完成的任务由 Praxis Code 存在本机 SQLite 中。刷新或重新登录后可在另一端打开已授权项目的对话。当本机 Code 进程和设备授权仍然有效，重新打开工作台可接入运行中的原任务。其他窗口在审批窗口关闭、占用到期后可继续审批。Code 进程重启后不会重发中断的提示词。
+- 本机 Web 预览要求本地企业服务位于 `http://127.0.0.1:31800`。只有静态文件时无法访问本机 CLI。已分配云端工作区时通过 Control 获取授权，再经 Relay 访问云端 Runtime。连接失败时不会自动改用本机。
+
+桌面开发和独立 Web 预览使用同一个端口。需要同时验证浏览器和桌面端时，先用已构建的桌面应用登录，然后在项目根目录启动 Web 预览。
+
+```bash
+pnpm --filter @domainry/client-web dev
+```
+
+开发桌面客户端
 
 ```bash
 pnpm install
 pnpm dev:desktop
 ```
 
-生成当前平台安装包：
+生成当前平台安装包
 
 ```bash
 pnpm package:desktop
 ```
 
-真实工程师闭环验收从 Console 创建临时工程师账号，并依次经过 Identity Role Assignment、Secret、Model、Model Policy、Budget、Git Provider Connection、RepositoryBinding、EnvironmentBlueprint 和 Environment。Runtime 必须从 Environment 绑定的公开仓库启动，脚本不会在空 Workspace 中伪造 `git init`。
+## Client Core 的云端验收
+
+以下脚本单独验证 Client Core 的云端流程。验收从 Console 创建临时工程师账号，并依次经过 Identity Role Assignment、Secret、Model、Model Policy、Budget、Git Provider Connection、RepositoryBinding、EnvironmentBlueprint 和 Environment。Runtime 必须从 Environment 绑定的公开仓库启动，脚本不会在空 Workspace 中伪造 `git init`。
 
 ```bash
 export DOMAINRY_E2E_REPOSITORY_CLONE_URL='https://github.com/example/domainry-e2e-fixture.git'

@@ -1,0 +1,21 @@
+<svg width="720" height="360" viewBox="0 0 720 360" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect x="1" y="1" width="718" height="358" rx="18" fill="#FFFFFF" stroke="#E5E5E5" stroke-width="2"/>
+  <text x="40" y="76" fill="#202124" font-family="Inter, Arial, sans-serif" font-size="32" font-weight="700">Your App Configuration Tokens</text>
+  <rect x="560" y="40" width="120" height="48" rx="12" fill="#E9E9E9"/>
+  <text x="582" y="71" fill="#3F3F46" font-family="Inter, Arial, sans-serif" font-size="18" font-weight="700">Generate</text>
+  <text x="40" y="122" fill="#1264A3" font-family="Inter, Arial, sans-serif" font-size="24">Learn about tokens</text>
+  <text x="40" y="180" fill="#202124" font-family="Inter, Arial, sans-serif" font-size="24" font-weight="700">Workspace</text>
+  <text x="260" y="180" fill="#202124" font-family="Inter, Arial, sans-serif" font-size="24" font-weight="700">Access Token</text>
+  <text x="455" y="180" fill="#202124" font-family="Inter, Arial, sans-serif" font-size="24" font-weight="700">Refresh Token</text>
+  <line x1="40" y1="205" x2="680" y2="205" stroke="#5F6368" stroke-width="2"/>
+  <text x="40" y="255" fill="#202124" font-family="Inter, Arial, sans-serif" font-size="24">verdent</text>
+  <rect x="260" y="228" width="78" height="38" rx="8" fill="#FFFFFF" stroke="#BDBDBD" stroke-width="2"/>
+  <text x="282" y="253" fill="#202124" font-family="Inter, Arial, sans-serif" font-size="18" font-weight="700">Copy</text>
+  <text x="260" y="303" fill="#202124" font-family="Inter, Arial, sans-serif" font-size="20">Expires in 7 hours</text>
+  <rect x="455" y="228" width="78" height="38" rx="8" fill="#FFFFFF" stroke="#BDBDBD" stroke-width="2"/>
+  <text x="477" y="253" fill="#202124" font-family="Inter, Arial, sans-serif" font-size="18" font-weight="700">Copy</text>
+  <circle cx="638" cy="246" r="16" fill="#E01E5A"/>
+  <rect x="631" y="239" width="14" height="16" rx="2" stroke="#FFFFFF" stroke-width="2"/>
+  <path d="M630 237H646" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+  <path d="M635 234H641" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+</svg>

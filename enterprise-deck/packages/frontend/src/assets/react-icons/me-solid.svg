@@ -1,0 +1,14 @@
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <circle cx="12" cy="12" r="11.4" stroke="white" stroke-width="1.2" />
+  <mask id="mask0_5229_11283" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="1" y="1"
+    width="22" height="22">
+    <circle cx="11.9999" cy="12.0005" r="10.1947" fill="#00A674" stroke="#ADADAD"
+      stroke-width="1.12636" />
+  </mask>
+  <g mask="url(#mask0_5229_11283)">
+    <path
+      d="M21.1764 20.8235C21.1764 24.1372 21.1764 26.8235 12 26.8235C2.82349 26.8235 2.82349 24.1372 2.82349 20.8235C2.82349 17.5098 6.93193 14.8235 12 14.8235C17.068 14.8235 21.1764 17.5098 21.1764 20.8235Z"
+      fill="white" />
+  </g>
+  <circle cx="12" cy="9.17638" r="3.52941" fill="white" />
+</svg>

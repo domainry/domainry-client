@@ -1,0 +1,404 @@
+msgid ""
+msgstr ""
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: zh-TW\n"
+
+#: packages/frontend/src/components/RichTextEditor/MentionCommand/KnowledgeChildrenButton.tsx
+msgid "Browse subfolders"
+msgstr "瀏覽子目錄"
+
+msgid "The model service cannot process this request because of a billing issue. Contact your administrator to check its balance or billing status."
+msgstr "模型服務因計費問題無法處理此請求。請聯絡管理員檢查餘額或計費狀態。"
+
+msgid "<1% left"
+msgstr "剩餘不足 1%"
+
+msgid "{percentage}% left"
+msgstr "剩餘 {percentage}%"
+
+msgid "Additional Credits are required to continue this model conversation."
+msgstr "需要額外額度才能繼續此模型對話。"
+
+msgid "Available Credits: {availableCredits}"
+msgstr "可用額度：{availableCredits}"
+
+msgid "Credits request submitted"
+msgstr "額度申請已提交"
+
+msgid "Enterprise"
+msgstr "企業"
+
+msgid "Enterprise Credits are exhausted. This request will follow the approval nodes configured by your administrator."
+msgstr "企業額度已用盡。此申請將依照管理員設定的審批節點流轉。"
+
+msgid "Enterprise account"
+msgstr "企業帳戶"
+
+msgid "Enterprise account action failed"
+msgstr "企業帳戶操作失敗"
+
+msgid "Enter a positive Credits amount with at most six decimal places."
+msgstr "請輸入大於 0 的額度，最多保留六位小數。"
+
+msgid "Explain why additional Credits are needed."
+msgstr "請說明需要額外額度的原因。"
+
+msgid "Loading quota accounts…"
+msgstr "正在載入額度帳戶…"
+
+msgid "No exhausted quota account is available for a credit request."
+msgstr "目前沒有可提交額度申請的已用盡帳戶。"
+
+msgid "Open account menu"
+msgstr "開啟帳戶選單"
+
+msgid "Organization"
+msgstr "組織"
+
+msgid "Personal"
+msgstr "個人"
+
+msgid "Quota account"
+msgstr "額度帳戶"
+
+msgid "Reason"
+msgstr "申請原因"
+
+msgid "Request Credits"
+msgstr "申請額度"
+
+msgid "Request additional Credits"
+msgstr "申請額外額度"
+
+msgid "Requested Credits"
+msgstr "申請額度"
+
+msgid "Role"
+msgstr "角色"
+
+msgid "Sign in to Enterprise"
+msgstr "登入企業帳戶"
+
+msgid "Sign out"
+msgstr "登出"
+
+msgid "Submit request"
+msgstr "提交申請"
+
+msgid "The request is waiting for the configured Enterprise approval flow."
+msgstr "申請正在等待依企業設定的審批流程處理。"
+
+msgid "Unable to load Enterprise quota."
+msgstr "無法載入企業額度。"
+
+msgid "Unable to submit the Credits request."
+msgstr "無法提交額度申請。"
+
+msgid "Usage"
+msgstr "用量"
+
+msgid "Your Enterprise Credits are insufficient for this model request. Submit a Credits request for approval, then retry after it is approved."
+msgstr "本次模型請求的企業額度不足。請提交額度申請，審批通過後重試。"
+
+msgid "Reinstall"
+msgstr "重新安裝"
+
+msgid "Low risk"
+msgstr "低風險"
+
+msgid "Medium risk"
+msgstr "中風險"
+
+msgid "High risk"
+msgstr "高風險"
+
+msgid "Unable to load Enterprise Skills"
+msgstr "無法載入企業技能"
+
+msgid "Unable to install Enterprise Skill"
+msgstr "無法安裝企業技能"
+
+msgid "Loading Enterprise Skills…"
+msgstr "正在載入企業技能…"
+
+msgid "Sign in from Enterprise settings to view your authorized Skills."
+msgstr "請在企業設定中登入，以查看已獲授權的技能。"
+
+msgid "No Enterprise Skills match your search."
+msgstr "沒有符合搜尋條件的企業技能。"
+
+msgid "No Enterprise Skill is currently authorized for your account."
+msgstr "目前帳戶尚未獲得任何企業技能授權。"
+
+msgid "Update available"
+msgstr "有可用更新"
+
+msgid "Unable to open Verdent Knowledge"
+msgstr "無法開啟 Verdent Knowledge"
+
+
+msgid "Verdent Knowledge"
+msgstr "Verdent Knowledge"
+
+msgid "Authorizing Knowledge with your Enterprise account…"
+msgstr "正在使用企業帳戶授權知識庫…"
+
+msgid "Retry"
+msgstr "重試"
+
+msgid "Sign in to Enterprise to open Knowledge with single sign-on."
+msgstr "請登入企業帳戶，透過單一登入開啟知識庫。"
+
+msgid "Configure Enterprise and Knowledge addresses first."
+msgstr "請先設定企業位址和知識庫位址。"
+
+msgid "Installing…"
+msgstr "正在安裝…"
+
+msgid "Update"
+msgstr "更新"
+
+msgid "Install"
+msgstr "安裝"
+
+msgid "Refresh Enterprise models"
+msgstr "重新整理企業模型"
+
+msgid "Refresh models"
+msgstr "重新整理模型"
+
+msgid "Sign in to Verdent Enterprise to load models."
+msgstr "登入 Verdent Enterprise 以載入模型。"
+
+msgid "The model catalog and provider credentials are managed by your Enterprise server."
+msgstr "模型目錄和提供者憑證由企業伺服器管理。"
+
+msgid "Loading Enterprise models…"
+msgstr "正在載入企業模型…"
+
+msgid "No Enterprise models are available."
+msgstr "目前沒有可用的企業模型。"
+
+msgid "Ask your Enterprise administrator to publish a model route."
+msgstr "請聯絡企業管理員發布模型路由。"
+
+msgid "Context"
+msgstr "上下文"
+
+msgid "Output"
+msgstr "輸出"
+
+msgid "Models are loaded from Verdent Enterprise. Model routes, credentials, and access policies are managed by your Enterprise administrator."
+msgstr "模型由 Verdent Enterprise 載入。模型路由、憑證和存取政策由企業管理員管理。"
+
+msgid "Unable to load Enterprise settings"
+msgstr "無法載入企業設定"
+
+msgid "Unable to load Enterprise models"
+msgstr "無法載入企業模型"
+
+msgid "Unable to open Enterprise console"
+msgstr "無法開啟企業控制台"
+
+msgid "App-wide preferences, appearance, updates, and Enterprise connection"
+msgstr "管理全域偏好、外觀、更新和企業連線"
+
+msgid "Enterprise Skill update available"
+msgstr "企業技能有可用更新"
+
+msgid "{skillName} {installedVersion} → {currentVersion} ({reminderNumber}/{reminderLimit})"
+msgstr "{skillName} {installedVersion} → {currentVersion}（第 {reminderNumber}/{reminderLimit} 次提醒）"
+
+msgid "Enterprise connection"
+msgstr "企業連線"
+
+msgid "Enterprise address"
+msgstr "企業地址"
+
+msgid "Deck uses this HTTPS origin for Enterprise sign-in and managed model requests. Model provider secrets remain on the Enterprise server."
+msgstr "Deck 使用此 HTTPS 位址進行企業登入和受管模型請求。模型提供者密鑰會保留在企業伺服器上。"
+
+msgid "Verdent Enterprise address"
+msgstr "Verdent Enterprise 位址"
+
+msgid "Knowledge address"
+msgstr "知識庫位址"
+
+msgid "Deck opens Verdent Knowledge inside the app and uses Enterprise single sign-on. Knowledge credentials remain in the protected desktop session."
+msgstr "Deck 會在應用程式內開啟 Verdent Knowledge，並使用企業單一登入。知識庫憑證會保留在受保護的桌面工作階段中。"
+
+msgid "Verdent Knowledge address"
+msgstr "Verdent Knowledge 位址"
+
+msgid "Enterprise request failed"
+msgstr "企業請求失敗"
+
+#: packages/frontend/src/components/KnowledgeCitationPreviewCard.tsx
+msgid "Page {page}"
+msgstr "第 {page} 頁"
+
+#: packages/frontend/src/components/KnowledgeCitationPreviewCard.tsx
+msgid "Slide {slide}"
+msgstr "第 {slide} 張投影片"
+
+#: packages/frontend/src/components/KnowledgeCitationPreviewCard.tsx
+msgid "{sheet} · Rows {start}–{end}"
+msgstr "{sheet} · 第 {start}–{end} 列"
+
+#: packages/frontend/src/components/KnowledgeCitationPreviewCard.tsx
+msgid "Lines {start}–{end}"
+msgstr "第 {start}–{end} 行"
+
+#: packages/frontend/src/components/KnowledgeCitationPreviewCard.tsx
+msgid "Paragraph {paragraph}"
+msgstr "段落 {paragraph}"
+
+#: packages/frontend/src/components/KnowledgeCitationPreviewCard.tsx
+msgid "{startSeconds}–{endSeconds} seconds"
+msgstr "{startSeconds}–{endSeconds} 秒"
+
+#: packages/frontend/src/components/KnowledgeCitationPreviewCard.tsx
+msgid "Matched content"
+msgstr "相符內容"
+
+#: packages/frontend/src/components/KnowledgeCitationPreviewCard.tsx
+msgid "Previous context"
+msgstr "前文"
+
+#: packages/frontend/src/components/KnowledgeCitationPreviewCard.tsx
+msgid "Next context"
+msgstr "後文"
+
+#: packages/frontend/src/components/KnowledgeCitationPreviewCard.tsx
+msgid "Matched image"
+msgstr "相符圖片"
+
+#: packages/frontend/src/components/KnowledgeCitationPreviewCard.tsx
+msgid "Related content"
+msgstr "相關內容"
+
+#: packages/frontend/src/components/ChatMessage/components/MessageList/tools/knowledge/KnowledgeTool.tsx
+msgid "Knowledge action"
+msgstr "知識庫操作"
+
+#: packages/frontend/src/components/ChatMessage/components/MessageList/tools/knowledge/KnowledgeTool.tsx
+msgid "Knowledge action ready"
+msgstr "知識庫操作已準備"
+
+#: packages/frontend/src/components/ChatMessage/components/MessageList/tools/knowledge/KnowledgeTool.tsx
+msgid "Awaiting confirmation"
+msgstr "等待確認"
+
+#: packages/frontend/src/components/ChatMessage/components/MessageList/tools/knowledge/KnowledgeTool.tsx
+msgid "Decline"
+msgstr "拒絕"
+
+#: packages/frontend/src/components/ChatMessage/components/MessageList/tools/knowledge/KnowledgeTool.tsx
+msgid "Verdent Knowledge saves a draft; Feishu writes as your connected Feishu user."
+msgstr "Verdent 知識庫會儲存為草稿；飛書會以你已連線的帳號寫入。"
+
+#: packages/frontend/src/components/ChatMessage/components/MessageList/tools/knowledge/KnowledgeTool.tsx
+msgid "Replace document"
+msgstr "更新文件"
+
+#: packages/frontend/src/components/ChatMessage/components/MessageList/tools/knowledge/KnowledgeTool.tsx
+msgid "Create document"
+msgstr "新增文件"
+
+msgid "Before"
+msgstr "修改前"
+
+msgid "After"
+msgstr "修改後"
+
+msgid "Knowledge document change"
+msgstr "知識庫文件變更"
+
+msgid "Saved to Knowledge draft"
+msgstr "已儲存到知識庫草稿"
+
+msgid "Not published"
+msgstr "未發佈"
+
+msgid "Open in Knowledge"
+msgstr "在知識庫中開啟"
+
+msgid "Knowledge content unavailable"
+msgstr "知識庫內容無法使用"
+
+msgid "Knowledge content read"
+msgstr "已讀取知識庫內容"
+
+msgid "Feishu Knowledge is configured but needs your authorization"
+msgstr "飛書知識庫已設定，但需要你的授權"
+
+msgid "Knowledge command discovery failed"
+msgstr "知識庫操作取得失敗"
+
+msgid "Completed"
+msgstr "已完成"
+
+msgid "Declined"
+msgstr "已拒絕"
+
+msgid "Authorization required"
+msgstr "需要授權"
+
+msgid "Failed"
+msgstr "失敗"
+
+msgid "Preparing"
+msgstr "準備中"
+
+msgid "Connect Feishu"
+msgstr "連線飛書"
+
+msgid "Confirm"
+msgstr "確認"
+
+msgid "Knowledge document"
+msgstr "知識庫文件"
+
+msgid "Draft saved"
+msgstr "草稿已儲存"
+
+msgid "Saved to source"
+msgstr "已儲存到資料來源"
+
+msgid "The Knowledge document was not changed."
+msgstr "知識庫文件未變更。"
+
+msgid "Connect your Feishu account to create and edit documents as yourself."
+msgstr "請連線你的飛書帳號，以本人身分新增和編輯文件。"
+
+msgid "Knowledge could not write this document. Please try again."
+msgstr "知識庫無法寫入這份文件，請重試。"
+
+msgid "Saved to the source document"
+msgstr "已儲存到來源文件"
+
+msgid "Draft updated"
+msgstr "草稿已更新"
+
+msgid "Conflict"
+msgstr "內容衝突"
+
+msgid "The Knowledge content changed. Read it again and create a new suggestion."
+msgstr "知識庫內容已變更，請重新讀取後再建立修改建議。"
+
+msgid "The suggestion was declined. The Knowledge draft was not changed."
+msgstr "修改建議已拒絕，知識庫草稿沒有變更。"
+
+msgid "Knowledge could not complete this change. Please try again."
+msgstr "知識庫無法完成這項變更，請重試。"
+
+msgid "This changes the draft only. It will not publish the page."
+msgstr "這次操作只會變更草稿，不會發佈頁面。"
+
+msgid "This suggestion changes the draft only. It will not publish the page."
+msgstr "這項修改建議只會變更草稿，不會發佈頁面。"
+
+msgid "Apply to draft"
+msgstr "套用到草稿"

@@ -1,0 +1,128 @@
+/* Custom utility classes that cannot be replaced with Tailwind */
+.direction-rtl {
+  direction: rtl;
+}
+
+/* Scrollbar utility for file tabs */
+.scrollbar-none {
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE and Edge */
+}
+
+.scrollbar-none::-webkit-scrollbar {
+  display: none; /* Chrome, Safari, Opera */
+}
+
+/* Preferences button (used in DiffPreferencesMenu) */
+.preferences-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 4px;
+  background: transparent;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.dark .preferences-button {
+  border-color: #374151;
+}
+
+.preferences-button:hover {
+  background: rgba(0, 0, 0, 0.05);
+}
+
+.dark .preferences-button:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+/* Diff Editor Container - specific height calculation */
+.diff-editor-container {
+  height: calc(100% - 72px); /* Subtract toolbar and tabs height */
+}
+
+/* Monaco Editor overrides */
+.diff-editor-container .monaco-editor {
+  font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', 'Courier New', monospace !important;
+}
+
+.diff-editor-container .monaco-diff-editor .editor-container {
+  min-height: 100%;
+}
+
+/* Monaco Editor scrollbar styling */
+.diff-editor-container .monaco-scrollable-element > .scrollbar > .slider {
+  background: rgba(0, 0, 0, 0.2);
+}
+
+.dark .diff-editor-container .monaco-scrollable-element > .scrollbar > .slider {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.diff-editor-container .monaco-scrollable-element > .scrollbar > .slider:hover {
+  background: rgba(0, 0, 0, 0.4);
+}
+
+.dark .diff-editor-container .monaco-scrollable-element > .scrollbar > .slider:hover {
+  background: rgba(255, 255, 255, 0.4);
+}
+
+/* Line decorations for diff view */
+.diff-editor-container .line-insert {
+  background-color: rgba(34, 197, 94, 0.1);
+}
+
+.diff-editor-container .line-delete {
+  background-color: rgba(239, 68, 68, 0.1);
+}
+
+.dark .diff-editor-container .line-insert {
+  background-color: rgba(52, 211, 153, 0.1);
+}
+
+.dark .diff-editor-container .line-delete {
+  background-color: rgba(248, 113, 113, 0.1);
+}
+
+.monaco-diff-editor .diffViewport {
+  background: rgba(100, 100, 100, 0.2);
+}
+
+.monaco-diff-editor .diffViewport:hover {
+  background: rgba(100, 100, 100, 0.4);
+}
+
+.dark .monaco-diff-editor .diffViewport {
+  background: rgba(121, 121, 121, 0.2);
+}
+
+.dark .monaco-diff-editor .diffViewport:hover {
+  background: rgba(121, 121, 121, 0.4);
+}
+
+.monaco-diff-editor .gutter {
+  outline-color: rgba(0, 0, 0, 0.06);
+}
+
+.dark .monaco-diff-editor .gutter {
+  outline-color: rgba(255, 255, 255, 0.06);
+}
+
+/* ControlBar 容器查询 - 响应式布局 */
+.control-bar-container {
+  container-type: inline-size;
+  container-name: controlbar;
+}
+
+@container controlbar (max-width: 480px) {
+  /* .control-bar-left {
+    width: 100%;
+    flex: none;
+  }
+  .control-bar-right {
+    width: 100%;
+    margin-left: 0;
+  } */
+}

@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "desktop": "tauri dev",
-    "package": "tauri build",
+    "package": "node scripts/bundle-local-code.mjs && tauri build --config src-tauri/tauri.package.conf.json",
     "tauri": "tauri"
   },
   "devDependencies": {

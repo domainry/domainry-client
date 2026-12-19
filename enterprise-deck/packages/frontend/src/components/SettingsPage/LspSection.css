@@ -1,0 +1,35 @@
+.lsp-settings-section {
+  container-name: lsp-settings;
+  container-type: inline-size;
+}
+
+@container settings-layout (max-width: 1080px) {
+  .lsp-settings-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+    flex-wrap: nowrap;
+  }
+
+  .lsp-settings-tabs {
+    align-self: flex-start;
+    flex: none;
+  }
+
+  .lsp-settings-actions {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    flex: 0 0 auto !important;
+  }
+}
+
+@container lsp-settings (max-width: 720px) {
+  .lsp-settings-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lsp-settings-help-copy {
+    overflow: visible;
+    white-space: normal;
+  }
+}

@@ -1,0 +1,17 @@
+.message-math-display {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+/* Center short formulas; keep the beginning of wide formulas reachable. */
+.message-math-display > .katex-display {
+  width: max-content;
+  min-width: 100%;
+}
+
+.message-math-inline[data-overflow] {
+  display: inline-block;
+  max-width: 100%;
+  overflow-x: auto;
+}

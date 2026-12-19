@@ -1,0 +1,2 @@
+export const BOTTOM_PIN_THRESHOLD_PX = 16;
+export const USER_SCROLL_INTENT_GRACE_MS = 500;

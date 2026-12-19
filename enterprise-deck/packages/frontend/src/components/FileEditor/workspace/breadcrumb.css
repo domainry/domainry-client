@@ -1,0 +1,43 @@
+.file-breadcrumb {
+  display: flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 16px;
+  background-color: #f9f9fa;
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex-shrink: 0;
+  gap: 4px;
+}
+
+.dark .file-breadcrumb {
+  background-color: hsla(225, 4%, 13%, 1);
+}
+
+.file-breadcrumb span {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.breadcrumb-segment {
+  color: var(--color-clear-600);
+}
+
+.breadcrumb-segment--file {
+  color: var(--color-clear-900, #e8e8e8);
+}
+
+.breadcrumb-separator {
+  color: var(--color-clear-400, #a0a0a0);
+  user-select: none;
+}
+
+.breadcrumb-segment--ellipsis {
+  opacity: 0.6;
+  pointer-events: none;
+}

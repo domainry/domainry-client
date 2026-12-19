@@ -1,0 +1,37 @@
+<svg preserveAspectRatio="none" width="100%" height="100%" overflow="visible" style="display: block;" viewBox="0 0 488 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="&#229;&#186;&#149;&#232;&#137;&#178;">
+<mask id="mask0_4819_6526" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="0" y="0" width="488" height="160">
+<path id="Rectangle 374" d="M0 8C0 3.58172 3.58172 0 8 0H480C484.418 0 488 3.58172 488 8V153C488 156.866 484.866 160 481 160H7.00001C3.13401 160 0 156.866 0 153V8Z" fill="var(--fill-0, black)"/>
+</mask>
+<g mask="url(#mask0_4819_6526)">
+<g id="Group 1732" opacity="0.5">
+<g id="2" opacity="0.3" filter="url(#filter0_f_4819_6526)">
+<ellipse cx="231.839" cy="202.5" rx="146.704" ry="70.5" fill="var(--fill-0, #63FFAB)"/>
+</g>
+<g id="1" opacity="0.25" filter="url(#filter1_f_4819_6526)">
+<ellipse cx="57.7702" cy="190" rx="97.2959" ry="65" fill="var(--fill-0, #4C94FF)"/>
+</g>
+<g id="3" opacity="0.15" filter="url(#filter2_f_4819_6526)">
+<ellipse cx="432.512" cy="167" rx="98.0561" ry="65" fill="var(--fill-0, #FFF194)"/>
+</g>
+</g>
+</g>
+</g>
+<defs>
+<filter id="filter0_f_4819_6526" x="-14.8654" y="32" width="493.408" height="341" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="50" result="effect1_foregroundBlur_4819_6526"/>
+</filter>
+<filter id="filter1_f_4819_6526" x="-139.526" y="25" width="394.592" height="330" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="50" result="effect1_foregroundBlur_4819_6526"/>
+</filter>
+<filter id="filter2_f_4819_6526" x="234.456" y="2" width="396.112" height="330" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="50" result="effect1_foregroundBlur_4819_6526"/>
+</filter>
+</defs>
+</svg>

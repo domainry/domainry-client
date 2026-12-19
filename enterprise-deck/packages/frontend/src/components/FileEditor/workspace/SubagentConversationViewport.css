@@ -1,0 +1,11 @@
+.subagent-conversation-virtualized [data-agent-working-tree] > *,
+.subagent-conversation-virtualized
+  [data-text-selectable='true']
+  :is(p, ul, ol, blockquote, table, pre, h1, h2, h3, h4, h5, h6) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 48px;
+}
+
+.subagent-conversation-virtualized [data-text-selectable='true'] :is(table, pre) {
+  contain-intrinsic-size: auto 240px;
+}

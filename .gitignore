@@ -5,3 +5,5 @@ node_modules/
 **/target/
 *.local
 
+/apps/web/dist-deck/
+/apps/desktop/src-tauri/binaries/

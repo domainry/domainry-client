@@ -1,0 +1,105 @@
+.workbench-layout-transition,
+.workbench-sidebar-transition {
+  --split-panel-layout-duration: 200ms;
+  --split-panel-layout-easing: cubic-bezier(0.4, 0, 0.2, 1);
+  contain: layout;
+}
+
+.workbench-layout-width-transition {
+  transition: width var(--split-panel-layout-duration) var(--split-panel-layout-easing);
+}
+
+.workbench-layout-transition[data-layout-transition-active],
+.workbench-sidebar-transition[data-sidebar-layout-transition-active] {
+  --split-panel-layout-transition: none;
+}
+
+.workbench-layout-transition[data-layout-transition-active] {
+  view-transition-name: none !important;
+}
+
+.workbench-layout-transition[data-layout-transition-active] [data-pane-key='main'] {
+  view-transition-name: none !important;
+  --split-panel-layout-transition: initial;
+}
+
+.workbench-layout-transition[data-layout-transition-active]:not([data-layout-transition-ready])
+  [data-pane-key='main'] {
+  left: var(--workbench-main-pane-left-before-transition) !important;
+  width: var(--workbench-main-pane-width-before-transition) !important;
+  transition: none !important;
+}
+
+.workbench-layout-transition[data-layout-transition-active][data-layout-transition-ready]
+  [data-pane-key='main'] {
+  transition:
+    left var(--split-panel-layout-duration) var(--split-panel-layout-easing),
+    width var(--split-panel-layout-duration) var(--split-panel-layout-easing) !important;
+}
+
+.workbench-sidebar-transition[data-sidebar-layout-transition-active]
+  .workbench-layout-width-transition {
+  transition: none;
+}
+
+.workbench-layout-transition::view-transition-group(workbench-main),
+.workbench-layout-transition::view-transition-group(workbench-detail),
+.workbench-sidebar-transition::view-transition-group(workbench-sidebar),
+.workbench-sidebar-transition::view-transition-group(workbench-main),
+.workbench-sidebar-transition::view-transition-group(workbench-detail) {
+  animation-duration: var(--split-panel-layout-duration);
+  animation-timing-function: var(--split-panel-layout-easing);
+}
+
+.workbench-sidebar-transition::view-transition-old(workbench-sidebar),
+.workbench-sidebar-transition::view-transition-new(workbench-sidebar),
+.workbench-sidebar-transition::view-transition-old(workbench-main),
+.workbench-sidebar-transition::view-transition-new(workbench-main),
+.workbench-sidebar-transition::view-transition-old(workbench-detail),
+.workbench-sidebar-transition::view-transition-new(workbench-detail),
+.workbench-layout-transition::view-transition-old(workbench-main),
+.workbench-layout-transition::view-transition-new(workbench-main),
+.workbench-layout-transition::view-transition-old(workbench-detail),
+.workbench-layout-transition::view-transition-new(workbench-detail) {
+  height: 100%;
+  width: 100%;
+  overflow: clip;
+  object-fit: none;
+  mix-blend-mode: normal;
+  animation: none;
+}
+
+.workbench-layout-transition::view-transition-old(root),
+.workbench-layout-transition::view-transition-new(root),
+.workbench-sidebar-transition::view-transition-old(root),
+.workbench-sidebar-transition::view-transition-new(root) {
+  display: none;
+}
+
+.workbench-sidebar-transition::view-transition-old(workbench-sidebar),
+.workbench-sidebar-transition::view-transition-new(workbench-sidebar),
+.workbench-sidebar-transition::view-transition-old(workbench-main),
+.workbench-sidebar-transition::view-transition-new(workbench-main),
+.workbench-layout-transition::view-transition-old(workbench-main),
+.workbench-layout-transition::view-transition-new(workbench-main) {
+  object-position: left top;
+}
+
+.workbench-layout-transition::view-transition-old(workbench-detail),
+.workbench-layout-transition::view-transition-new(workbench-detail),
+.workbench-sidebar-transition::view-transition-old(workbench-detail),
+.workbench-sidebar-transition::view-transition-new(workbench-detail) {
+  object-position: right top;
+}
+
+.workbench-layout-transition::view-transition-new(workbench-main),
+.workbench-layout-transition::view-transition-new(workbench-detail),
+.workbench-sidebar-transition::view-transition-new(workbench-sidebar),
+.workbench-sidebar-transition::view-transition-new(workbench-main),
+.workbench-sidebar-transition::view-transition-new(workbench-detail) {
+  z-index: 1;
+}
+
+.workbench-layout-transition::view-transition-new(workbench-main) {
+  background: var(--color-background-manager-background-v2);
+}

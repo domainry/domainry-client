@@ -1,0 +1,134 @@
+{
+  "version": "1",
+  "style": "default",
+  "target": "taskflow",
+  "spec": {
+    "root": "board",
+    "elements": {
+      "board": {
+        "type": "TaskFlowBoard",
+        "props": {
+          "title": "Tasks Need Attention"
+        },
+        "children": ["col-todo", "col-in-progress", "col-done"]
+      },
+      "col-todo": {
+        "type": "TaskFlowColumn",
+        "props": {
+          "title": "To Do",
+          "status": "todo"
+        },
+        "children": ["card-task-1"]
+      },
+      "col-in-progress": {
+        "type": "TaskFlowColumn",
+        "props": {
+          "title": "In Progress",
+          "status": "in_progress"
+        },
+        "children": ["card-task-2"]
+      },
+      "col-done": {
+        "type": "TaskFlowColumn",
+        "props": {
+          "title": "Done",
+          "status": "done"
+        },
+        "children": ["card-task-3"]
+      },
+      "card-task-1": {
+        "type": "TaskCard",
+        "props": {
+          "taskId": "task-1",
+          "title": "Implement login flow",
+          "status": "todo",
+          "projectName": "verdent-deck"
+        },
+        "children": ["tags-task-1", "deps-task-1"]
+      },
+      "tags-task-1": {
+        "type": "TaskTagList",
+        "props": {
+          "tags": ["auth", "frontend"]
+        }
+      },
+      "deps-task-1": {
+        "type": "TaskDependencyList",
+        "props": {
+          "dependencies": [
+            {
+              "id": "task-2",
+              "title": "Setup OAuth provider"
+            }
+          ]
+        }
+      },
+      "card-task-2": {
+        "type": "TaskCard",
+        "props": {
+          "taskId": "task-2",
+          "title": "Setup OAuth provider configuration",
+          "status": "in_progress",
+          "projectName": "verdent-deck"
+        },
+        "children": ["badge-task-2", "tags-task-2", "actions-task-2"]
+      },
+      "badge-task-2": {
+        "type": "TaskStatusBadge",
+        "props": {
+          "status": "in_progress",
+          "label": "In Progress"
+        }
+      },
+      "tags-task-2": {
+        "type": "TaskTagList",
+        "props": {
+          "tags": ["backend", "oauth", "config"]
+        }
+      },
+      "actions-task-2": {
+        "type": "TaskActionBar",
+        "props": {
+          "actions": [
+            {
+              "label": "View Diff",
+              "actionType": "view"
+            },
+            {
+              "label": "Resume",
+              "actionType": "execute"
+            }
+          ]
+        }
+      },
+      "card-task-3": {
+        "type": "TaskCard",
+        "props": {
+          "taskId": "task-3",
+          "title": "Add rate limiting middleware",
+          "status": "done",
+          "projectName": "verdent-api"
+        },
+        "children": ["badge-task-3", "tags-task-3"]
+      },
+      "badge-task-3": {
+        "type": "TaskStatusBadge",
+        "props": {
+          "status": "done",
+          "label": "Done"
+        }
+      },
+      "tags-task-3": {
+        "type": "TaskTagList",
+        "props": {
+          "tags": ["api", "security"]
+        }
+      }
+    }
+  },
+  "meta": {
+    "managerSessionId": "sample-session-001",
+    "generatedAt": "2026-03-31T10:00:00.000Z",
+    "skillVersion": "0.1.0"
+  }
+}

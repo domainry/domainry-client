@@ -1,0 +1,92 @@
+import type { AgentModel, AppConfig } from '../../types/config.js';
+
+// Offline fallback only. The remote catalog is the source of truth when available.
+export const defaultAgentModels: AgentModel[] = [];
+
+export const defaultConfig: AppConfig = {
+  agent_toolset_mode: 'codex',
+  permission_tier: 'yolo',
+  ab_params: {},
+  theme: 'system',
+  locale: undefined,
+  updateMode: 'auto',
+  keepAppActiveEnabled: false,
+  useFullShellEnvironment: false,
+  // An empty preference list has no local override. The remote catalog controls
+  // built-in model visibility when it is available.
+  agentModels: [],
+  agentModelPreferencesResetVersion: 1,
+  byokProviders: [],
+  terminal: {
+    fontSize: 12,
+    fontFamily: '',
+    cursorStyle: 'block',
+    cursorBlink: false,
+    lineHeight: 1,
+    cursorWidth: 1,
+    letterSpacing: 0,
+  },
+  notificationInAppEnabled: true,
+  notificationSystemEnabled: true,
+  debugSubagentEnable: false,
+  smartSuggestionsEnabled: true,
+  autoIndexing: false,
+  editor: {
+    fontSize: 12,
+    tabSize: 4,
+    theme: 'pierre',
+    autoSave: false,
+    autoSaveDelay: 1000,
+    showMinimap: true,
+    showLineNumbers: true,
+    wordWrap: false,
+    formatOnPaste: false,
+    formatOnType: false,
+    renderWhitespace: 'none',
+    smoothScrolling: false,
+    mouseWheelZoom: false,
+    stickyScroll: false,
+    bracketPairColorization: true,
+    folding: true,
+    renderLineHighlight: 'line',
+    cursorBlinking: 'blink',
+    cursorStyle: 'line',
+    highlightActiveIndentGuide: true,
+    lineBlame: true,
+    dirtyDiff: true,
+  },
+
+  diff: {
+    viewMode: 'inline',
+    fontSize: 12,
+    showLineNumbers: true,
+    showMinimap: false,
+    wordWrap: false,
+    renderWhitespace: 'selection',
+    ignoreTrimWhitespace: false,
+    hideUnchangedRegions: true,
+    smoothScrolling: true,
+    mouseWheelZoom: false,
+    stickyScroll: true,
+    bracketPairColorization: true,
+  },
+
+  reviewAgents: {
+    userModels: ['gemini-3.1-pro-preview', 'claude-opus-5', 'gpt-5.6-sol'],
+    multiModel: true,
+    useDefault: true,
+  },
+  managerModels: {
+    primaryModel: 'claude-opus-4-8',
+    managerAllowedModels: ['claude-opus-4-8', 'claude-sonnet-5'],
+    workerAllowedModels: [
+      'gpt-5.6-sol',
+      'claude-sonnet-5',
+      'claude-opus-4-6',
+      'gpt-5.3-codex',
+      'gemini-3.1-pro-preview',
+      'gemini-3-flash-preview',
+      'claude-haiku-4-5@20251001',
+    ],
+  },
+};

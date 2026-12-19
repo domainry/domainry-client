@@ -1,0 +1,367 @@
+#root {
+  --color-success: #25a57b;
+  --color-danger: #e84639;
+  --color-warning: rgba(245, 165, 36, 1);
+  --color-warning2: rgba(247, 183, 80, 1);
+  --color-link-2: rgba(51, 142, 247, 1);
+  --bg-error-tip-color: rgba(245, 47, 62, 0.15);
+  --bg-warning-color: rgba(245, 165, 36, 0.15);
+  --bg-icon-active-color: rgba(0, 238, 171, 0.65);
+  --bg-version-tag: rgba(14, 121, 60, 1);
+  --bg-danger-color: rgba(245, 47, 62, 0.1);
+  --color-notice: rgba(0, 111, 238, 0.08);
+  --color-notice-1: rgba(0, 111, 238, 1);
+  --color-todo-done: rgba(37, 165, 123, 1);
+  --color-todo-doing: rgba(13, 174, 239, 1);
+  --color-mode-active-border: rgba(83, 222, 178, 0.2);
+  --color-mode-active: rgba(83, 222, 178, 0.3);
+  --color-disabled: rgba(161, 161, 170, 1);
+  --color-clarify: rgba(74, 142, 232, 1);
+
+  --color-success-1: rgba(18, 161, 80, 1);
+  --color-success-2: rgba(14, 121, 60, 1);
+  --color-in-progress: rgba(0, 91, 196, 1);
+  --color-error: rgba(255, 87, 106, 1);
+  --color-error-1: rgba(255, 87, 106, 0.06);
+
+  /* Font Sizes */
+  --font-size-xsss: 10px;
+  --font-size-xsms: 11px;
+  --font-size-xss: 12px;
+  --font-size-xs: 13px;
+  --font-size-sm: 14px;
+  --font-size-md: 16px;
+  --font-size-lg: 18px;
+  --font-size-xl: 20px;
+
+  /* Z-index */
+  --z-index-level-1: 1100;
+  --z-index-level-2: 1200;
+  --z-index-level-3: 1300;
+  --z-index-level-4: 1400;
+  --z-index-level-5: 1500;
+  /* 常规 */
+  --z-index-level-6: 1600;
+  --z-index-level-7: 1700;
+  --z-index-level-8: 1800;
+  --z-index-level-9: 1900;
+  --z-index-level-10: 2000;
+  --z-index-level-top: 9000;
+
+  /* Font */
+  --chat-font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+  --chat-font-code-family: 'JetBrains Mono', Menlo, Monaco, 'Courier New', monospace;
+  --font-system:
+    system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
+    'Noto Sans', sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
+    'Noto Color Emoji';
+
+  --subagent-logo-1: rgba(18, 161, 80, 1);
+  --subagent-logo-2: rgba(255, 107, 69, 1);
+  --subagent-logo-3: rgba(242, 169, 10, 1);
+  --subagent-logo-4: rgba(95, 191, 0, 1);
+  --subagent-logo-5: rgba(0, 184, 248, 1);
+  --subagent-logo-6: rgba(63, 133, 255, 1);
+  --subagent-logo-7: rgba(233, 94, 241, 1);
+  --subagent-logo-8: rgba(149, 112, 255, 1);
+}
+
+/* 暗黑模式下 */
+:root.dark {
+  /* Monaco Diagnostics Styling */
+  --editor-unused-opacity: 0.45;
+  --editor-deprecated-strike-color: rgba(248, 250, 252, 0.7);
+
+  /* Colors */
+  --color-todo: rgba(255, 255, 255, 0.65);
+  --color-link: rgba(0, 122, 255, 1);
+  --bg-drop-down: rgba(61, 61, 61, 0.85);
+  --bg-drop-down-2: rgba(61, 61, 61, 0.95);
+  --bg-drop-down-3: rgba(49, 49, 49, 0.85);
+  --bg-drop-down-4: rgba(89, 89, 89, 0.85);
+  --bg-drop-down-5: rgba(45, 45, 45, 0.9);
+
+  --color-special: rgba(255, 255, 255, 1);
+  --color-1: rgba(255, 255, 255, 0.85);
+  --color-2: rgba(255, 255, 255, 0.65);
+  --color-3: rgba(255, 255, 255, 0.45);
+  --color-4: rgba(255, 255, 255, 0.25);
+  --color-5: rgba(255, 255, 255, 0.15);
+  --color-6: rgba(255, 255, 255, 0.1);
+  --color-7: rgba(255, 255, 255, 0.08);
+  --color-8: rgba(255, 255, 255, 0.06);
+  --color-9: rgba(255, 255, 255, 0.04);
+
+  --color-high-light-1: rgba(102, 170, 249, 1);
+  --color-high-light-2: rgba(69, 212, 131, 1);
+
+  --color-reverse-special: rgba(0, 0, 0, 1);
+  --color-reverse-1: rgba(0, 0, 0, 0.85);
+  --color-reverse-2: rgba(0, 0, 0, 0.65);
+  --color-reverse-3: rgba(0, 0, 0, 0.45);
+  --color-reverse-4: rgba(0, 0, 0, 0.25);
+  --color-reverse-5: rgba(0, 0, 0, 0.15);
+  --color-reverse-6: rgba(0, 0, 0, 0.1);
+  --color-reverse-7: rgba(0, 0, 0, 0.08);
+  --color-reverse-8: rgba(0, 0, 0, 0.06);
+  --color-reverse-9: rgba(0, 0, 0, 0.04);
+
+  --color-command: rgba(242, 157, 121, 0.85);
+  --color-option: rgba(128, 187, 255, 0.85);
+  --color-argument: rgba(130, 217, 159, 0.85);
+  --color-variable: rgba(255, 215, 0, 0.85);
+
+  --tooltip-bg: #252526;
+
+  /* 特殊的颜色匹配 */
+  --file-list-btns-container-background-color: rgba(255, 255, 255, 0.04);
+  --context-menu-wrapper-border: rgba(255, 255, 255, 0.06);
+  --user-content-background-color: rgba(255, 255, 255, 0.1);
+  --history-edit-window-background-color: rgba(255, 255, 255, 0.1);
+  --at-btn-background-color: rgba(255, 255, 255, 0.1);
+  --text-button-background-color: rgba(255, 255, 255, 0.15);
+  --at-btn-background-color-hover: rgba(255, 255, 255, 0.25);
+  --icon-wenjian-hui-color: rgba(255, 255, 255, 0.45);
+  --switch-btn-background-color: rgba(255, 255, 255, 0.65);
+  --think-light-bulb-color-hover: rgba(255, 255, 255, 0.65);
+  --icon-wenjian-hui-corner-color-hover: rgba(255, 255, 255, 0.85);
+  --think-content-color-hover: rgba(255, 255, 255, 0.85);
+  --icon-btn-active-color: rgba(255, 255, 255, 1);
+  --icon-btn-active-border-flash: rgba(255, 255, 255, 1);
+  --stop-btn-background-color: rgba(255, 255, 255, 1);
+  --icon-wenjian-hui-corner-color: rgba(255, 255, 255, 1);
+  --switch-background-color-active: rgba(0, 238, 171, 0.65);
+  --switch-background-color-active-hover: rgba(0, 238, 171, 0.85);
+  --send-btn-background-color: linear-gradient(
+    66.19deg,
+    #3992ff 18.08%,
+    #34ffb0 73.02%,
+    #fcffab 110.47%
+  );
+  --bg-code-block: rgba(0, 0, 0, 0.15);
+  --modal-del-btn-bg: rgba(255, 255 255, 0.1);
+  --bg-user-feedback: rgba(0, 0, 0, 0.15);
+  --bg-browser-url: rgba(0, 0, 0, 0.25);
+  --bg-browser-border: rgba(255, 255, 255, 0.06);
+  --bg-sign-in-btn: rgba(255, 255, 255, 0.85);
+  --bg-user-center-panel: rgba(0, 0, 0, 0.1);
+  --bg-input-bg-color: rgba(255, 255, 255, 0.06);
+  --bg-dropdown: #363636;
+  --border-agent: rgba(188, 188, 188, 0.5);
+  --bg-btn-agent: rgba(215, 215, 215, 1);
+  --bg-view-feature-btn: rgba(255, 255, 255, 0.04);
+  --bg-history-item-hover: rgba(255, 255, 255, 0.1);
+  --border-history-item-hover: rgba(255, 255, 255, 0.1);
+  --border-breathing-color: rgba(255, 255, 255, 0.1);
+
+  --bg-err-notice: transparent /* Background Colors */ --bg-input-color: rgba(0, 0, 0, 0.15);
+  --bg-icon-normal-color: rgba(52, 52, 52, 0.45);
+  --bg-dropdown-color: rgba(61, 61, 61, 0.95);
+  --bg-hover-tip-color: rgba(52, 52, 52, 1);
+  /* --bg-tertiary: #e5e5ea; */
+
+  --bg-success-color: rgba(232, 250, 240, 1);
+
+  --bg-mermaid-block: rgba(0, 0, 0, 0.06);
+
+  /*渐变色*/
+  --gradient-primary: linear-gradient(
+    85.23deg,
+    #3992ff -2.27%,
+    #a8fffb 17.46%,
+    #7afdf8 35.14%,
+    #6fffca 54.44%,
+    #97ffd7 85.6%,
+    #fcffab 101.95%
+  );
+  --signIn-gradient: linear-gradient(
+    92.88deg,
+    #e8fe6e 0.48%,
+    #cafaff 10.61%,
+    #01c45b 25.75%,
+    #01c45b 63.8%,
+    #0b65f5 94.59%
+  );
+  --limited-tiem-gradient: linear-gradient(
+    70.73deg,
+    #3992ff 16.39%,
+    #34ffb0 57.43%,
+    #fcffab 85.41%
+  );
+
+  --gradient-text-color: linear-gradient(
+    90deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.9) 50%,
+    transparent 80%
+  );
+
+  /* Shadow */
+  --tool-tip-shadow-1:
+    0px 0px 1px 0px rgba(0, 0, 0, 0.3), 0px 2px 30px 0px rgba(0, 0, 0, 0.08),
+    0px 0px 15px 0px rgba(0, 0, 0, 0.03);
+  --tool-tip-shadow-2:
+    0px 0px 1px 0px rgba(0, 0, 0, 0.3), 0px 2px 10px 0px rgba(0, 0, 0, 0.06),
+    0px 0px 5px 0px rgba(0, 0, 0, 0.02);
+  --tool-bar-shadow-2: 0px 4px 10px 0px rgba(0, 0, 0, 0.1);
+
+  --mermaid-bg-color: rgba(0, 0, 0, 0.35);
+  --view-feature-color1:
+    linear-gradient(
+      85.4deg,
+      rgba(57, 146, 255, 0.1) -2.2%,
+      rgba(168, 255, 251, 0.1) 16.87%,
+      rgba(122, 253, 248, 0.1) 33.95%,
+      rgba(111, 255, 202, 0.1) 52.59%,
+      rgba(151, 255, 215, 0.1) 82.69%,
+      rgba(252, 255, 171, 0.1) 98.48%
+    ),
+    linear-gradient(0deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.03));
+  --view-feature-color2: linear-gradient(
+    85.4deg,
+    rgba(57, 146, 255, 0.8) -2.2%,
+    rgba(168, 255, 251, 0.8) 16.87%,
+    rgba(122, 253, 248, 0.8) 33.95%,
+    rgba(111, 255, 202, 0.8) 52.59%,
+    rgba(151, 255, 215, 0.8) 82.69%,
+    rgba(252, 255, 171, 0.8) 98.48%
+  );
+}
+
+:root:not(.dark) {
+  /* Monaco Diagnostics Styling */
+  --editor-unused-opacity: 0.5;
+  --editor-deprecated-strike-color: rgba(15, 23, 42, 0.7);
+
+  --color-special: rgba(0, 0, 0, 1);
+  --color-1: rgba(0, 0, 0, 0.85);
+  --color-2: rgba(0, 0, 0, 0.65);
+  --color-3: rgba(0, 0, 0, 0.45);
+  --color-4: rgba(0, 0, 0, 0.25);
+  --color-5: rgba(0, 0, 0, 0.15);
+  --color-6: rgba(0, 0, 0, 0.1);
+  --color-7: rgba(0, 0, 0, 0.08);
+  --color-8: rgba(0, 0, 0, 0.06);
+  --color-9: rgba(0, 0, 0, 0.04);
+
+  --color-high-light-1: rgba(102, 170, 249, 1);
+  --color-high-light-2: rgba(69, 212, 131, 1);
+
+  --color-reverse-special: rgba(255, 255, 255, 1);
+  --color-reverse-1: rgba(255, 255, 255, 0.85);
+  --color-reverse-2: rgba(255, 255, 255, 0.65);
+  --color-reverse-3: rgba(255, 255, 255, 0.45);
+  --color-reverse-4: rgba(255, 255, 255, 0.25);
+  --color-reverse-5: rgba(255, 255, 255, 0.15);
+  --color-reverse-6: rgba(255, 255, 255, 0.1);
+  --color-reverse-7: rgba(255, 255, 255, 0.08);
+  --color-reverse-8: rgba(255, 255, 255, 0.06);
+  --color-reverse-9: rgba(255, 255, 255, 0.04);
+
+  --bg-drop-down: rgba(243, 242, 242, 0.85);
+  --bg-drop-down-2: rgba(255, 255, 255, 0.95);
+  --bg-drop-down-3: rgba(255, 255, 255, 0.9);
+  --bg-drop-down-4: rgba(89, 89, 89, 0.85);
+  --bg-drop-down-5: rgba(255, 255, 255, 0.9);
+
+  --color-command: #e18159;
+  --color-option: #4078f2;
+  --color-argument: #4da621;
+  --color-variable: #eeac00;
+
+  --tooltip-bg: #f3f3f3;
+
+  /* 特殊的颜色匹配 */
+  --file-list-btns-container-background-color: rgba(255, 255, 255, 1);
+  --context-menu-wrapper-border: rgba(0, 0, 0, 0.1);
+  --user-content-background-color: rgba(0, 0, 0, 0.04);
+  --history-edit-window-background-color: rgba(255, 255, 255, 1);
+  --at-btn-background-color: rgba(0, 0, 0, 0.06);
+  --text-button-background-color: rgba(0, 0, 0, 0.06);
+  --at-btn-background-color-hover: rgba(0, 0, 0, 0.1);
+  --icon-wenjian-hui-color: rgba(0, 0, 0, 0.25);
+  --switch-btn-background-color: rgba(255, 255, 255, 1);
+  --think-light-bulb-color-hover: rgba(0, 0, 0, 0.45);
+  --icon-wenjian-hui-corner-color-hover: rgba(131, 50, 0, 0.25);
+  --think-content-color-hover: rgba(0, 0, 0, 0.65);
+  --icon-btn-active-color: rgba(0, 132, 89, 1);
+  --icon-btn-active-border-flash: #25a57b;
+  --stop-btn-background-color: rgba(0, 0, 0, 0.65);
+  --icon-wenjian-hui-corner-color: rgba(131, 50, 0, 0.25);
+  --switch-background-color-active: rgba(0, 238, 171, 0.85);
+  --switch-background-color-active-hover: rgba(0, 238, 171, 1);
+  --send-btn-background-color: linear-gradient(
+    47.86deg,
+    #0ad1f2 35.89%,
+    #01e5b4 64.42%,
+    #48ff4b 107.5%
+  );
+  --bg-code-block: rgba(0, 0, 0, 0.02);
+  --bg-user-feedback: rgba(0, 0, 0, 0.04);
+  --bg-browser-url: rgba(255, 255, 255, 1);
+  --bg-browser-border: rgba(0, 0, 0, 0.04);
+  --bg-sign-in-btn: rgba(255, 255, 255, 1);
+  --bg-user-center-panel: rgba(0, 0, 0, 0.04);
+  --bg-input-bg-color: rgba(255, 255, 255, 1);
+  --bg-dropdown: rgba(255, 255, 255, 1);
+  --border-agent: rgba(165, 165, 165, 0.6);
+  --bg-btn-agent: rgba(49, 49, 49, 1);
+  --bg-view-feature-btn: rgba(255, 255, 255, 0.06);
+  --bg-history-item-hover: rgba(255, 255, 255, 0.45);
+  --border-history-item-hover: rgba(0, 0, 0, 0.04);
+  --border-breathing-color: rgba(0, 0, 0, 0.1);
+
+  --bg-err-notice: #fff;
+  --view-feature-color1: linear-gradient(
+    85.4deg,
+    rgba(57, 146, 255, 0.1) -2.2%,
+    rgba(168, 255, 251, 0.1) 16.87%,
+    rgba(122, 253, 248, 0.1) 33.95%,
+    rgba(111, 255, 202, 0.1) 52.59%,
+    rgba(151, 255, 215, 0.1) 82.69%,
+    rgba(252, 255, 171, 0.1) 98.48%
+  );
+  --view-feature-color2: linear-gradient(
+    84.7deg,
+    #127cff -2.34%,
+    #00e1d7 15.54%,
+    #00cdc6 31.57%,
+    #00d989 49.06%,
+    #00df88 77.3%,
+    #48ef00 100.56%
+  );
+  --modal-del-btn-bg: rgba(0, 0, 0, 0.1);
+
+  --bg-dropdown-color: rgba(255, 255, 255, 0.95);
+  --gradient-primary: linear-gradient(
+    84.7deg,
+    #127cff -2.34%,
+    #00e1d7 15.54%,
+    #00cdc6 31.57%,
+    #00d989 49.06%,
+    #00df88 77.3%,
+    #48ef00 100.56%
+  );
+  --signIn-gradient: linear-gradient(
+    91.55deg,
+    rgba(255, 211, 108, 0.95) -1.05%,
+    rgba(0, 215, 99, 0.95) 29.37%,
+    rgba(0, 177, 133, 0.95) 72.33%,
+    rgba(29, 115, 255, 0.95) 102.23%
+  );
+  --limited-tiem-gradient: linear-gradient(89.97deg, #00c55b 1.16%, #00b6e4 51.97%, #02c88d 98.41%);
+
+  --chat-view-border: linear-gradient(
+    to right,
+    rgba(87, 176, 250, 1),
+    rgba(77, 232, 228, 1),
+    rgba(77, 224, 195, 1),
+    rgba(78, 229, 172, 1),
+    rgba(77, 231, 172, 1),
+    rgba(98, 238, 131, 1)
+  );
+
+  --bg-input-color: rgba(255, 255, 255, 0.85);
+  --mermaid-bg-color: rgba(255, 255, 255, 0.65);
+  --tool-bar-shadow-2: 0px 4px 10px 0px rgba(0, 0, 0, 0.06);
+}

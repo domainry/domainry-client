@@ -5,6 +5,7 @@ import '@zcode/ui/styles.css';
 import './zcode/tauri-overrides.css';
 import {
   IdentityChallengeRequired,
+  controlFetch,
   defaultConsoleUrl,
   isDesktopShell,
   isSameOriginWebMode,
@@ -16,10 +17,11 @@ import {
 } from './console_auth.js';
 import { GooseAcpRuntime } from './zcode/praxisAcpRuntime.js';
 import { PraxisLoadingScreen, PraxisLoginScreen } from './zcode/PraxisLoginScreen.js';
-import { LocalDevWorkbench, type ExecutionMode } from './LocalDevWorkbench.js';
+import { LocalCodeRuntime } from './zcode/localCodeRuntime.js';
+type ExecutionMode = 'local' | 'cloud';
 
 const CONTROL_URL_KEY = 'domainry:control-url';
-const EXECUTION_MODE_KEY = 'praxis:execution-mode';
+
 
 const isDesktop = isDesktopShell();
 const isMacDesktop = isDesktop && navigator.userAgent.includes('Mac');
@@ -59,12 +61,6 @@ function PraxisZCodeBootstrap() {
   const [authLoading, setAuthLoading] = React.useState(true);
   const [mounted, setMounted] = React.useState<import('./workbench.js').MountedZCode | null>(null);
   const [activeSession, setActiveSession] = React.useState<{ url: string; session: IdentitySession } | null>(null);
-  const [cloudSummary, setCloudSummary] = React.useState<{
-    loaded: boolean;
-    hasInstance: boolean;
-    stateLabel: string;
-    specLabel: string;
-  }>({ loaded: false, hasInstance: false, stateLabel: '检测中', specLabel: '' });
   // B01/C01: Never let stale localStorage override Control's enterprise placement decision.
   const [executionMode, setExecutionMode] = React.useState<ExecutionMode | null>(null);
   const [challenge, setChallenge] = React.useState<IdentityProviderChallenge | null>(null);
@@ -77,22 +73,24 @@ function PraxisZCodeBootstrap() {
 
   const [restoreAttempt, setRestoreAttempt] = React.useState(0);
   const [retryRestore, setRetryRestore] = React.useState(false);
-  const [retrySession, setRetrySession] = React.useState<{ url: string; session: IdentitySession; attempts: number; delay?: number } | null>(null);
+  const [retrySession, setRetrySession] = React.useState<{ url: string; session: IdentitySession; attempts: number; local: boolean; delay?: number } | null>(null);
 
   const bootWithSession = React.useCallback(
-    async (targetUrl: string, session: IdentitySession, attempts = 0) => {
-      const runtime = new GooseAcpRuntime(targetUrl, session);
+    async (targetUrl: string, session: IdentitySession, attempts = 0, local = false) => {
+      const runtime = local ? new LocalCodeRuntime(targetUrl, session) : new GooseAcpRuntime(targetUrl, session);
       try {
         const [workbench] = await Promise.all([loadWorkbench(), runtime.bootstrap()]);
         setRetrySession(null);
         setMounted(workbench.mount(runtime, () => {
           runtime.close();
           setMounted(null);
+          setActiveSession(null);
+          setExecutionMode(null);
         }));
       } catch (err) {
         runtime.close();
         const delay = workspaceRetryDelay(err, attempts);
-        setRetrySession(requiresWorkspaceLogin(err) ? null : { url: targetUrl, session, attempts, delay });
+        setRetrySession(requiresWorkspaceLogin(err) ? null : { url: targetUrl, session, attempts, local, delay });
         setError(workspaceStartupMessage(err, delay !== undefined));
       }
     },
@@ -108,27 +106,6 @@ function PraxisZCodeBootstrap() {
       .then(async session => {
         if (cancelled) return;
         setActiveSession({ url: initialUrl, session });
-        if (!isDesktop) {
-          setExecutionMode('cloud');
-          await bootWithSession(initialUrl, session);
-          return;
-        }
-        // B01/C01: Follow Control's enterprise execution-placement decision instead of overriding with stale local storage.
-        try {
-          const res = await fetch(`${initialUrl.replace(/\/$/, '')}/api/code/v1/execution-placement`, {
-            credentials: 'include',
-            headers: session.accessToken ? { authorization: `Bearer ${session.accessToken}` } : undefined,
-          });
-          if (res.ok) {
-            const decision = (await res.json()) as { mode?: string; allowLocal?: boolean; hasCloudRuntime?: boolean };
-            if (!cancelled && decision.mode === 'local' && decision.allowLocal && !decision.hasCloudRuntime) {
-              setExecutionMode('local');
-              return;
-            }
-          }
-        } catch {
-          // Fall back to home selector if placement endpoint is unreachable
-        }
       })
       .catch((err) => {
         if (!cancelled && /（50[234]）|身份请求失败|failed to fetch|load failed/i.test(String(err))) {
@@ -164,7 +141,7 @@ function PraxisZCodeBootstrap() {
     if (!retrySession?.delay || submitting || mounted || authLoading) return;
     const timer = window.setTimeout(() => {
       setSubmitting(true);
-      void bootWithSession(retrySession.url, retrySession.session, retrySession.attempts + 1)
+      void bootWithSession(retrySession.url, retrySession.session, retrySession.attempts + 1, retrySession.local)
         .finally(() => setSubmitting(false));
     }, retrySession.delay);
     return () => window.clearTimeout(timer);
@@ -182,7 +159,7 @@ function PraxisZCodeBootstrap() {
         return;
       }
       if (retrySession) {
-        await bootWithSession(retrySession.url, retrySession.session);
+        await bootWithSession(retrySession.url, retrySession.session, 0, retrySession.local);
         return;
       }
       const targetUrl = controlUrl.trim().replace(/\/$/, '') || defaultConsoleUrl();
@@ -193,33 +170,8 @@ function PraxisZCodeBootstrap() {
       setChallenge(null);
       setPassword('');
       setCode('');
+      setExecutionMode(null);
       setActiveSession({ url: targetUrl, session });
-      if (!isDesktop) {
-        setExecutionMode('cloud');
-        await bootWithSession(targetUrl, session);
-        return;
-      }
-      // B01/C01: Query Control's authoritative execution-placement policy after manual login too.
-      try {
-        const res = await fetch(`${targetUrl}/api/code/v1/execution-placement`, {
-          credentials: 'include',
-          headers: session.accessToken ? { authorization: `Bearer ${session.accessToken}` } : undefined,
-        });
-        if (res.ok) {
-          const policy = (await res.json()) as { mode?: string; allowLocal?: boolean };
-          if (policy.mode === 'local' && policy.allowLocal) {
-            setExecutionMode('local');
-            return;
-          }
-          if (policy.mode === 'cloud') {
-            setExecutionMode('cloud');
-            await bootWithSession(targetUrl, session);
-            return;
-          }
-        }
-      } catch {
-        // Leave executionMode=null so the unified home card surfaces cloud status & error clearly without silently switching modes.
-      }
     } catch (err) {
       if (err instanceof IdentityChallengeRequired) {
         setChallenge(err.challenge);
@@ -244,142 +196,40 @@ function PraxisZCodeBootstrap() {
   React.useEffect(() => {
     if (!activeSession || mounted || executionMode !== null) return;
     let cancelled = false;
-    const base = activeSession.url.replace(/\/$/, '');
-    void fetch(`${base}/api/projects/delivery`, {
-      credentials: 'include',
-      headers: activeSession.session.accessToken
-        ? { authorization: `Bearer ${activeSession.session.accessToken}` }
-        : undefined,
-    })
-      .then(async res => {
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const plan = (await res.json()) as {
-          Machines?: Record<string, { State?: string; CPU?: number; MemoryBytes?: number; VolumeBytes?: number }>;
-        };
-        const mine = plan.Machines?.[activeSession.session.userId];
+    const {url, session} = activeSession;
+    void (async () => {
+      if (isDesktop) {
+        const token = await session.controlToken();
+        const res = await controlFetch(url.replace(/\/$/, '') + '/api/code/v1/execution-placement', {
+          headers: { authorization: 'Bearer ' + token },
+        });
+        if (!res.ok) throw new Error('无法读取企业工作区配置，请重试（' + res.status + '）');
+        const policy = await res.json();
         if (cancelled) return;
-        if (!mine) {
-          setCloudSummary({ loaded: true, hasInstance: false, stateLabel: '未申请', specLabel: '暂无云端开发机' });
+        if (policy.mode === 'local' && policy.allowLocal && !policy.hasCloudRuntime) {
+          setExecutionMode('local');
+          await bootWithSession(url, session, 0, true);
           return;
         }
-        const stateMap: Record<string, string> = {
-          ready: '运行中',
-          stopped: '已休眠 · 可自动唤醒',
-          starting: '启动中',
-          provisioning: '分配中',
-        };
-        const memGiB = mine.MemoryBytes ? Math.round(mine.MemoryBytes / 2 ** 30) : 0;
-        const volGiB = mine.VolumeBytes ? Math.round(mine.VolumeBytes / 2 ** 30) : 0;
-        setCloudSummary({
-          loaded: true,
-          hasInstance: true,
-          stateLabel: stateMap[mine.State || ''] || mine.State || '待核对',
-          specLabel: `${mine.CPU || 0} vCPU · ${memGiB} GiB 内存 · ${volGiB} GiB 磁盘`,
-        });
-      })
-      .catch(() => {
-        if (!cancelled) {
-          setCloudSummary({ loaded: true, hasInstance: false, stateLabel: '未检测到实例', specLabel: '可点击申请或直接连接' });
-        }
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [activeSession, mounted, executionMode]);
+        if (policy.mode !== 'cloud') throw new Error(policy.reason || '当前账号没有可用的工作区');
+      }
+      if (cancelled) return;
+      setExecutionMode('cloud');
+      await bootWithSession(url, session);
+    })().catch(err => {
+      if (cancelled) return;
+      setActiveSession(null);
+      setRetryRestore(true);
+      setError(String(err instanceof Error ? err.message : err));
+    });
+    return () => { cancelled = true; };
+  }, [activeSession, mounted, executionMode, bootWithSession]);
 
   if (authLoading) {
     return <PraxisLoadingScreen />;
   }
 
-  if (activeSession && executionMode === 'local') {
-    return (
-      <LocalDevWorkbench
-        controlUrl={activeSession.url}
-        session={activeSession.session}
-        isDesktop={isDesktop}
-        onSwitchToCloud={() => {
-          localStorage.setItem(EXECUTION_MODE_KEY, 'cloud');
-          setExecutionMode('cloud');
-          void bootWithSession(activeSession.url, activeSession.session);
-        }}
-        onLogout={() => {
-          setActiveSession(null);
-          setExecutionMode(null);
-          setMounted(null);
-        }}
-      />
-    );
-  }
-
-  if (activeSession && !mounted && isDesktop && executionMode === null) {
-    return (
-      <div style={{ maxWidth: 520, margin: '80px auto', padding: 24, fontFamily: 'system-ui, sans-serif' }}>
-        <h1 style={{ fontSize: 22, marginBottom: 8 }}>选择开发环境</h1>
-        <p style={{ color: '#64748b', fontSize: 13, marginBottom: 20 }}>
-          可随时切换。本机开发直接连接本机 Praxis Code 与已安装的 Codex CLI，不依赖云端开发机。
-        </p>
-        <div style={{ display: 'grid', gap: 12 }}>
-          <button
-            type="button"
-            style={{ padding: 16, textAlign: 'left', borderRadius: 10, border: '1px solid #cbd5e1', cursor: 'pointer' }}
-            onClick={() => {
-              localStorage.setItem(EXECUTION_MODE_KEY, 'local');
-              setExecutionMode('local');
-            }}
-          >
-            <strong>本机开发</strong>
-            <div style={{ fontSize: 12, color: '#64748b', marginTop: 4 }}>
-              使用当前电脑项目目录、本机 Praxis Code 与已安装的 Codex CLI（无需 Docker / 云端节点）
-            </div>
-          </button>
-          <div style={{ padding: 16, textAlign: 'left', borderRadius: 10, border: '1px solid #cbd5e1' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <strong>云端开发</strong>
-              <span style={{ fontSize: 12, color: '#2563eb' }}>{cloudSummary.stateLabel}</span>
-            </div>
-            <div style={{ fontSize: 12, color: '#64748b', marginTop: 4 }}>
-              {cloudSummary.specLabel || '连接企业机器资源池分配的专属云端开发机与托管工作区'}
-            </div>
-            <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
-              <button
-                type="button"
-                disabled={submitting}
-                style={{ padding: '6px 12px', borderRadius: 6, cursor: 'pointer' }}
-                onClick={() => {
-                  setSubmitting(true);
-                  setCloudSummary(prev => ({
-                    ...prev,
-                    stateLabel: prev.hasInstance ? '正在唤醒云端开发机...' : '正在连接...',
-                  }));
-                  localStorage.setItem(EXECUTION_MODE_KEY, 'cloud');
-                  setExecutionMode('cloud');
-                  void bootWithSession(activeSession.url, activeSession.session).finally(() =>
-                    setSubmitting(false),
-                  );
-                }}
-              >
-                {submitting
-                  ? '正在唤醒并连接...'
-                  : cloudSummary.hasInstance
-                    ? '继续开发（自动唤醒）'
-                    : '连接云端开发机'}
-              </button>
-              {cloudSummary.loaded && !cloudSummary.hasInstance && (
-                <a
-                  href={`${activeSession.url.replace(/\/$/, '')}/#work/environments`}
-                  target="_blank"
-                  rel="noreferrer"
-                  style={{ padding: '6px 12px', fontSize: 13 }}
-                >
-                  申请云端开发机
-                </a>
-              )}
-            </div>
-          </div>
-        </div>
-      </div>
-    );
-  }
+  if (activeSession && !mounted && !error) return <PraxisLoadingScreen />;
 
   if (!mounted) {
     const sameOrigin = isSameOriginWebMode(controlUrl);
@@ -389,6 +239,8 @@ function PraxisZCodeBootstrap() {
         retryRestore={retryRestore}
         onReturnToLogin={retrySession || retryRestore ? () => {
           setRetryRestore(false);
+          setActiveSession(null);
+          setExecutionMode(null);
           setRetrySession(null);
           setError(null);
         } : undefined}

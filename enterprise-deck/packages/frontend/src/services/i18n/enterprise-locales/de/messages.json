@@ -1,0 +1,121 @@
+{
+  "messages": {
+    "+q9sxk": ["Aktion für das Enterprise-Konto fehlgeschlagen"],
+    "/egh5n": ["Verdent-Knowledge-Adresse"],
+    "/iXIga": ["Kontingentkonten werden geladen…"],
+    "/jp1Pl": ["Enterprise-Einstellungen konnten nicht geladen werden"],
+    "0CEB7F": [
+      "Deck öffnet Verdent Knowledge in der App und verwendet Enterprise Single Sign-On. Die Knowledge-Anmeldedaten verbleiben in der geschützten Desktop-Sitzung."
+    ],
+    "0FS7SW": [
+      "Modelle werden aus Verdent Enterprise geladen. Modellrouten, Zugangsdaten und Zugriffsrichtlinien verwaltet Ihr Enterprise-Administrator."
+    ],
+    "0uZRBH": ["Weniger als 1 % übrig"],
+    "1FkS9F": ["Für Ihr Konto ist derzeit kein Enterprise-Skill autorisiert."],
+    "1wsm+L": [
+      "Melden Sie sich in den Enterprise-Einstellungen an, um Ihre autorisierten Skills zu sehen."
+    ],
+    "3mOykv": [
+      "Der Modelldienst kann diese Anfrage aufgrund eines Abrechnungsproblems nicht verarbeiten. Wenden Sie sich an Ihre Administration, um das Guthaben oder den Abrechnungsstatus zu prüfen."
+    ],
+    "56UPUF": ["Enterprise-Adresse"],
+    "6gRgw8": ["Erneut versuchen"],
+    "6h5QdE": ["Kontomenü öffnen"],
+    "7FaY4u": ["Nutzung"],
+    "7MuXko": ["Persönlich"],
+    "7baljC": [
+      "Modellkatalog und Anbieterzugangsdaten werden von Ihrem Enterprise-Server verwaltet."
+    ],
+    "C1lKit": ["Kontingentkonto"],
+    "CifUuG": ["Update verfügbar"],
+    "DbleRQ": ["Zusätzliche Credits anfordern"],
+    "DeC8Ek": ["Mittleres Risiko"],
+    "ECHWMn": ["Keine Enterprise-Modelle verfügbar."],
+    "EkH9pt": ["Aktualisieren"],
+    "FDdVxP": ["Enterprise-Skills werden geladen…"],
+    "FmtSSl": ["App-weite Einstellungen, Darstellung, Updates und Enterprise-Verbindung"],
+    "G5T2ha": ["Melden Sie sich bei Verdent Enterprise an, um Modelle zu laden."],
+    "GDDQoI": ["Melden Sie sich bei Enterprise an, um Knowledge per Single Sign-On zu öffnen."],
+    "GDvlUT": ["Rolle"],
+    "GpB8YV": ["Enterprise"],
+    "H5wBQ4": ["Enterprise-Skill konnte nicht installiert werden"],
+    "Ht5SHH": ["Angeforderte Credits"],
+    "Hzbz8t": ["Begründen Sie, warum zusätzliche Credits benötigt werden."],
+    "ItNC5e": ["Verdent Knowledge kann nicht geöffnet werden"],
+    "J5nMvr": [
+      "Deck verwendet diesen HTTPS-Ursprung für die Enterprise-Anmeldung und verwaltete Modellanfragen. Anbietergeheimnisse verbleiben auf dem Enterprise-Server."
+    ],
+    "JwIckx": ["Die Credits-Anfrage konnte nicht gesendet werden."],
+    "LhSzqf": ["Verdent Knowledge"],
+    "M73whl": ["Kontext"],
+    "N86U7C": ["Bitten Sie Ihren Enterprise-Administrator, eine Modellroute zu veröffentlichen."],
+    "NWuEJU": ["Konfigurieren Sie zuerst die Enterprise- und Knowledge-Adressen."],
+    "NncaLS": [
+      "Die Enterprise-Credits sind aufgebraucht. Diese Anfrage folgt dem von Ihrer Administration konfigurierten Genehmigungsablauf."
+    ],
+    "NpGVIX": ["Modelle aktualisieren"],
+    "P39Lrb": ["Enterprise-Verbindung"],
+    "PddSoi": ["Zum Fortsetzen dieser Modellunterhaltung werden zusätzliche Credits benötigt."],
+    "QAbR3e": ["Das Enterprise-Kontingent konnte nicht geladen werden."],
+    "Qki3dx": ["Anfrage senden"],
+    "RdjNWX": ["Unterordner anzeigen"],
+    "SJE/aT": ["Hohes Risiko"],
+    "T17m5t": [
+      "Die Anfrage wartet im konfigurierten Enterprise-Genehmigungsablauf auf Bearbeitung."
+    ],
+    "TKQ7K+": ["Installieren"],
+    "VJScHU": ["Begründung"],
+    "XTEIPy": ["Geben Sie eine positive Anzahl Credits mit höchstens sechs Dezimalstellen ein."],
+    "YGIi/c": ["Neu installieren"],
+    "ZtFWrD": ["Enterprise-Modelle werden geladen…"],
+    "af8yqT": ["Credits anfordern"],
+    "alPB7Y": ["Auf Projekte anwenden"],
+    "aoQjPU": ["Knowledge wird mit Ihrem Enterprise-Konto autorisiert…"],
+    "bojOuF": ["Enterprise-Modelle aktualisieren"],
+    "cMmu7I": ["Enterprise-Skill-Update verfügbar"],
+    "d35ETO": ["Bei Enterprise anmelden"],
+    "dr/E2c": [
+      "Ihre Enterprise-Credits reichen für diese Modellanfrage nicht aus. Fordern Sie Credits an und versuchen Sie es nach der Genehmigung erneut."
+    ],
+    "e3nmyM": ["Wird installiert…"],
+    "f38a//": ["Enterprise-Konto"],
+    "fcWrnU": ["Abmelden"],
+    "g3bylg": ["Verfügbare Credits: ", ["availableCredits"]],
+    "gIGni3": ["Enterprise-Skills konnten nicht geladen werden"],
+    "gh06VD": ["Ausgabe"],
+    "i7zGDv": ["Für eine Credits-Anfrage ist kein ausgeschöpftes Kontingentkonto verfügbar."],
+    "i88V8+": ["Enterprise-Modelle konnten nicht geladen werden"],
+    "iLFolp": ["Keine Enterprise-Skills entsprechen Ihrer Suche."],
+    "l75tCy": ["Enterprise-Konsole konnte nicht geöffnet werden"],
+    "ldp/6n": ["Knowledge-Adresse"],
+    "mDHNll": [
+      ["skillName"],
+      " ",
+      ["installedVersion"],
+      " → ",
+      ["currentVersion"],
+      " (Hinweis ",
+      ["reminderNumber"],
+      "/",
+      ["reminderLimit"],
+      ")"
+    ],
+    "nfDS8L": [["percentage"], " % übrig"],
+    "oGW/9f": ["Verdent Enterprise-Adresse"],
+    "owGS71": ["Niedriges Risiko"],
+    "t0ZxLz": ["Credits-Anfrage gesendet"],
+    "ucgZ0o": ["Organisation"],
+    "utmbll": ["Enterprise-Anfrage fehlgeschlagen"],
+    "+SC7p0": ["Folie ", ["slide"]],
+    "6jNcpk": ["Nachfolgender Kontext"],
+    "DxIOEK": ["Passendes Bild"],
+    "QzOeid": ["Zugehöriger Inhalt"],
+    "bCT5IV": [["sheet"], " · Zeilen ", ["start"], "–", ["end"]],
+    "iyJE+O": ["Absatz ", ["paragraph"]],
+    "j7wxdG": [["startSeconds"], "–", ["endSeconds"], " Sekunden"],
+    "o0IxmT": ["Vorheriger Kontext"],
+    "tiq7kl": ["Seite ", ["page"]],
+    "v0Wyr1": ["Passender Inhalt"],
+    "vzLWLn": ["Zeilen ", ["start"], "–", ["end"]]
+  }
+}

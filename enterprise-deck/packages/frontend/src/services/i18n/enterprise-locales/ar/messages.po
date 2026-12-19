@@ -1,0 +1,399 @@
+msgid ""
+msgstr ""
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: ar\n"
+
+#: packages/frontend/src/components/RichTextEditor/MentionCommand/KnowledgeChildrenButton.tsx
+msgid "Browse subfolders"
+msgstr "تصفح المجلدات الفرعية"
+
+msgid "The model service cannot process this request because of a billing issue. Contact your administrator to check its balance or billing status."
+msgstr "لا يمكن لخدمة النموذج معالجة هذا الطلب بسبب مشكلة في الفوترة. تواصل مع المسؤول للتحقق من الرصيد أو حالة الفوترة."
+
+msgid "<1% left"
+msgstr "متبقٍ أقل من 1%"
+
+msgid "{percentage}% left"
+msgstr "متبقٍ {percentage}%"
+
+msgid "Additional Credits are required to continue this model conversation."
+msgstr "يلزم رصيد إضافي لمتابعة هذه المحادثة مع النموذج."
+
+msgid "Available Credits: {availableCredits}"
+msgstr "الرصيد المتاح: {availableCredits}"
+
+msgid "Credits request submitted"
+msgstr "تم إرسال طلب الرصيد"
+
+msgid "Enterprise"
+msgstr "المؤسسة"
+
+msgid "Enterprise Credits are exhausted. This request will follow the approval nodes configured by your administrator."
+msgstr "نفد رصيد المؤسسة. سيتبع هذا الطلب مسار الموافقة الذي أعدّه المسؤول."
+
+msgid "Enterprise account"
+msgstr "حساب المؤسسة"
+
+msgid "Enterprise account action failed"
+msgstr "فشل إجراء حساب المؤسسة"
+
+msgid "Enter a positive Credits amount with at most six decimal places."
+msgstr "أدخل مقدار رصيد أكبر من صفر وبحد أقصى ست منازل عشرية."
+
+msgid "Explain why additional Credits are needed."
+msgstr "وضّح سبب الحاجة إلى رصيد إضافي."
+
+msgid "Loading quota accounts…"
+msgstr "جارٍ تحميل حسابات الحصة…"
+
+msgid "No exhausted quota account is available for a credit request."
+msgstr "لا يتوفر حساب حصة مستنفد لإرسال طلب رصيد."
+
+msgid "Open account menu"
+msgstr "فتح قائمة الحساب"
+
+msgid "Organization"
+msgstr "المؤسسة"
+
+msgid "Personal"
+msgstr "شخصي"
+
+msgid "Quota account"
+msgstr "حساب الحصة"
+
+msgid "Reason"
+msgstr "السبب"
+
+msgid "Request Credits"
+msgstr "طلب رصيد"
+
+msgid "Request additional Credits"
+msgstr "طلب رصيد إضافي"
+
+msgid "Requested Credits"
+msgstr "الرصيد المطلوب"
+
+msgid "Role"
+msgstr "الدور"
+
+msgid "Sign in to Enterprise"
+msgstr "تسجيل الدخول إلى المؤسسة"
+
+msgid "Sign out"
+msgstr "تسجيل الخروج"
+
+msgid "Submit request"
+msgstr "إرسال الطلب"
+
+msgid "The request is waiting for the configured Enterprise approval flow."
+msgstr "ينتظر الطلب المعالجة ضمن مسار موافقة المؤسسة المُعدّ."
+
+msgid "Unable to load Enterprise quota."
+msgstr "تعذّر تحميل حصة المؤسسة."
+
+msgid "Unable to submit the Credits request."
+msgstr "تعذّر إرسال طلب الرصيد."
+
+msgid "Usage"
+msgstr "الاستخدام"
+
+msgid "Your Enterprise Credits are insufficient for this model request. Submit a Credits request for approval, then retry after it is approved."
+msgstr "رصيد المؤسسة غير كافٍ لطلب النموذج هذا. أرسل طلب رصيد، ثم أعد المحاولة بعد الموافقة عليه."
+
+msgid "Reinstall"
+msgstr "إعادة التثبيت"
+
+msgid "Low risk"
+msgstr "مخاطر منخفضة"
+
+msgid "Medium risk"
+msgstr "مخاطر متوسطة"
+
+msgid "High risk"
+msgstr "مخاطر عالية"
+
+msgid "Unable to load Enterprise Skills"
+msgstr "تعذر تحميل مهارات Enterprise"
+
+msgid "Unable to install Enterprise Skill"
+msgstr "تعذر تثبيت مهارة Enterprise"
+
+msgid "Loading Enterprise Skills…"
+msgstr "جارٍ تحميل مهارات Enterprise…"
+
+msgid "Sign in from Enterprise settings to view your authorized Skills."
+msgstr "سجّل الدخول من إعدادات Enterprise لعرض المهارات المصرح بها."
+
+msgid "No Enterprise Skills match your search."
+msgstr "لا توجد مهارات Enterprise تطابق بحثك."
+
+msgid "No Enterprise Skill is currently authorized for your account."
+msgstr "لا توجد حاليًا مهارة Enterprise مصرح بها لحسابك."
+
+msgid "Update available"
+msgstr "يتوفر تحديث"
+
+msgid "Unable to open Verdent Knowledge"
+msgstr "يتعذر فتح Verdent Knowledge"
+
+
+msgid "Verdent Knowledge"
+msgstr "Verdent Knowledge"
+
+msgid "Authorizing Knowledge with your Enterprise account…"
+msgstr "جارٍ تخويل Knowledge باستخدام حساب Enterprise…"
+
+msgid "Retry"
+msgstr "إعادة المحاولة"
+
+msgid "Sign in to Enterprise to open Knowledge with single sign-on."
+msgstr "سجّل الدخول إلى Enterprise لفتح Knowledge باستخدام تسجيل الدخول الموحد."
+
+msgid "Configure Enterprise and Knowledge addresses first."
+msgstr "قم أولاً بإعداد عنوانَي Enterprise وKnowledge."
+
+msgid "Installing…"
+msgstr "جارٍ التثبيت…"
+
+msgid "Update"
+msgstr "تحديث"
+
+msgid "Install"
+msgstr "تثبيت"
+
+msgid "Refresh Enterprise models"
+msgstr "تحديث نماذج Enterprise"
+
+msgid "Refresh models"
+msgstr "تحديث النماذج"
+
+msgid "Sign in to Verdent Enterprise to load models."
+msgstr "سجّل الدخول إلى Verdent Enterprise لتحميل النماذج."
+
+msgid "The model catalog and provider credentials are managed by your Enterprise server."
+msgstr "تتم إدارة كتالوج النماذج وبيانات اعتماد المزوّد بواسطة خادم Enterprise."
+
+msgid "Loading Enterprise models…"
+msgstr "جارٍ تحميل نماذج Enterprise…"
+
+msgid "No Enterprise models are available."
+msgstr "لا تتوفر نماذج Enterprise."
+
+msgid "Ask your Enterprise administrator to publish a model route."
+msgstr "اطلب من مسؤول Enterprise نشر مسار نموذج."
+
+msgid "Context"
+msgstr "السياق"
+
+msgid "Output"
+msgstr "الإخراج"
+
+msgid "Models are loaded from Verdent Enterprise. Model routes, credentials, and access policies are managed by your Enterprise administrator."
+msgstr "تُحمّل النماذج من Verdent Enterprise. يدير مسؤول Enterprise مسارات النماذج وبيانات الاعتماد وسياسات الوصول."
+
+msgid "Unable to load Enterprise settings"
+msgstr "تعذر تحميل إعدادات Enterprise"
+
+msgid "Unable to load Enterprise models"
+msgstr "تعذر تحميل نماذج Enterprise"
+
+msgid "Unable to open Enterprise console"
+msgstr "تعذر فتح وحدة تحكم Enterprise"
+
+msgid "App-wide preferences, appearance, updates, and Enterprise connection"
+msgstr "تفضيلات التطبيق ومظهره وتحديثاته واتصال Enterprise"
+
+msgid "Enterprise Skill update available"
+msgstr "يتوفر تحديث لمهارة Enterprise"
+
+msgid "{skillName} {installedVersion} → {currentVersion} ({reminderNumber}/{reminderLimit})"
+msgstr "{skillName} {installedVersion} → {currentVersion} (التذكير {reminderNumber}/{reminderLimit})"
+
+msgid "Enterprise connection"
+msgstr "اتصال Enterprise"
+
+msgid "Enterprise address"
+msgstr "عنوان Enterprise"
+
+msgid "Deck uses this HTTPS origin for Enterprise sign-in and managed model requests. Model provider secrets remain on the Enterprise server."
+msgstr "يستخدم Deck مصدر HTTPS هذا لتسجيل الدخول إلى Enterprise وطلبات النماذج المُدارة. تبقى أسرار مزوّد النموذج على خادم Enterprise."
+
+msgid "Verdent Enterprise address"
+msgstr "عنوان Verdent Enterprise"
+
+msgid "Knowledge address"
+msgstr "عنوان Knowledge"
+
+msgid "Deck opens Verdent Knowledge inside the app and uses Enterprise single sign-on. Knowledge credentials remain in the protected desktop session."
+msgstr "يفتح Deck خدمة Verdent Knowledge داخل التطبيق ويستخدم تسجيل الدخول الأحادي للمؤسسة. تظل بيانات اعتماد Knowledge داخل جلسة سطح المكتب المحمية."
+
+msgid "Verdent Knowledge address"
+msgstr "عنوان Verdent Knowledge"
+
+msgid "Enterprise request failed"
+msgstr "فشل طلب Enterprise"
+
+#: packages/frontend/src/components/KnowledgeCitationPreviewCard.tsx
+msgid "Page {page}"
+msgstr "الصفحة {page}"
+
+#: packages/frontend/src/components/KnowledgeCitationPreviewCard.tsx
+msgid "Slide {slide}"
+msgstr "الشريحة {slide}"
+
+#: packages/frontend/src/components/KnowledgeCitationPreviewCard.tsx
+msgid "{sheet} · Rows {start}–{end}"
+msgstr "{sheet} · الصفوف {start}–{end}"
+
+#: packages/frontend/src/components/KnowledgeCitationPreviewCard.tsx
+msgid "Lines {start}–{end}"
+msgstr "الأسطر {start}–{end}"
+
+#: packages/frontend/src/components/KnowledgeCitationPreviewCard.tsx
+msgid "Paragraph {paragraph}"
+msgstr "الفقرة {paragraph}"
+
+#: packages/frontend/src/components/KnowledgeCitationPreviewCard.tsx
+msgid "{startSeconds}–{endSeconds} seconds"
+msgstr "{startSeconds}–{endSeconds} ثانية"
+
+#: packages/frontend/src/components/KnowledgeCitationPreviewCard.tsx
+msgid "Matched content"
+msgstr "المحتوى المطابق"
+
+#: packages/frontend/src/components/KnowledgeCitationPreviewCard.tsx
+msgid "Previous context"
+msgstr "السياق السابق"
+
+#: packages/frontend/src/components/KnowledgeCitationPreviewCard.tsx
+msgid "Next context"
+msgstr "السياق التالي"
+
+#: packages/frontend/src/components/KnowledgeCitationPreviewCard.tsx
+msgid "Matched image"
+msgstr "الصورة المطابقة"
+
+#: packages/frontend/src/components/KnowledgeCitationPreviewCard.tsx
+msgid "Related content"
+msgstr "المحتوى ذو الصلة"
+
+#: packages/frontend/src/components/ChatMessage/components/MessageList/tools/knowledge/KnowledgeTool.tsx
+msgid "Knowledge action"
+msgstr "إجراء قاعدة المعرفة"
+
+#: packages/frontend/src/components/ChatMessage/components/MessageList/tools/knowledge/KnowledgeTool.tsx
+msgid "Knowledge action ready"
+msgstr "إجراء قاعدة المعرفة جاهز"
+
+msgid "Awaiting confirmation"
+msgstr "في انتظار التأكيد"
+
+msgid "Decline"
+msgstr "رفض"
+
+msgid "Verdent Knowledge saves a draft; Feishu writes as your connected Feishu user."
+msgstr "يحفظ Verdent Knowledge مسودة؛ ويكتب Feishu باستخدام حساب Feishu المتصل."
+
+msgid "Replace document"
+msgstr "تحديث المستند"
+
+msgid "Create document"
+msgstr "إنشاء مستند"
+
+msgid "Before"
+msgstr "قبل"
+
+msgid "After"
+msgstr "بعد"
+
+msgid "Knowledge document change"
+msgstr "تغيير مستند المعرفة"
+
+msgid "Saved to Knowledge draft"
+msgstr "تم الحفظ في مسودة المعرفة"
+
+msgid "Not published"
+msgstr "غير منشور"
+
+msgid "Open in Knowledge"
+msgstr "فتح في Knowledge"
+
+msgid "Knowledge content unavailable"
+msgstr "محتوى المعرفة غير متاح"
+
+msgid "Knowledge content read"
+msgstr "تمت قراءة محتوى المعرفة"
+
+msgid "Feishu Knowledge is configured but needs your authorization"
+msgstr "تم إعداد Feishu Knowledge ولكنه يحتاج إلى تفويضك"
+
+msgid "Knowledge command discovery failed"
+msgstr "تعذر الحصول على إجراء المعرفة"
+
+msgid "Completed"
+msgstr "مكتمل"
+
+msgid "Declined"
+msgstr "مرفوض"
+
+msgid "Authorization required"
+msgstr "التفويض مطلوب"
+
+msgid "Failed"
+msgstr "فشل"
+
+msgid "Preparing"
+msgstr "جارٍ التحضير"
+
+msgid "Connect Feishu"
+msgstr "ربط Feishu"
+
+msgid "Confirm"
+msgstr "تأكيد"
+
+msgid "Knowledge document"
+msgstr "مستند المعرفة"
+
+msgid "Draft saved"
+msgstr "تم حفظ المسودة"
+
+msgid "Saved to source"
+msgstr "تم الحفظ في المصدر"
+
+msgid "The Knowledge document was not changed."
+msgstr "لم يتم تغيير مستند المعرفة."
+
+msgid "Connect your Feishu account to create and edit documents as yourself."
+msgstr "اربط حساب Feishu لإنشاء المستندات وتحريرها بهويتك."
+
+msgid "Knowledge could not write this document. Please try again."
+msgstr "تعذر على Knowledge كتابة هذا المستند. حاول مرة أخرى."
+
+msgid "Saved to the source document"
+msgstr "تم الحفظ في المستند المصدر"
+
+msgid "Draft updated"
+msgstr "تم تحديث المسودة"
+
+msgid "Conflict"
+msgstr "تعارض"
+
+msgid "The Knowledge content changed. Read it again and create a new suggestion."
+msgstr "تغير محتوى المعرفة. اقرأه مرة أخرى وأنشئ اقتراحًا جديدًا."
+
+msgid "The suggestion was declined. The Knowledge draft was not changed."
+msgstr "تم رفض الاقتراح. لم تتغير مسودة المعرفة."
+
+msgid "Knowledge could not complete this change. Please try again."
+msgstr "تعذر على Knowledge إكمال هذا التغيير. حاول مرة أخرى."
+
+msgid "This changes the draft only. It will not publish the page."
+msgstr "يؤثر هذا في المسودة فقط ولن ينشر الصفحة."
+
+msgid "This suggestion changes the draft only. It will not publish the page."
+msgstr "يؤثر هذا الاقتراح في المسودة فقط ولن ينشر الصفحة."
+
+msgid "Apply to draft"
+msgstr "تطبيق على المسودة"

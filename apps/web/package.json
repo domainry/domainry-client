@@ -3,8 +3,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite --host 0.0.0.0 --port 4173",
-    "build": "vite build",
+    "deck:build": "sh ./build-enterprise.sh",
+    "deck:dev": "pnpm run deck:build && node serve-deck.mjs",
+    "dev": "pnpm run build && node serve-deck.mjs --web",
+    "build": "pnpm run deck:build",
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
@@ -30,6 +32,7 @@
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^6.0.1",
+    "esbuild": "0.28.2",
     "tailwindcss": "^4.2.2",
     "vite": "^8.4.1"
   }

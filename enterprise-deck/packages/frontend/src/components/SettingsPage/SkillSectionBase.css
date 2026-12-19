@@ -1,0 +1,36 @@
+.skill-grid-container {
+  container-type: inline-size;
+  container-name: skillgrid;
+}
+
+.skill-grid {
+  display: grid;
+  gap: 0.5rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@container skillgrid (max-width: 480px) {
+  .skill-grid {
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+  }
+}
+
+@container settings-layout (max-width: 1080px) {
+  .skill-catalog-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+    flex-wrap: nowrap;
+  }
+
+  .skill-catalog-tabs {
+    align-self: flex-start;
+    flex: none;
+  }
+
+  .skill-toolbar-actions {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    flex: 0 0 auto !important;
+  }
+}

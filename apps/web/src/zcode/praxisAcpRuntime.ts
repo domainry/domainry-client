@@ -371,10 +371,10 @@ export class GooseAcpRuntime {
   readonly session: IdentitySession;
   readonly controlUrl: string;
 
-  private workspaces: Workspace[] = [];
+  protected workspaces: Workspace[] = [];
   private readonly fileVersions = new Map<string, number>();
   private readonly handles = new Map<string, WorkspaceHandle>();
-  private readonly sessionToWorkspace = new Map<string, string>();
+  protected readonly sessionToWorkspace = new Map<string, string>();
   private readonly pendingApprovals = new Map<
     string,
     { workspaceId: string; runId: string; sessionId: string; timer: number }
@@ -390,7 +390,7 @@ export class GooseAcpRuntime {
       timer: number;
     }
   >();
-  private readonly localSessions = new Map<
+  protected readonly localSessions = new Map<
     string,
     { projectId?: string; sessionId: string; cwd: string; title: string | null; updatedAt: string; draft: boolean }
   >();
@@ -880,7 +880,7 @@ export class GooseAcpRuntime {
     expiresAt: number;
   };
 
-  private publishModels(catalog?: AgentCatalog, state: 'settled' | 'loading' | 'auth' = 'settled', source = catalog) {
+  protected publishModels(catalog?: AgentCatalog, state: 'settled' | 'loading' | 'auth' = 'settled', source = catalog) {
     this.workspaceCatalog = source?.sessionId === null ? source : undefined;
     if (this.catalog === catalog && this.catalogState === state) return;
     this.catalogState = state;
@@ -2215,7 +2215,7 @@ export class GooseAcpRuntime {
     this.handles.clear();
   }
 
-  private emit(event: GooseAcpEvent): void {
+  protected emit(event: GooseAcpEvent): void {
     for (const listener of this.listeners) {
       listener(event);
     }

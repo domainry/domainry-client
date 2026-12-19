@@ -17,7 +17,9 @@ use tauri::State;
 
 mod local_cli;
 mod local_service;
+mod projects;
 mod relay;
+mod terminal;
 
 use relay::DesktopRelayState;
 
@@ -399,6 +401,11 @@ fn read_codex_oauth_callback(
         .ok_or(CodexCallbackReadError::Ignore)
 }
 
+#[tauri::command]
+fn desktop_open_codex_device_login() -> Result<(), String> {
+    open_default_browser("https://auth.openai.com/codex/device")
+}
+
 fn open_default_browser(url: &str) -> Result<(), String> {
     #[cfg(target_os = "macos")]
     let mut command = Command::new("/usr/bin/open");
@@ -531,22 +538,38 @@ async fn desktop_plugin_catalog(
     let base = console_origin(&console_url)?;
     let request = match operation.as_deref() {
         None => {
-            let mut url = identity_endpoint(&base, &["api", "plugins-management", "v1", "catalog"])?;
+            let mut url =
+                identity_endpoint(&base, &["api", "plugins-management", "v1", "catalog"])?;
             url.query_pairs_mut().append_pair("approved_only", "true");
             control.0.get(url)
         }
         Some(action @ ("install" | "invoke")) => {
             let key = plugin_key.as_deref().ok_or("缺少插件标识")?;
-            if key.len() > 128 || !key.starts_with(|c: char| c.is_ascii_alphanumeric())
-                || !key.bytes().all(|c| c.is_ascii_alphanumeric() || b"._-".contains(&c)) {
+            if key.len() > 128
+                || !key.starts_with(|c: char| c.is_ascii_alphanumeric())
+                || !key
+                    .bytes()
+                    .all(|c| c.is_ascii_alphanumeric() || b"._-".contains(&c))
+            {
                 return Err("无效的插件标识".into());
             }
-            let url = identity_endpoint(&base, &["api", "plugins-management", "v1", "packages", key, action])?;
-            control.0.post(url).header("content-type", "application/json").body(body.ok_or("缺少插件参数")?)
+            let url = identity_endpoint(
+                &base,
+                &["api", "plugins-management", "v1", "packages", key, action],
+            )?;
+            control
+                .0
+                .post(url)
+                .header("content-type", "application/json")
+                .body(body.ok_or("缺少插件参数")?)
         }
         _ => return Err("无效的插件操作".into()),
     };
-    let response = request.bearer_auth(token).send().await.map_err(|_| "无法连接插件服务")?;
+    let response = request
+        .bearer_auth(token)
+        .send()
+        .await
+        .map_err(|_| "无法连接插件服务")?;
     if !response.status().is_success() {
         return Err(format!("插件请求失败（{}）", response.status().as_u16()));
     }
@@ -567,6 +590,26 @@ async fn desktop_control_request(
     if !matches!(
         segments.as_slice(),
         ["api", "code", "v1", "config" | "nodes" | "workspaces", ..]
+            | ["api", "code", "v1", "workspaces", _, "connection"]
+            | ["api", "code", "v1", "execution-placement"]
+            | ["api", "code", "v1", "execution-placement", _]
+            | ["api", "code", "v1", "personal-devices", "grants"]
+            | [
+                "api",
+                "code",
+                "v1",
+                "personal-devices",
+                "grants",
+                "verify" | "revoke"
+            ]
+            | [
+                "api",
+                "code",
+                "v1",
+                "personal-devices",
+                "sessions",
+                "attach"
+            ]
     ) || segments.iter().any(|segment| {
         segment.is_empty()
             || !segment
@@ -757,20 +800,30 @@ fn locate_local_code_binary(home: &std::path::Path) -> Option<std::path::PathBuf
         }
     }
     let candidates = [
-        home.join("bin").join(if cfg!(windows) { "praxis-code.exe" } else { "praxis-code" }),
-        home.join("bin").join(if cfg!(windows) { "goose.exe" } else { "goose" }),
+        home.join("bin").join(if cfg!(windows) {
+            "praxis-code.exe"
+        } else {
+            "praxis-code"
+        }),
+        home.join("bin")
+            .join(if cfg!(windows) { "goose.exe" } else { "goose" }),
     ];
     for c in candidates {
         if c.is_file() {
             return Some(c);
         }
     }
-    if let Some(bundled) = local_service::find_bundled_code_binary(std::env::current_exe().ok().as_deref()) {
+    if let Some(bundled) =
+        local_service::find_bundled_code_binary(std::env::current_exe().ok().as_deref())
+    {
         return Some(bundled);
     }
     let dirs = local_cli::build_search_directories(&[]);
     for name in ["praxis-code", "goose"] {
-        if let Some(found) = local_cli::find_command_candidates(name, &dirs, false).into_iter().next() {
+        if let Some(found) = local_cli::find_command_candidates(name, &dirs, false)
+            .into_iter()
+            .next()
+        {
             return Some(found.resolved_path);
         }
     }
@@ -789,7 +842,10 @@ async fn probe_real_local_code_health(
         .await
         .map_err(|e| format!("无法连接本机 Praxis Code 服务：{e}"))?;
     if !resp.status().is_success() {
-        return Err(format!("本机 Praxis Code 健康检查返回 HTTP {}", resp.status()));
+        return Err(format!(
+            "本机 Praxis Code 健康检查返回 HTTP {}",
+            resp.status()
+        ));
     }
     let body: Value = resp
         .json()
@@ -807,7 +863,12 @@ async fn probe_real_local_code_health(
 fn desktop_local_probe() -> Result<local_service::LocalInitPlan, String> {
     let home = default_praxis_local_home();
     let prefs = local_cli::CliUserPreferences::default();
-    Ok(local_service::build_local_init_plan(&home, &prefs, &[], false))
+    Ok(local_service::build_local_init_plan(
+        &home,
+        &prefs,
+        &[],
+        false,
+    ))
 }
 
 #[tauri::command]
@@ -881,13 +942,21 @@ async fn desktop_local_initialize(
                 if guard.tenant_id.as_deref() == Some(tenant_id.as_str())
                     && guard.user_id.as_deref() == Some(user_id.as_str()) =>
             {
-                Some((ep.clone(), tok.clone(), guard.autostart_enabled, guard.stage_timings_ms.clone()))
+                Some((
+                    ep.clone(),
+                    tok.clone(),
+                    guard.autostart_enabled,
+                    guard.stage_timings_ms.clone(),
+                ))
             }
             _ => None,
         }
     };
     if let Some((ep, tok, auto, timings)) = existing {
-        if probe_real_local_code_health(&control_http.0, &ep, &tok).await.is_ok() {
+        if probe_real_local_code_health(&control_http.0, &ep, &tok)
+            .await
+            .is_ok()
+        {
             return Ok(local_service::LocalServiceStatus {
                 initialized: true,
                 running: true,
@@ -961,7 +1030,8 @@ async fn desktop_local_initialize(
         .local_addr()
         .map_err(|e| format!("读取本机端口失败：{e}"))?
         .port();
-    let (session_meta, tmp_listener) = local_service::LocalLoopbackSession::bind(&tenant_id, &user_id)?;
+    let (session_meta, tmp_listener) =
+        local_service::LocalLoopbackSession::bind(&tenant_id, &user_id)?;
     drop(tmp_listener);
     let bearer_token = session_meta.bearer_token;
 
@@ -973,7 +1043,10 @@ async fn desktop_local_initialize(
         use std::os::unix::fs::PermissionsExt;
         let _ = std::fs::set_permissions(&token_file, std::fs::Permissions::from_mode(0o600));
     }
-    tx.write_file(&home.join("version.txt"), env!("CARGO_PKG_VERSION").as_bytes())?;
+    tx.write_file(
+        &home.join("version.txt"),
+        env!("CARGO_PKG_VERSION").as_bytes(),
+    )?;
     let manifest_path = match std::env::consts::OS {
         "macos" => {
             let p = home.join("io.domainry.praxis.local.plist");
@@ -983,7 +1056,8 @@ async fn desktop_local_initialize(
         }
         "windows" => {
             let p = home.join("install-windows-local.ps1");
-            let ps1 = local_service::render_windows_user_service_script(&code_bin, &home, autostart);
+            let ps1 =
+                local_service::render_windows_user_service_script(&code_bin, &home, autostart);
             tx.write_file(&p, ps1.as_bytes())?;
             p
         }
@@ -1014,7 +1088,10 @@ async fn desktop_local_initialize(
         .stdout(std::process::Stdio::null())
         .stderr(std::process::Stdio::null())
         .status();
-    timings.push(("prepare_service_config".into(), t1.elapsed().as_millis() as u64));
+    timings.push((
+        "prepare_service_config".into(),
+        t1.elapsed().as_millis() as u64,
+    ));
 
     // 2. Spawn the REAL `praxis-code local-serve` process and wait for REAL /health OK (B03).
     let t2 = Instant::now();
@@ -1064,7 +1141,10 @@ async fn desktop_local_initialize(
         let _ = child.wait();
         return Err(format!("本机 Praxis Code 健康检查超时：{last_err}"));
     }
-    timings.push(("start_and_health_check".into(), t2.elapsed().as_millis() as u64));
+    timings.push((
+        "start_and_health_check".into(),
+        t2.elapsed().as_millis() as u64,
+    ));
 
     {
         let mut guard = state
@@ -1097,6 +1177,69 @@ async fn desktop_local_initialize(
         last_error: None,
         stage_timings_ms: timings,
     })
+}
+
+#[tauri::command]
+fn desktop_project_directory(
+    state: State<'_, DesktopLocalDevState>,
+    name: Option<String>,
+) -> Result<Value, String> {
+    let guard = state.inner.lock().map_err(|_| "本机开发状态不可用")?;
+    let path = projects::base(guard.tenant_id.as_deref(), guard.user_id.as_deref())?;
+    let error = name
+        .as_deref()
+        .and_then(|n| projects::validate(&path, n).err());
+    Ok(serde_json::json!({"path":path, "valid":error.is_none(), "error":error}))
+}
+
+#[tauri::command]
+async fn desktop_pick_projects(
+    create: Option<String>,
+    state: State<'_, DesktopLocalDevState>,
+    control_http: State<'_, ControlHttp>,
+) -> Result<Vec<String>, String> {
+    // Bind the dialog to the service that opened it, even if the user logs
+    // out while the native file panel is visible.
+    let service = || {
+        let guard = state.inner.lock().map_err(|_| "本机开发状态不可用")?;
+        Ok::<_, String>((
+            guard.endpoint.clone().ok_or("本机服务未启动")?,
+            guard.bearer_token.clone().ok_or("本机服务未授权")?,
+            guard.tenant_id.clone(),
+            guard.user_id.clone(),
+        ))
+    };
+    let identity = service()?;
+    let paths = if let Some(requested) = create {
+        let base = projects::base(identity.2.as_deref(), identity.3.as_deref())?;
+        vec![projects::create(&base, std::path::Path::new(&requested))?]
+    } else {
+        let Some(folders) = rfd::AsyncFileDialog::new()
+            .set_title("选择项目文件夹")
+            .pick_folders()
+            .await
+        else {
+            return Ok(Vec::new());
+        };
+        folders
+            .iter()
+            .map(|f| f.path().canonicalize().map_err(|_| "所选目录不可用"))
+            .collect::<Result<Vec<_>, _>>()?
+    };
+    if service()? != identity {
+        return Err("账号已变化，请重新选择".into());
+    }
+    let response = control_http
+        .0
+        .put(format!("{}/v1/local/projects/picked", identity.0))
+        .bearer_auth(identity.1)
+        .json(&paths)
+        .send()
+        .await
+        .map_err(|_| "本机项目服务不可用")?;
+    let data: Value = response.json().await.map_err(|_| "项目服务响应无效")?;
+    serde_json::from_value(data["selected"].clone())
+        .map_err(|_| data["error"].as_str().unwrap_or("项目授权失败").to_owned())
 }
 
 #[tauri::command]
@@ -1182,7 +1325,9 @@ async fn desktop_local_lifecycle(
                 )
             };
             let health = match (ep.as_deref(), tok.as_deref()) {
-                (Some(e), Some(t)) => probe_real_local_code_health(&control_http.0, e, t).await.ok(),
+                (Some(e), Some(t)) => probe_real_local_code_health(&control_http.0, e, t)
+                    .await
+                    .ok(),
                 _ => None,
             };
             Ok(json!({
@@ -1232,7 +1377,8 @@ async fn desktop_local_lifecycle(
                 "windows" => home.join("install-windows-local.ps1"),
                 _ => home.join("praxis-local.service"),
             };
-            let (unreg_prog, unreg_args) = local_service::os_service_unregister_command(&manifest_path);
+            let (unreg_prog, unreg_args) =
+                local_service::os_service_unregister_command(&manifest_path);
             let _ = Command::new(&unreg_prog)
                 .args(&unreg_args)
                 .stdin(std::process::Stdio::null())
@@ -1290,6 +1436,7 @@ fn main() {
         .manage(DesktopCodexOAuthState::default())
         .manage(DesktopRelayState::new().expect("failed to initialize secure desktop Relay state"))
         .manage(DesktopLocalDevState::default())
+        .manage(terminal::Terminals::default())
         .invoke_handler(tauri::generate_handler![
             desktop_control_session,
             desktop_control_request,
@@ -1298,6 +1445,7 @@ fn main() {
             desktop_identity_refresh,
             desktop_identity_verify,
             desktop_identity_logout,
+            desktop_open_codex_device_login,
             desktop_codex_oauth_start,
             desktop_codex_oauth_complete,
             desktop_codex_oauth_cancel,
@@ -1305,7 +1453,12 @@ fn main() {
             desktop_local_install_code,
             desktop_local_initialize,
             desktop_local_code_request,
+            desktop_project_directory,
+            projects::desktop_reveal_project,
+            desktop_pick_projects,
             desktop_local_lifecycle,
+            terminal::terminal_open,
+            terminal::terminal_control,
             relay::desktop_relay_proof_key_thumbprint,
             relay::desktop_relay_request,
             relay::desktop_relay_cancel

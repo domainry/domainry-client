@@ -314,3 +314,56 @@ test('Relay refuses a missing, expired or foreign workspace grant before transpo
   }
   assert.equal(requests, 0);
 });
+
+test('Relay grant renewal shares the cold-start budget and still probes after a heartbeat', async t => {
+  const { relayHttpRequest } = await import('@domainry/client-core');
+  const start = Date.now();
+  let elapsed = 0;
+  t.mock.method(Date, 'now', () => start + elapsed);
+  t.mock.method(globalThis, 'setTimeout', (fn: () => void, delay: number) => {
+    elapsed += delay;
+    queueMicrotask(fn);
+    return 1;
+  });
+  const route = {
+    workspaceId: 'ws', runtimeId: 'r', nodeId: 'n',
+    access: { workspaceId: 'ws', profile: 'workspace_client_v1', token: 'scoped', expiresAt: start + 60000 },
+    relay: { scope: { nodeId: 'n', runtimeId: 'r' }, frameKey: 'fixture', expiresAt: start + 60000 },
+  } as Parameters<typeof relayHttpRequest>[0];
+  const times: number[] = [];
+  const renew = t.mock.fn(async () => route);
+  await assert.rejects(relayHttpRequest(route, '/test', {}, async () => {
+    times.push(elapsed);
+    return new Response(null, { status: 503 });
+  }, renew), { status: 503 });
+  assert.equal(renew.mock.callCount(), 1);
+  assert.ok(times.length <= 9);
+  assert.ok(elapsed >= 10000 && elapsed < 12000);
+});
+
+test('cloud Git diff preserves directory separators and binds the result to the requested file', async () => {
+  const expiresAt = Date.now() + 60000;
+  const route = {
+    workspaceId: 'ws', nodeId: 'n', runtimeId: 'r',
+    access: { workspaceId: 'ws', profile: 'workspace_client_v1', token: 'scoped', expiresAt },
+    relay: { scope: { nodeId: 'n', runtimeId: 'r' }, frameKey: 'fixture', expiresAt },
+  };
+  const result = { path: 'src/a&b #.ts', before: 'head', after: 'index', isBinary: false };
+  const seen: string[] = [];
+  const transport = new RuntimeHttpTransport(async () => route as never, fetch, async (_, __, body) => {
+    const { path, method } = requestEnvelope(body);
+    assert.equal(method, 'GET');
+    seen.push(path);
+    return new Response([frame('start', '{"status":200,"contentType":"application/json"}'),
+      frame('chunk', JSON.stringify(result)), '{"frame":"end"}'].join('\n'));
+  });
+  assert.deepEqual(await transport.gitFileDiff('ws', 'a/b', result.path, true), result);
+  assert.deepEqual(await transport.gitFileDiff('ws', '', result.path, false), result);
+  assert.deepEqual(seen, ['/praxis/v1/workspaces/ws/git?path=a/b&staged=src/a%26b%20%23.ts',
+    '/praxis/v1/workspaces/ws/git?unstaged=src/a%26b%20%23.ts']);
+  for (const name of ['../other', '/abs', 'a/.git/config', '.praxis/key', '']) {
+    await assert.rejects(transport.gitFileDiff('ws', '', name, false), /路径无效/);
+  }
+  assert.equal(seen.length, 2);
+  await assert.rejects(transport.gitFileDiff('ws', '', 'other', true), /不匹配/);
+});

@@ -1,0 +1,399 @@
+msgid ""
+msgstr ""
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: fr\n"
+
+#: packages/frontend/src/components/RichTextEditor/MentionCommand/KnowledgeChildrenButton.tsx
+msgid "Browse subfolders"
+msgstr "Parcourir les sous-dossiers"
+
+msgid "The model service cannot process this request because of a billing issue. Contact your administrator to check its balance or billing status."
+msgstr "Le service du modèle ne peut pas traiter cette demande en raison d’un problème de facturation. Contactez votre administrateur pour vérifier le solde ou l’état de la facturation."
+
+msgid "<1% left"
+msgstr "Moins de 1 % restant"
+
+msgid "{percentage}% left"
+msgstr "{percentage} % restant"
+
+msgid "Additional Credits are required to continue this model conversation."
+msgstr "Des crédits supplémentaires sont nécessaires pour poursuivre cette conversation avec le modèle."
+
+msgid "Available Credits: {availableCredits}"
+msgstr "Crédits disponibles : {availableCredits}"
+
+msgid "Credits request submitted"
+msgstr "Demande de crédits envoyée"
+
+msgid "Enterprise"
+msgstr "Entreprise"
+
+msgid "Enterprise Credits are exhausted. This request will follow the approval nodes configured by your administrator."
+msgstr "Les crédits Entreprise sont épuisés. Cette demande suivra le circuit d’approbation configuré par votre administrateur."
+
+msgid "Enterprise account"
+msgstr "Compte Entreprise"
+
+msgid "Enterprise account action failed"
+msgstr "Échec de l’action sur le compte Entreprise"
+
+msgid "Enter a positive Credits amount with at most six decimal places."
+msgstr "Saisissez un nombre de crédits supérieur à zéro avec au maximum six décimales."
+
+msgid "Explain why additional Credits are needed."
+msgstr "Expliquez pourquoi des crédits supplémentaires sont nécessaires."
+
+msgid "Loading quota accounts…"
+msgstr "Chargement des comptes de quota…"
+
+msgid "No exhausted quota account is available for a credit request."
+msgstr "Aucun compte de quota épuisé n’est disponible pour une demande de crédits."
+
+msgid "Open account menu"
+msgstr "Ouvrir le menu du compte"
+
+msgid "Organization"
+msgstr "Organisation"
+
+msgid "Personal"
+msgstr "Personnel"
+
+msgid "Quota account"
+msgstr "Compte de quota"
+
+msgid "Reason"
+msgstr "Motif"
+
+msgid "Request Credits"
+msgstr "Demander des crédits"
+
+msgid "Request additional Credits"
+msgstr "Demander des crédits supplémentaires"
+
+msgid "Requested Credits"
+msgstr "Crédits demandés"
+
+msgid "Role"
+msgstr "Rôle"
+
+msgid "Sign in to Enterprise"
+msgstr "Se connecter à Entreprise"
+
+msgid "Sign out"
+msgstr "Se déconnecter"
+
+msgid "Submit request"
+msgstr "Envoyer la demande"
+
+msgid "The request is waiting for the configured Enterprise approval flow."
+msgstr "La demande est en attente dans le circuit d’approbation Entreprise configuré."
+
+msgid "Unable to load Enterprise quota."
+msgstr "Impossible de charger le quota Entreprise."
+
+msgid "Unable to submit the Credits request."
+msgstr "Impossible d’envoyer la demande de crédits."
+
+msgid "Usage"
+msgstr "Utilisation"
+
+msgid "Your Enterprise Credits are insufficient for this model request. Submit a Credits request for approval, then retry after it is approved."
+msgstr "Vos crédits Entreprise sont insuffisants pour cette demande du modèle. Demandez des crédits, puis réessayez après leur approbation."
+
+msgid "Reinstall"
+msgstr "Réinstaller"
+
+msgid "Low risk"
+msgstr "Risque faible"
+
+msgid "Medium risk"
+msgstr "Risque moyen"
+
+msgid "High risk"
+msgstr "Risque élevé"
+
+msgid "Unable to load Enterprise Skills"
+msgstr "Impossible de charger les compétences Enterprise"
+
+msgid "Unable to install Enterprise Skill"
+msgstr "Impossible d’installer la compétence Enterprise"
+
+msgid "Loading Enterprise Skills…"
+msgstr "Chargement des compétences Enterprise…"
+
+msgid "Sign in from Enterprise settings to view your authorized Skills."
+msgstr "Connectez-vous depuis les réglages Enterprise pour voir vos compétences autorisées."
+
+msgid "No Enterprise Skills match your search."
+msgstr "Aucune compétence Enterprise ne correspond à votre recherche."
+
+msgid "No Enterprise Skill is currently authorized for your account."
+msgstr "Aucune compétence Enterprise n’est actuellement autorisée pour votre compte."
+
+msgid "Update available"
+msgstr "Mise à jour disponible"
+
+msgid "Unable to open Verdent Knowledge"
+msgstr "Impossible d’ouvrir Verdent Knowledge"
+
+
+msgid "Verdent Knowledge"
+msgstr "Verdent Knowledge"
+
+msgid "Authorizing Knowledge with your Enterprise account…"
+msgstr "Autorisation de Knowledge avec votre compte Enterprise…"
+
+msgid "Retry"
+msgstr "Réessayer"
+
+msgid "Sign in to Enterprise to open Knowledge with single sign-on."
+msgstr "Connectez-vous à Enterprise pour ouvrir Knowledge avec l’authentification unique."
+
+msgid "Configure Enterprise and Knowledge addresses first."
+msgstr "Configurez d’abord les adresses Enterprise et Knowledge."
+
+msgid "Installing…"
+msgstr "Installation…"
+
+msgid "Update"
+msgstr "Mettre à jour"
+
+msgid "Install"
+msgstr "Installer"
+
+msgid "Refresh Enterprise models"
+msgstr "Actualiser les modèles Enterprise"
+
+msgid "Refresh models"
+msgstr "Actualiser les modèles"
+
+msgid "Sign in to Verdent Enterprise to load models."
+msgstr "Connectez-vous à Verdent Enterprise pour charger les modèles."
+
+msgid "The model catalog and provider credentials are managed by your Enterprise server."
+msgstr "Le catalogue de modèles et les identifiants du fournisseur sont gérés par votre serveur Enterprise."
+
+msgid "Loading Enterprise models…"
+msgstr "Chargement des modèles Enterprise…"
+
+msgid "No Enterprise models are available."
+msgstr "Aucun modèle Enterprise n’est disponible."
+
+msgid "Ask your Enterprise administrator to publish a model route."
+msgstr "Demandez à votre administrateur Enterprise de publier une route de modèle."
+
+msgid "Context"
+msgstr "Contexte"
+
+msgid "Output"
+msgstr "Sortie"
+
+msgid "Models are loaded from Verdent Enterprise. Model routes, credentials, and access policies are managed by your Enterprise administrator."
+msgstr "Les modèles sont chargés depuis Verdent Enterprise. Les routes, identifiants et politiques d’accès sont gérés par votre administrateur Enterprise."
+
+msgid "Unable to load Enterprise settings"
+msgstr "Impossible de charger les réglages Enterprise"
+
+msgid "Unable to load Enterprise models"
+msgstr "Impossible de charger les modèles Enterprise"
+
+msgid "Unable to open Enterprise console"
+msgstr "Impossible d’ouvrir la console Enterprise"
+
+msgid "App-wide preferences, appearance, updates, and Enterprise connection"
+msgstr "Préférences générales, apparence, mises à jour et connexion Enterprise"
+
+msgid "Enterprise Skill update available"
+msgstr "Une mise à jour de compétence Enterprise est disponible"
+
+msgid "{skillName} {installedVersion} → {currentVersion} ({reminderNumber}/{reminderLimit})"
+msgstr "{skillName} {installedVersion} → {currentVersion} (rappel {reminderNumber}/{reminderLimit})"
+
+msgid "Enterprise connection"
+msgstr "Connexion Enterprise"
+
+msgid "Enterprise address"
+msgstr "Adresse Enterprise"
+
+msgid "Deck uses this HTTPS origin for Enterprise sign-in and managed model requests. Model provider secrets remain on the Enterprise server."
+msgstr "Deck utilise cette origine HTTPS pour la connexion Enterprise et les requêtes de modèles gérés. Les secrets du fournisseur restent sur le serveur Enterprise."
+
+msgid "Verdent Enterprise address"
+msgstr "Adresse Verdent Enterprise"
+
+msgid "Knowledge address"
+msgstr "Adresse de Knowledge"
+
+msgid "Deck opens Verdent Knowledge inside the app and uses Enterprise single sign-on. Knowledge credentials remain in the protected desktop session."
+msgstr "Deck ouvre Verdent Knowledge dans l’application et utilise l’authentification unique Enterprise. Les identifiants Knowledge restent dans la session de bureau protégée."
+
+msgid "Verdent Knowledge address"
+msgstr "Adresse de Verdent Knowledge"
+
+msgid "Enterprise request failed"
+msgstr "Échec de la requête Enterprise"
+
+#: packages/frontend/src/components/KnowledgeCitationPreviewCard.tsx
+msgid "Page {page}"
+msgstr "Page {page}"
+
+#: packages/frontend/src/components/KnowledgeCitationPreviewCard.tsx
+msgid "Slide {slide}"
+msgstr "Diapositive {slide}"
+
+#: packages/frontend/src/components/KnowledgeCitationPreviewCard.tsx
+msgid "{sheet} · Rows {start}–{end}"
+msgstr "{sheet} · Lignes {start}–{end}"
+
+#: packages/frontend/src/components/KnowledgeCitationPreviewCard.tsx
+msgid "Lines {start}–{end}"
+msgstr "Lignes {start}–{end}"
+
+#: packages/frontend/src/components/KnowledgeCitationPreviewCard.tsx
+msgid "Paragraph {paragraph}"
+msgstr "Paragraphe {paragraph}"
+
+#: packages/frontend/src/components/KnowledgeCitationPreviewCard.tsx
+msgid "{startSeconds}–{endSeconds} seconds"
+msgstr "{startSeconds}–{endSeconds} secondes"
+
+#: packages/frontend/src/components/KnowledgeCitationPreviewCard.tsx
+msgid "Matched content"
+msgstr "Contenu correspondant"
+
+#: packages/frontend/src/components/KnowledgeCitationPreviewCard.tsx
+msgid "Previous context"
+msgstr "Contexte précédent"
+
+#: packages/frontend/src/components/KnowledgeCitationPreviewCard.tsx
+msgid "Next context"
+msgstr "Contexte suivant"
+
+#: packages/frontend/src/components/KnowledgeCitationPreviewCard.tsx
+msgid "Matched image"
+msgstr "Image correspondante"
+
+#: packages/frontend/src/components/KnowledgeCitationPreviewCard.tsx
+msgid "Related content"
+msgstr "Contenu associé"
+
+#: packages/frontend/src/components/ChatMessage/components/MessageList/tools/knowledge/KnowledgeTool.tsx
+msgid "Knowledge action"
+msgstr "Action de la base de connaissances"
+
+#: packages/frontend/src/components/ChatMessage/components/MessageList/tools/knowledge/KnowledgeTool.tsx
+msgid "Knowledge action ready"
+msgstr "Action de la base de connaissances prête"
+
+msgid "Awaiting confirmation"
+msgstr "En attente de confirmation"
+
+msgid "Decline"
+msgstr "Refuser"
+
+msgid "Verdent Knowledge saves a draft; Feishu writes as your connected Feishu user."
+msgstr "Verdent Knowledge enregistre un brouillon ; Feishu écrit avec votre compte Feishu connecté."
+
+msgid "Replace document"
+msgstr "Mettre à jour le document"
+
+msgid "Create document"
+msgstr "Créer un document"
+
+msgid "Before"
+msgstr "Avant"
+
+msgid "After"
+msgstr "Après"
+
+msgid "Knowledge document change"
+msgstr "Modification du document de connaissances"
+
+msgid "Saved to Knowledge draft"
+msgstr "Enregistré dans le brouillon"
+
+msgid "Not published"
+msgstr "Non publié"
+
+msgid "Open in Knowledge"
+msgstr "Ouvrir dans Knowledge"
+
+msgid "Knowledge content unavailable"
+msgstr "Contenu de connaissances indisponible"
+
+msgid "Knowledge content read"
+msgstr "Contenu de connaissances lu"
+
+msgid "Feishu Knowledge is configured but needs your authorization"
+msgstr "Feishu Knowledge est configuré mais nécessite votre autorisation"
+
+msgid "Knowledge command discovery failed"
+msgstr "Impossible de récupérer l’action de connaissances"
+
+msgid "Completed"
+msgstr "Terminé"
+
+msgid "Declined"
+msgstr "Refusé"
+
+msgid "Authorization required"
+msgstr "Autorisation requise"
+
+msgid "Failed"
+msgstr "Échec"
+
+msgid "Preparing"
+msgstr "Préparation"
+
+msgid "Connect Feishu"
+msgstr "Connecter Feishu"
+
+msgid "Confirm"
+msgstr "Confirmer"
+
+msgid "Knowledge document"
+msgstr "Document de connaissances"
+
+msgid "Draft saved"
+msgstr "Brouillon enregistré"
+
+msgid "Saved to source"
+msgstr "Enregistré dans la source"
+
+msgid "The Knowledge document was not changed."
+msgstr "Le document de connaissances n’a pas été modifié."
+
+msgid "Connect your Feishu account to create and edit documents as yourself."
+msgstr "Connectez votre compte Feishu pour créer et modifier des documents en votre nom."
+
+msgid "Knowledge could not write this document. Please try again."
+msgstr "Knowledge n’a pas pu écrire ce document. Réessayez."
+
+msgid "Saved to the source document"
+msgstr "Enregistré dans le document source"
+
+msgid "Draft updated"
+msgstr "Brouillon mis à jour"
+
+msgid "Conflict"
+msgstr "Conflit"
+
+msgid "The Knowledge content changed. Read it again and create a new suggestion."
+msgstr "Le contenu a changé. Relisez-le et créez une nouvelle suggestion."
+
+msgid "The suggestion was declined. The Knowledge draft was not changed."
+msgstr "La suggestion a été refusée. Le brouillon n’a pas été modifié."
+
+msgid "Knowledge could not complete this change. Please try again."
+msgstr "Knowledge n’a pas pu terminer cette modification. Réessayez."
+
+msgid "This changes the draft only. It will not publish the page."
+msgstr "Cela modifie uniquement le brouillon. La page ne sera pas publiée."
+
+msgid "This suggestion changes the draft only. It will not publish the page."
+msgstr "Cette suggestion modifie uniquement le brouillon. La page ne sera pas publiée."
+
+msgid "Apply to draft"
+msgstr "Appliquer au brouillon"

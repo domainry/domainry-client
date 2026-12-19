@@ -1,0 +1,399 @@
+msgid ""
+msgstr ""
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: tr\n"
+
+#: packages/frontend/src/components/RichTextEditor/MentionCommand/KnowledgeChildrenButton.tsx
+msgid "Browse subfolders"
+msgstr "Alt klasörlere göz at"
+
+msgid "The model service cannot process this request because of a billing issue. Contact your administrator to check its balance or billing status."
+msgstr "Model hizmeti, faturalandırma sorunu nedeniyle bu isteği işleyemiyor. Bakiyeyi veya faturalandırma durumunu kontrol etmesi için yöneticinizle iletişime geçin."
+
+msgid "<1% left"
+msgstr "%1’den az kaldı"
+
+msgid "{percentage}% left"
+msgstr "%{percentage} kaldı"
+
+msgid "Additional Credits are required to continue this model conversation."
+msgstr "Bu model konuşmasına devam etmek için ek kredi gerekiyor."
+
+msgid "Available Credits: {availableCredits}"
+msgstr "Kullanılabilir kredi: {availableCredits}"
+
+msgid "Credits request submitted"
+msgstr "Kredi talebi gönderildi"
+
+msgid "Enterprise"
+msgstr "Kurumsal"
+
+msgid "Enterprise Credits are exhausted. This request will follow the approval nodes configured by your administrator."
+msgstr "Kurumsal krediler tükendi. Bu talep, yöneticinizin yapılandırdığı onay akışını izleyecek."
+
+msgid "Enterprise account"
+msgstr "Kurumsal hesap"
+
+msgid "Enterprise account action failed"
+msgstr "Kurumsal hesap işlemi başarısız oldu"
+
+msgid "Enter a positive Credits amount with at most six decimal places."
+msgstr "En fazla altı ondalık basamaklı, sıfırdan büyük bir kredi miktarı girin."
+
+msgid "Explain why additional Credits are needed."
+msgstr "Ek krediye neden ihtiyaç duyulduğunu açıklayın."
+
+msgid "Loading quota accounts…"
+msgstr "Kota hesapları yükleniyor…"
+
+msgid "No exhausted quota account is available for a credit request."
+msgstr "Kredi talebi için kullanılabilecek tükenmiş bir kota hesabı yok."
+
+msgid "Open account menu"
+msgstr "Hesap menüsünü aç"
+
+msgid "Organization"
+msgstr "Kuruluş"
+
+msgid "Personal"
+msgstr "Kişisel"
+
+msgid "Quota account"
+msgstr "Kota hesabı"
+
+msgid "Reason"
+msgstr "Gerekçe"
+
+msgid "Request Credits"
+msgstr "Kredi talep et"
+
+msgid "Request additional Credits"
+msgstr "Ek kredi talep et"
+
+msgid "Requested Credits"
+msgstr "Talep edilen kredi"
+
+msgid "Role"
+msgstr "Rol"
+
+msgid "Sign in to Enterprise"
+msgstr "Kurumsal hesaba giriş yap"
+
+msgid "Sign out"
+msgstr "Çıkış yap"
+
+msgid "Submit request"
+msgstr "Talebi gönder"
+
+msgid "The request is waiting for the configured Enterprise approval flow."
+msgstr "Talep, yapılandırılmış kurumsal onay akışında işlenmeyi bekliyor."
+
+msgid "Unable to load Enterprise quota."
+msgstr "Kurumsal kota yüklenemedi."
+
+msgid "Unable to submit the Credits request."
+msgstr "Kredi talebi gönderilemedi."
+
+msgid "Usage"
+msgstr "Kullanım"
+
+msgid "Your Enterprise Credits are insufficient for this model request. Submit a Credits request for approval, then retry after it is approved."
+msgstr "Kurumsal kredileriniz bu model talebi için yetersiz. Kredi talep edin ve onaylandıktan sonra yeniden deneyin."
+
+msgid "Reinstall"
+msgstr "Yeniden yükle"
+
+msgid "Low risk"
+msgstr "Düşük risk"
+
+msgid "Medium risk"
+msgstr "Orta risk"
+
+msgid "High risk"
+msgstr "Yüksek risk"
+
+msgid "Unable to load Enterprise Skills"
+msgstr "Enterprise Becerileri yüklenemiyor"
+
+msgid "Unable to install Enterprise Skill"
+msgstr "Enterprise Becerisi yüklenemiyor"
+
+msgid "Loading Enterprise Skills…"
+msgstr "Enterprise Becerileri yükleniyor…"
+
+msgid "Sign in from Enterprise settings to view your authorized Skills."
+msgstr "Yetkili Becerilerinizi görmek için Enterprise ayarlarından oturum açın."
+
+msgid "No Enterprise Skills match your search."
+msgstr "Aramanızla eşleşen Enterprise Becerisi yok."
+
+msgid "No Enterprise Skill is currently authorized for your account."
+msgstr "Hesabınız için şu anda yetkilendirilmiş Enterprise Becerisi yok."
+
+msgid "Update available"
+msgstr "Güncelleme mevcut"
+
+msgid "Unable to open Verdent Knowledge"
+msgstr "Verdent Knowledge açılamıyor"
+
+
+msgid "Verdent Knowledge"
+msgstr "Verdent Knowledge"
+
+msgid "Authorizing Knowledge with your Enterprise account…"
+msgstr "Enterprise hesabınızla Knowledge yetkilendiriliyor…"
+
+msgid "Retry"
+msgstr "Yeniden dene"
+
+msgid "Sign in to Enterprise to open Knowledge with single sign-on."
+msgstr "Knowledge'ı tek oturum açma ile açmak için Enterprise'ta oturum açın."
+
+msgid "Configure Enterprise and Knowledge addresses first."
+msgstr "Önce Enterprise ve Knowledge adreslerini yapılandırın."
+
+msgid "Installing…"
+msgstr "Yükleniyor…"
+
+msgid "Update"
+msgstr "Güncelle"
+
+msgid "Install"
+msgstr "Yükle"
+
+msgid "Refresh Enterprise models"
+msgstr "Enterprise modellerini yenile"
+
+msgid "Refresh models"
+msgstr "Modelleri yenile"
+
+msgid "Sign in to Verdent Enterprise to load models."
+msgstr "Modelleri yüklemek için Verdent Enterprise’da oturum açın."
+
+msgid "The model catalog and provider credentials are managed by your Enterprise server."
+msgstr "Model kataloğu ve sağlayıcı kimlik bilgileri Enterprise sunucunuz tarafından yönetilir."
+
+msgid "Loading Enterprise models…"
+msgstr "Enterprise modelleri yükleniyor…"
+
+msgid "No Enterprise models are available."
+msgstr "Kullanılabilir Enterprise modeli yok."
+
+msgid "Ask your Enterprise administrator to publish a model route."
+msgstr "Enterprise yöneticinizden bir model rotası yayımlamasını isteyin."
+
+msgid "Context"
+msgstr "Bağlam"
+
+msgid "Output"
+msgstr "Çıktı"
+
+msgid "Models are loaded from Verdent Enterprise. Model routes, credentials, and access policies are managed by your Enterprise administrator."
+msgstr "Modeller Verdent Enterprise’dan yüklenir. Model rotaları, kimlik bilgileri ve erişim ilkeleri Enterprise yöneticiniz tarafından yönetilir."
+
+msgid "Unable to load Enterprise settings"
+msgstr "Enterprise ayarları yüklenemiyor"
+
+msgid "Unable to load Enterprise models"
+msgstr "Enterprise modelleri yüklenemiyor"
+
+msgid "Unable to open Enterprise console"
+msgstr "Enterprise konsolu açılamıyor"
+
+msgid "App-wide preferences, appearance, updates, and Enterprise connection"
+msgstr "Uygulama genelindeki tercihler, görünüm, güncellemeler ve Enterprise bağlantısı"
+
+msgid "Enterprise Skill update available"
+msgstr "Enterprise Beceri güncellemesi mevcut"
+
+msgid "{skillName} {installedVersion} → {currentVersion} ({reminderNumber}/{reminderLimit})"
+msgstr "{skillName} {installedVersion} → {currentVersion} (hatırlatma {reminderNumber}/{reminderLimit})"
+
+msgid "Enterprise connection"
+msgstr "Enterprise bağlantısı"
+
+msgid "Enterprise address"
+msgstr "Enterprise adresi"
+
+msgid "Deck uses this HTTPS origin for Enterprise sign-in and managed model requests. Model provider secrets remain on the Enterprise server."
+msgstr "Deck bu HTTPS kaynağını Enterprise oturumu ve yönetilen model istekleri için kullanır. Sağlayıcı gizli bilgileri Enterprise sunucusunda kalır."
+
+msgid "Verdent Enterprise address"
+msgstr "Verdent Enterprise adresi"
+
+msgid "Knowledge address"
+msgstr "Knowledge adresi"
+
+msgid "Deck opens Verdent Knowledge inside the app and uses Enterprise single sign-on. Knowledge credentials remain in the protected desktop session."
+msgstr "Deck, Verdent Knowledge’ı uygulama içinde açar ve Enterprise tek oturum açmayı kullanır. Knowledge kimlik bilgileri korumalı masaüstü oturumunda kalır."
+
+msgid "Verdent Knowledge address"
+msgstr "Verdent Knowledge adresi"
+
+msgid "Enterprise request failed"
+msgstr "Enterprise isteği başarısız"
+
+#: packages/frontend/src/components/KnowledgeCitationPreviewCard.tsx
+msgid "Page {page}"
+msgstr "Sayfa {page}"
+
+#: packages/frontend/src/components/KnowledgeCitationPreviewCard.tsx
+msgid "Slide {slide}"
+msgstr "Slayt {slide}"
+
+#: packages/frontend/src/components/KnowledgeCitationPreviewCard.tsx
+msgid "{sheet} · Rows {start}–{end}"
+msgstr "{sheet} · {start}–{end}. satırlar"
+
+#: packages/frontend/src/components/KnowledgeCitationPreviewCard.tsx
+msgid "Lines {start}–{end}"
+msgstr "{start}–{end}. satırlar"
+
+#: packages/frontend/src/components/KnowledgeCitationPreviewCard.tsx
+msgid "Paragraph {paragraph}"
+msgstr "Paragraf {paragraph}"
+
+#: packages/frontend/src/components/KnowledgeCitationPreviewCard.tsx
+msgid "{startSeconds}–{endSeconds} seconds"
+msgstr "{startSeconds}–{endSeconds} saniye"
+
+#: packages/frontend/src/components/KnowledgeCitationPreviewCard.tsx
+msgid "Matched content"
+msgstr "Eşleşen içerik"
+
+#: packages/frontend/src/components/KnowledgeCitationPreviewCard.tsx
+msgid "Previous context"
+msgstr "Önceki bağlam"
+
+#: packages/frontend/src/components/KnowledgeCitationPreviewCard.tsx
+msgid "Next context"
+msgstr "Sonraki bağlam"
+
+#: packages/frontend/src/components/KnowledgeCitationPreviewCard.tsx
+msgid "Matched image"
+msgstr "Eşleşen görsel"
+
+#: packages/frontend/src/components/KnowledgeCitationPreviewCard.tsx
+msgid "Related content"
+msgstr "İlgili içerik"
+
+#: packages/frontend/src/components/ChatMessage/components/MessageList/tools/knowledge/KnowledgeTool.tsx
+msgid "Knowledge action"
+msgstr "Bilgi bankası işlemi"
+
+#: packages/frontend/src/components/ChatMessage/components/MessageList/tools/knowledge/KnowledgeTool.tsx
+msgid "Knowledge action ready"
+msgstr "Bilgi bankası işlemi hazır"
+
+msgid "Awaiting confirmation"
+msgstr "Onay bekleniyor"
+
+msgid "Decline"
+msgstr "Reddet"
+
+msgid "Verdent Knowledge saves a draft; Feishu writes as your connected Feishu user."
+msgstr "Verdent Knowledge taslak olarak kaydeder; Feishu bağlı Feishu hesabınızla yazar."
+
+msgid "Replace document"
+msgstr "Belgeyi güncelle"
+
+msgid "Create document"
+msgstr "Belge oluştur"
+
+msgid "Before"
+msgstr "Önce"
+
+msgid "After"
+msgstr "Sonra"
+
+msgid "Knowledge document change"
+msgstr "Bilgi belgesi değişikliği"
+
+msgid "Saved to Knowledge draft"
+msgstr "Bilgi taslağına kaydedildi"
+
+msgid "Not published"
+msgstr "Yayınlanmadı"
+
+msgid "Open in Knowledge"
+msgstr "Knowledge’da aç"
+
+msgid "Knowledge content unavailable"
+msgstr "Bilgi içeriği kullanılamıyor"
+
+msgid "Knowledge content read"
+msgstr "Bilgi içeriği okundu"
+
+msgid "Feishu Knowledge is configured but needs your authorization"
+msgstr "Feishu Knowledge yapılandırıldı ancak yetkilendirmeniz gerekiyor"
+
+msgid "Knowledge command discovery failed"
+msgstr "Bilgi işlemi alınamadı"
+
+msgid "Completed"
+msgstr "Tamamlandı"
+
+msgid "Declined"
+msgstr "Reddedildi"
+
+msgid "Authorization required"
+msgstr "Yetkilendirme gerekli"
+
+msgid "Failed"
+msgstr "Başarısız"
+
+msgid "Preparing"
+msgstr "Hazırlanıyor"
+
+msgid "Connect Feishu"
+msgstr "Feishu’yu bağla"
+
+msgid "Confirm"
+msgstr "Onayla"
+
+msgid "Knowledge document"
+msgstr "Bilgi belgesi"
+
+msgid "Draft saved"
+msgstr "Taslak kaydedildi"
+
+msgid "Saved to source"
+msgstr "Kaynağa kaydedildi"
+
+msgid "The Knowledge document was not changed."
+msgstr "Bilgi belgesi değiştirilmedi."
+
+msgid "Connect your Feishu account to create and edit documents as yourself."
+msgstr "Belgeleri kendi adınıza oluşturmak ve düzenlemek için Feishu hesabınızı bağlayın."
+
+msgid "Knowledge could not write this document. Please try again."
+msgstr "Knowledge bu belgeyi yazamadı. Lütfen yeniden deneyin."
+
+msgid "Saved to the source document"
+msgstr "Kaynak belgeye kaydedildi"
+
+msgid "Draft updated"
+msgstr "Taslak güncellendi"
+
+msgid "Conflict"
+msgstr "Çakışma"
+
+msgid "The Knowledge content changed. Read it again and create a new suggestion."
+msgstr "Bilgi içeriği değişti. Yeniden okuyup yeni bir öneri oluşturun."
+
+msgid "The suggestion was declined. The Knowledge draft was not changed."
+msgstr "Öneri reddedildi. Bilgi taslağı değiştirilmedi."
+
+msgid "Knowledge could not complete this change. Please try again."
+msgstr "Knowledge bu değişikliği tamamlayamadı. Lütfen yeniden deneyin."
+
+msgid "This changes the draft only. It will not publish the page."
+msgstr "Bu yalnızca taslağı değiştirir. Sayfa yayınlanmaz."
+
+msgid "This suggestion changes the draft only. It will not publish the page."
+msgstr "Bu öneri yalnızca taslağı değiştirir. Sayfa yayınlanmaz."
+
+msgid "Apply to draft"
+msgstr "Taslağa uygula"

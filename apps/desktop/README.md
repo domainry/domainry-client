@@ -1,13 +1,12 @@
-# Praxis Code Desktop
+# Verdent 企业版桌面端
 
-Praxis Code Desktop 是 Web/PWA 工程师客户端的 Rust/Tauri 原生壳。Desktop、Web 和 Mobile 使用同一套页面、Client Core、Control 连接和 Runtime 事件协议。
+Web 和 Tauri 共用 `enterprise-deck` 工作台。Web 服务读取 `apps/web/dist`，Tauri 在打包时嵌入同一目录。桌面端通过原生桥管理本机项目和 Praxis Code 进程，浏览器通过 Web 服务访问本机能力。企业分配的云端工作区通过 Control 和 Relay 连接。
 
-## Runtime ownership
+## 桌面打包
 
-- Tauri 只拥有原生窗口，不启动 Goose、Workspace Host，也不直接访问物理机项目目录。
-- Workspace 生命周期统一通过 Control 管理，由 Local/Cloud Node 在隔离 Container 中启动 Runtime。
-- Session、Run、文件、Diff、Terminal、审批和事件重放都通过 Workspace Connection 访问同一个 Runtime。
-- Electron 不属于本应用。
+在客户端仓库根目录执行 `pnpm package:desktop`。在目标平台本机打包，默认从同级 `praxis-code` 仓库构建 release 版 goose。也可通过 `PRAXIS_LOCAL_CODE_BIN` 指定已构建的可信可执行文件绝对路径。脚本会执行该文件的 `local-serve --help` 检查启动参数，参数不全时停止打包。该检查不验证发布签名。
+
+Tauri 按 `tauri.package.conf.json` 将 Code 作为独立可执行文件随应用安装。macOS 包内路径为 `Verdent.app/Contents/MacOS/praxis-code`。包内不含用户的 Codex、Claude Code 或登录凭据。
 
 ## Development
 

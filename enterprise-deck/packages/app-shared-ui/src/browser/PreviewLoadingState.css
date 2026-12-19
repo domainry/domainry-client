@@ -1,0 +1,92 @@
+.verdent-preview-skeleton {
+  --skeleton-card: rgba(225, 227, 234, 0.5);
+  --skeleton-inner: rgba(255, 255, 255, 0.45);
+  --skeleton-block: rgba(255, 255, 255, 0.75);
+  --skeleton-dot: rgba(225, 227, 234, 0.5);
+  --skeleton-text: rgba(0, 0, 0, 0.55);
+  color-scheme: light;
+}
+
+.dark .verdent-preview-skeleton {
+  --skeleton-card: rgba(22, 23, 24, 0.5);
+  --skeleton-inner: rgba(255, 255, 255, 0.04);
+  --skeleton-block: rgba(255, 255, 255, 0.04);
+  --skeleton-dot: rgba(22, 23, 24, 0.5);
+  --skeleton-text: rgba(255, 255, 255, 0.55);
+  color-scheme: dark;
+}
+
+.skeleton-clip {
+  -webkit-mask-image: linear-gradient(to bottom, black 0%, black 80%, rgba(0, 0, 0, 0.35) 100%);
+  mask-image: linear-gradient(to bottom, black 0%, black 80%, rgba(0, 0, 0, 0.35) 100%);
+  scrollbar-width: none;
+}
+
+.skeleton-clip::-webkit-scrollbar {
+  display: none;
+}
+
+@keyframes grow-bar {
+  from {
+    opacity: 0;
+    transform: scaleX(0.05);
+  }
+  to {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+
+@keyframes grow-box {
+  from {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.skeleton-bar,
+.skeleton-box {
+  background-color: var(--skeleton-block);
+  animation-fill-mode: both;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  animation-timeline: view();
+}
+
+.skeleton-bar {
+  transform-origin: left center;
+  animation-name: grow-bar;
+  animation-range: cover calc(32% + var(--i, 0) * 7%) cover calc(54% + var(--i, 0) * 7%);
+}
+
+.skeleton-box {
+  transform-origin: center center;
+  animation-name: grow-box;
+  animation-range: cover calc(30% + var(--i, 0) * 8%) cover calc(52% + var(--i, 0) * 8%);
+}
+
+.verdent-preview-skeleton[data-state='error'] .skeleton-bar,
+.verdent-preview-skeleton[data-state='error'] .skeleton-box {
+  animation: none;
+  opacity: 1;
+  transform: none;
+}
+
+@supports not (animation-timeline: view()) {
+  .skeleton-bar,
+  .skeleton-box {
+    animation: none;
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-bar,
+  .skeleton-box {
+    animation: none;
+    opacity: 1;
+  }
+}

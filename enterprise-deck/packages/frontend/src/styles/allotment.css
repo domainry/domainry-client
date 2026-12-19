@@ -1,0 +1,8 @@
+:root:root {
+  --focus-border: var(--color-clear-200);
+  --separator-border: var(--color-black-clear-4-v2);
+}
+
+.split-view .split-view-view:not(:first-child).pane-separator-hidden::before {
+  display: none;
+}

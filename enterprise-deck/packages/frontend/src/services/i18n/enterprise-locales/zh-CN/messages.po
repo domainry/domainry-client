@@ -1,0 +1,428 @@
+msgid ""
+msgstr ""
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: zh-CN\n"
+
+#: packages/frontend/src/components/RichTextEditor/MentionCommand/KnowledgeChildrenButton.tsx
+msgid "Browse subfolders"
+msgstr "浏览子目录"
+
+msgid "The model service cannot process this request because of a billing issue. Contact your administrator to check its balance or billing status."
+msgstr "模型服务因计费问题无法处理此请求。请联系管理员检查余额或计费状态。"
+
+msgid "<1% left"
+msgstr "剩余不足 1%"
+
+msgid "{percentage}% left"
+msgstr "剩余 {percentage}%"
+
+msgid "Additional Credits are required to continue this model conversation."
+msgstr "需要额外额度才能继续此模型对话。"
+
+msgid "Available Credits: {availableCredits}"
+msgstr "可用额度：{availableCredits}"
+
+msgid "Credits request submitted"
+msgstr "额度申请已提交"
+
+msgid "Enterprise"
+msgstr "企业"
+
+msgid "Enterprise Credits are exhausted. This request will follow the approval nodes configured by your administrator."
+msgstr "企业额度已用尽。此申请将按照管理员配置的审批节点流转。"
+
+msgid "Enterprise account"
+msgstr "企业账户"
+
+msgid "Enterprise account action failed"
+msgstr "企业账户操作失败"
+
+msgid "Enter a positive Credits amount with at most six decimal places."
+msgstr "请输入大于 0 的额度，最多保留六位小数。"
+
+msgid "Explain why additional Credits are needed."
+msgstr "请说明需要额外额度的原因。"
+
+msgid "Loading quota accounts…"
+msgstr "正在加载额度账户…"
+
+msgid "No exhausted quota account is available for a credit request."
+msgstr "当前没有可提交额度申请的已用尽账户。"
+
+msgid "Open account menu"
+msgstr "打开账户菜单"
+
+msgid "Organization"
+msgstr "组织"
+
+msgid "Personal"
+msgstr "个人"
+
+msgid "Quota account"
+msgstr "额度账户"
+
+msgid "Reason"
+msgstr "申请原因"
+
+msgid "Request Credits"
+msgstr "申请额度"
+
+msgid "Request additional Credits"
+msgstr "申请额外额度"
+
+msgid "Requested Credits"
+msgstr "申请额度"
+
+msgid "Role"
+msgstr "角色"
+
+msgid "Sign in to Enterprise"
+msgstr "登录企业账户"
+
+msgid "Sign out"
+msgstr "退出登录"
+
+msgid "Submit request"
+msgstr "提交申请"
+
+msgid "The request is waiting for the configured Enterprise approval flow."
+msgstr "申请正在等待按企业配置的审批流程处理。"
+
+msgid "Unable to load Enterprise quota."
+msgstr "无法加载企业额度。"
+
+msgid "Unable to submit the Credits request."
+msgstr "无法提交额度申请。"
+
+msgid "Usage"
+msgstr "用量"
+
+msgid "Your Enterprise Credits are insufficient for this model request. Submit a Credits request for approval, then retry after it is approved."
+msgstr "本次模型请求的企业额度不足。请提交额度申请，审批通过后重试。"
+
+msgid "Reinstall"
+msgstr "重新安装"
+
+msgid "Low risk"
+msgstr "低风险"
+
+msgid "Medium risk"
+msgstr "中风险"
+
+msgid "High risk"
+msgstr "高风险"
+
+msgid "Unable to load Enterprise Skills"
+msgstr "无法加载企业技能"
+
+msgid "Unable to install Enterprise Skill"
+msgstr "无法安装企业技能"
+
+msgid "Loading Enterprise Skills…"
+msgstr "正在加载企业技能…"
+
+msgid "Sign in from Enterprise settings to view your authorized Skills."
+msgstr "请在企业设置中登录，以查看已获授权的技能。"
+
+msgid "No Enterprise Skills match your search."
+msgstr "没有与搜索条件匹配的企业技能。"
+
+msgid "No Enterprise Skill is currently authorized for your account."
+msgstr "当前账户尚未获得任何企业技能授权。"
+
+msgid "Update available"
+msgstr "有可用更新"
+
+msgid "Unable to open Verdent Knowledge"
+msgstr "无法打开 Verdent Knowledge"
+
+
+msgid "Verdent Knowledge"
+msgstr "Verdent Knowledge"
+
+msgid "Authorizing Knowledge with your Enterprise account…"
+msgstr "正在使用企业账户授权知识库…"
+
+msgid "Retry"
+msgstr "重试"
+
+msgid "Sign in to Enterprise to open Knowledge with single sign-on."
+msgstr "请登录企业账户，通过单点登录打开知识库。"
+
+msgid "Configure Enterprise and Knowledge addresses first."
+msgstr "请先配置企业地址和知识库地址。"
+
+msgid "Installing…"
+msgstr "正在安装…"
+
+msgid "Update"
+msgstr "更新"
+
+msgid "Install"
+msgstr "安装"
+
+msgid "Refresh Enterprise models"
+msgstr "刷新企业模型"
+
+msgid "Refresh models"
+msgstr "刷新模型"
+
+msgid "Sign in to Verdent Enterprise to load models."
+msgstr "登录 Verdent Enterprise 以加载模型。"
+
+msgid "The model catalog and provider credentials are managed by your Enterprise server."
+msgstr "模型目录和提供商凭据由企业服务器管理。"
+
+msgid "Loading Enterprise models…"
+msgstr "正在加载企业模型…"
+
+msgid "No Enterprise models are available."
+msgstr "暂无可用的企业模型。"
+
+msgid "Ask your Enterprise administrator to publish a model route."
+msgstr "请联系企业管理员发布模型路由。"
+
+msgid "Context"
+msgstr "上下文"
+
+msgid "Output"
+msgstr "输出"
+
+msgid "Models are loaded from Verdent Enterprise. Model routes, credentials, and access policies are managed by your Enterprise administrator."
+msgstr "模型由 Verdent Enterprise 加载。模型路由、凭据和访问策略由企业管理员管理。"
+
+msgid "Unable to load Enterprise settings"
+msgstr "无法加载企业设置"
+
+msgid "Unable to load Enterprise models"
+msgstr "无法加载企业模型"
+
+msgid "Unable to open Enterprise console"
+msgstr "无法打开企业控制台"
+
+msgid "App-wide preferences, appearance, updates, and Enterprise connection"
+msgstr "管理全局偏好、外观、更新和企业连接"
+
+msgid "App-wide preferences, appearance, and Enterprise connection"
+msgstr "管理全局偏好、外观和企业连接"
+
+msgid "View, restore, or delete archived projects"
+msgstr "查看、恢复或删除已归档的项目"
+
+msgid "Archived project tasks will appear here"
+msgstr "已归档的项目任务将显示在这里"
+
+msgid "User rules are unavailable in this workspace."
+msgstr "当前工作区暂不支持用户规则。"
+
+msgid "Add subagent"
+msgstr "添加子代理"
+
+msgid "Edit subagent"
+msgstr "编辑子代理"
+
+msgid "Click \"Add subagent\" to add your first subagent."
+msgstr "点击「添加子代理」来创建您的第一个子代理。"
+
+msgid "Enterprise Skill update available"
+msgstr "企业技能有可用更新"
+
+msgid "{skillName} {installedVersion} → {currentVersion} ({reminderNumber}/{reminderLimit})"
+msgstr "{skillName} {installedVersion} → {currentVersion}（第 {reminderNumber}/{reminderLimit} 次提醒）"
+
+msgid "Enterprise connection"
+msgstr "企业连接"
+
+msgid "Enterprise address"
+msgstr "企业地址"
+
+msgid "Deck uses this HTTPS origin for Enterprise sign-in and managed model requests. Model provider secrets remain on the Enterprise server."
+msgstr "Deck 使用此 HTTPS 地址进行企业登录和托管模型请求。模型提供商密钥始终保存在企业服务器上。"
+
+msgid "Deck uses this HTTP or HTTPS origin for Enterprise sign-in and managed model requests. Model provider secrets remain on the Enterprise server."
+msgstr "Deck 使用此 HTTP 或 HTTPS 地址进行企业登录和托管模型请求。模型提供商密钥始终保存在企业服务器上。"
+
+msgid "Verdent Enterprise address"
+msgstr "Verdent Enterprise 地址"
+
+msgid "Knowledge address"
+msgstr "知识库地址"
+
+msgid "Deck opens Verdent Knowledge inside the app and uses Enterprise single sign-on. Knowledge credentials remain in the protected desktop session."
+msgstr "Deck 在应用内打开 Verdent Knowledge，并使用企业单点登录。知识库凭据始终保存在受保护的桌面会话中。"
+
+msgid "Verdent Knowledge address"
+msgstr "Verdent Knowledge 地址"
+
+msgid "Enterprise request failed"
+msgstr "企业请求失败"
+
+#: packages/frontend/src/components/KnowledgeCitationPreviewCard.tsx
+msgid "Page {page}"
+msgstr "第 {page} 页"
+
+#: packages/frontend/src/components/KnowledgeCitationPreviewCard.tsx
+msgid "Slide {slide}"
+msgstr "第 {slide} 张幻灯片"
+
+#: packages/frontend/src/components/KnowledgeCitationPreviewCard.tsx
+msgid "{sheet} · Rows {start}–{end}"
+msgstr "{sheet} · 第 {start}–{end} 行"
+
+#: packages/frontend/src/components/KnowledgeCitationPreviewCard.tsx
+msgid "Lines {start}–{end}"
+msgstr "第 {start}–{end} 行"
+
+#: packages/frontend/src/components/KnowledgeCitationPreviewCard.tsx
+msgid "Paragraph {paragraph}"
+msgstr "段落 {paragraph}"
+
+#: packages/frontend/src/components/KnowledgeCitationPreviewCard.tsx
+msgid "{startSeconds}–{endSeconds} seconds"
+msgstr "{startSeconds}–{endSeconds} 秒"
+
+#: packages/frontend/src/components/KnowledgeCitationPreviewCard.tsx
+msgid "Matched content"
+msgstr "命中内容"
+
+#: packages/frontend/src/components/KnowledgeCitationPreviewCard.tsx
+msgid "Previous context"
+msgstr "前文"
+
+#: packages/frontend/src/components/KnowledgeCitationPreviewCard.tsx
+msgid "Next context"
+msgstr "后文"
+
+#: packages/frontend/src/components/KnowledgeCitationPreviewCard.tsx
+msgid "Matched image"
+msgstr "命中图片"
+
+#: packages/frontend/src/components/KnowledgeCitationPreviewCard.tsx
+msgid "Related content"
+msgstr "相关内容"
+
+#: packages/frontend/src/components/ChatMessage/components/MessageList/tools/knowledge/KnowledgeTool.tsx
+msgid "Knowledge action"
+msgstr "知识库操作"
+
+#: packages/frontend/src/components/ChatMessage/components/MessageList/tools/knowledge/KnowledgeTool.tsx
+msgid "Knowledge action ready"
+msgstr "知识库操作已准备"
+
+#: packages/frontend/src/components/ChatMessage/components/MessageList/tools/knowledge/KnowledgeTool.tsx
+msgid "Awaiting confirmation"
+msgstr "等待确认"
+
+#: packages/frontend/src/components/ChatMessage/components/MessageList/tools/knowledge/KnowledgeTool.tsx
+msgid "Decline"
+msgstr "拒绝"
+
+#: packages/frontend/src/components/ChatMessage/components/MessageList/tools/knowledge/KnowledgeTool.tsx
+msgid "Verdent Knowledge saves a draft; Feishu writes as your connected Feishu user."
+msgstr "Verdent 知识库会保存为草稿；飞书会以你已连接的账号写入。"
+
+#: packages/frontend/src/components/ChatMessage/components/MessageList/tools/knowledge/KnowledgeTool.tsx
+msgid "Replace document"
+msgstr "更新文档"
+
+#: packages/frontend/src/components/ChatMessage/components/MessageList/tools/knowledge/KnowledgeTool.tsx
+msgid "Create document"
+msgstr "新建文档"
+
+msgid "Before"
+msgstr "修改前"
+
+msgid "After"
+msgstr "修改后"
+
+msgid "Knowledge document change"
+msgstr "知识库文档更改"
+
+msgid "Saved to Knowledge draft"
+msgstr "已保存到知识库草稿"
+
+msgid "Not published"
+msgstr "未发布"
+
+msgid "Open in Knowledge"
+msgstr "在知识库中打开"
+
+msgid "Knowledge content unavailable"
+msgstr "知识库内容不可用"
+
+msgid "Knowledge content read"
+msgstr "已读取知识库内容"
+
+msgid "Feishu Knowledge is configured but needs your authorization"
+msgstr "飞书知识库已配置，但需要你的授权"
+
+msgid "Knowledge command discovery failed"
+msgstr "知识库操作获取失败"
+
+msgid "Completed"
+msgstr "已完成"
+
+msgid "Declined"
+msgstr "已拒绝"
+
+msgid "Authorization required"
+msgstr "需要授权"
+
+msgid "Failed"
+msgstr "失败"
+
+msgid "Preparing"
+msgstr "准备中"
+
+msgid "Connect Feishu"
+msgstr "连接飞书"
+
+msgid "Confirm"
+msgstr "确认"
+
+msgid "Knowledge document"
+msgstr "知识库文档"
+
+msgid "Draft saved"
+msgstr "草稿已保存"
+
+msgid "Saved to source"
+msgstr "已保存到数据源"
+
+msgid "The Knowledge document was not changed."
+msgstr "知识库文档未发生更改。"
+
+msgid "Connect your Feishu account to create and edit documents as yourself."
+msgstr "请连接你的飞书账号，以本人身份新建和编辑文档。"
+
+msgid "Knowledge could not write this document. Please try again."
+msgstr "知识库无法写入这份文档，请重试。"
+
+msgid "Saved to the source document"
+msgstr "已保存到源文档"
+
+msgid "Draft updated"
+msgstr "草稿已更新"
+
+msgid "Conflict"
+msgstr "内容冲突"
+
+msgid "The Knowledge content changed. Read it again and create a new suggestion."
+msgstr "知识库内容已变化，请重新读取后再生成修改建议。"
+
+msgid "The suggestion was declined. The Knowledge draft was not changed."
+msgstr "修改建议已拒绝，知识库草稿没有变化。"
+
+msgid "Knowledge could not complete this change. Please try again."
+msgstr "知识库无法完成这项更改，请重试。"
+
+msgid "This changes the draft only. It will not publish the page."
+msgstr "这次操作只会更改草稿，不会发布页面。"
+
+msgid "This suggestion changes the draft only. It will not publish the page."
+msgstr "这条修改建议只会更改草稿，不会发布页面。"
+
+msgid "Apply to draft"
+msgstr "应用到草稿"

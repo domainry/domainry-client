@@ -1,0 +1,1 @@
+export { PptxPreview, type PptxPreviewProps } from './PptxPreview';

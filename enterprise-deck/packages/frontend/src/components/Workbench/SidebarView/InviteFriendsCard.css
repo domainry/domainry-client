@@ -1,0 +1,337 @@
+.invite-friends-card-slot {
+  position: relative;
+  z-index: 20;
+  flex: 0 0 68px;
+  width: 220px;
+  height: 68px;
+  margin: 0 10px 10px;
+}
+
+.invite-friends-card-slot--dismissing {
+  pointer-events: none;
+}
+
+.invite-friends-card-slot--dismissing .invite-friends-card {
+  transform-origin: bottom left;
+  animation: invite-friends-card-dismiss 180ms ease-out forwards;
+}
+
+.invite-friends-card-slot--dismissing .invite-friends-card__gift {
+  opacity: 0;
+}
+
+.invite-friends-card__dismiss-gift {
+  position: fixed;
+  z-index: 100;
+  object-fit: contain;
+  pointer-events: none;
+  transform-origin: center;
+  will-change: transform, opacity;
+  animation: invite-friends-gift-dismiss 170ms linear 80ms forwards;
+}
+
+@property --invite-friends-border-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.invite-friends-card {
+  --invite-friends-border-soft: 20%;
+  --invite-friends-border-transition-start: 30%;
+  --invite-friends-border-highlight: 65%;
+  --invite-friends-border-transition-end: 32%;
+
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 220px;
+  overflow: hidden;
+  padding: 1px;
+  border-radius: 12px;
+  background: transparent;
+  transition: box-shadow 220ms ease;
+}
+
+.invite-friends-card--entering {
+  transform-origin: center bottom;
+  animation: invite-friends-card-enter 320ms 60ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.invite-friends-card::before {
+  position: absolute;
+  inset: 0.5px;
+  z-index: 2;
+  content: '';
+  padding: 0.5px;
+  border-radius: 11.5px;
+  background: conic-gradient(
+    from var(--invite-friends-border-angle),
+    rgb(12 186 140 / var(--invite-friends-border-soft)) 0deg,
+    rgb(12 186 140 / var(--invite-friends-border-soft)) 36deg,
+    rgb(12 186 140 / var(--invite-friends-border-transition-start)) 100deg,
+    rgb(12 186 140 / var(--invite-friends-border-highlight)) 160deg,
+    rgb(12 186 140 / var(--invite-friends-border-highlight)) 200deg,
+    rgb(12 186 140 / var(--invite-friends-border-transition-end)) 260deg,
+    rgb(12 186 140 / var(--invite-friends-border-soft)) 324deg,
+    rgb(12 186 140 / var(--invite-friends-border-soft)) 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 1;
+  pointer-events: none;
+  animation: invite-friends-border-spin 3.5s linear infinite;
+  transition: opacity 220ms ease;
+}
+
+.dark .invite-friends-card {
+  --invite-friends-border-transition-start: 15%;
+  --invite-friends-border-highlight: 35%;
+  --invite-friends-border-transition-end: 16%;
+}
+
+.invite-friends-card:hover,
+.invite-friends-card:focus-within {
+  box-shadow: 0 10px 10px rgb(0 0 0 / 4%);
+}
+
+.invite-friends-card__surface {
+  position: relative;
+  z-index: 1;
+  overflow: hidden;
+  border-radius: 11px;
+  background: var(--color-background-deck-overlay-modal-v2);
+}
+
+.dark .invite-friends-card__surface {
+  background: color-mix(in srgb, var(--color-background-deck-overlay-modal-v2) 94%, white 6%);
+}
+
+.invite-friends-card__summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0 8px 15px;
+}
+
+.invite-friends-card__summary-copy {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  color: var(--color-black-clear-85-v2);
+  overflow-wrap: break-word;
+}
+
+.invite-friends-card__title,
+.invite-friends-card__subtitle {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+}
+
+.invite-friends-card__title,
+.invite-friends-card__subtitle--2-lines {
+  -webkit-line-clamp: 2;
+}
+
+.invite-friends-card__subtitle--1-lines {
+  -webkit-line-clamp: 1;
+}
+
+.invite-friends-card:hover .invite-friends-card__title,
+.invite-friends-card:hover .invite-friends-card__subtitle,
+.invite-friends-card:focus-within .invite-friends-card__title,
+.invite-friends-card:focus-within .invite-friends-card__subtitle {
+  display: block;
+  overflow: visible;
+  -webkit-line-clamp: unset;
+}
+
+.invite-friends-card__gift {
+  position: relative;
+  width: 60px;
+  height: 60px;
+  flex: 0 0 60px;
+}
+
+.invite-friends-card__gift-image {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 60px;
+  height: 60px;
+  object-fit: contain;
+}
+
+.invite-friends-card__gift-image--animated {
+  z-index: 1;
+}
+
+.invite-friends-card__gift--ambient .invite-friends-card__gift-image {
+  transform-origin: center;
+  animation: invite-friends-gift-ambient 1200ms linear infinite;
+}
+
+.invite-friends-card__details {
+  display: flex;
+  max-height: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  overflow: hidden;
+  padding: 0 15px;
+  opacity: 0;
+  transform: translateY(8px);
+  transition:
+    max-height 260ms ease,
+    padding-bottom 260ms ease,
+    opacity 180ms ease,
+    transform 260ms ease;
+}
+
+.invite-friends-card:hover .invite-friends-card__details,
+.invite-friends-card:focus-within .invite-friends-card__details {
+  max-height: 220px;
+  padding-bottom: 15px;
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.invite-friends-card__close-trigger {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  z-index: 3;
+  display: inline-flex;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 160ms ease;
+}
+
+.invite-friends-card__close {
+  display: flex;
+  width: 20px;
+  height: 20px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  color: var(--color-black-clear-55-v2);
+  background: var(--color-black-clear-4-v2);
+  backdrop-filter: blur(2.5px);
+  transition:
+    color 160ms ease,
+    background-color 160ms ease;
+}
+
+.invite-friends-card:hover .invite-friends-card__close-trigger,
+.invite-friends-card:focus-within .invite-friends-card__close-trigger {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.invite-friends-card__close:hover,
+.invite-friends-card__close:focus-visible {
+  color: var(--color-black-clear-85-v2);
+  background: var(--color-black-clear-10-v2);
+}
+
+.invite-friends-card__close:focus-visible {
+  outline: 2px solid var(--color-button-solid-brand-v2);
+  outline-offset: 1px;
+}
+
+@keyframes invite-friends-border-spin {
+  from {
+    --invite-friends-border-angle: 0deg;
+  }
+  to {
+    --invite-friends-border-angle: 360deg;
+  }
+}
+
+@keyframes invite-friends-card-enter {
+  0% {
+    opacity: 0;
+    transform: translateY(20px) scale(0.98);
+  }
+  68% {
+    opacity: 1;
+    transform: translateY(-2px) scale(1.005);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes invite-friends-card-dismiss {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+@keyframes invite-friends-gift-ambient {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.05);
+  }
+}
+
+@keyframes invite-friends-gift-dismiss {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  20% {
+    opacity: 1;
+    transform: translate3d(var(--invite-friends-gift-x-20), var(--invite-friends-gift-y-20), 0)
+      scale(0.98);
+  }
+  80% {
+    opacity: 1;
+    transform: translate3d(var(--invite-friends-gift-x-80), var(--invite-friends-gift-y-80), 0)
+      scale(0.78);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--invite-friends-gift-x-end), var(--invite-friends-gift-y-end), 0)
+      scale(0.06);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .invite-friends-card-slot,
+  .invite-friends-card--entering,
+  .invite-friends-card__dismiss-gift,
+  .invite-friends-card__gift-image,
+  .invite-friends-card__details,
+  .invite-friends-card::before {
+    animation: none;
+    transition-duration: 1ms;
+  }
+
+  .invite-friends-card__dismiss-gift {
+    display: none;
+  }
+
+  .invite-friends-card-slot--dismissing .invite-friends-card {
+    animation: none;
+    opacity: 0;
+  }
+}

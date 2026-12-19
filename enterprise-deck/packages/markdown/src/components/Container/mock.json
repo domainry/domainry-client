@@ -1,0 +1,70 @@
+{
+  "headings": {
+    "title": "标题",
+    "planMarkdown": "# 一级标题\n\n## 二级标题\n\n### 三级标题\n\n#### 四级标题\n\n##### 五级标题\n\n###### 六级标题"
+  },
+  "textStyles": {
+    "title": "文本样式",
+    "planMarkdown": "这是一段普通文本。\n\n**这是粗体文本**\n\n*这是斜体文本*\n\n***这是粗斜体文本***\n\n~~这是删除线文本~~\n\n`这是行内代码`"
+  },
+  "blockquote": {
+    "title": "引用",
+    "planMarkdown": "> 这是引用文本\n>\n> 这是多行引用\n\n> 嵌套引用\n>> 第二层引用\n>>> 第三层引用"
+  },
+  "unorderedList": {
+    "title": "无序列表",
+    "planMarkdown": "- 项目一\n- 项目二\n  - 嵌套项目 A\n- 项目三"
+  },
+  "orderedList": {
+    "title": "有序列表",
+    "planMarkdown": "1. 第一步\n2. 第二步\n   1. 子步骤 2.1\n   2. 子步骤 2.2\n3. 第三步"
+  },
+  "taskList": {
+    "title": "任务列表",
+    "planMarkdown": "- [x] 已完成任务\n- [ ] 未完成任务\n- [ ] 待办事项\n  - [x] 子任务已完成\n  - [ ] 子任务未完成"
+  },
+  "links": {
+    "title": "链接",
+    "planMarkdown": "[这是一个链接](https://example.com)\n\n[带标题的链接](https://example.com \"链接标题\")\n\n<https://example.com>\n\n[引用式链接][ref]\n\n[ref]: https://example.com \"引用链接标题\""
+  },
+  "images": {
+    "title": "图片",
+    "planMarkdown": "![图片描述](https://via.placeholder.com/150 \"图片标题\")\n\n[![可点击的图片](https://via.placeholder.com/100)](https://example.com)"
+  },
+  "codeBlock": {
+    "title": "代码块",
+    "planMarkdown": "```mermaid\nflowchart TD\n    A[调用 throttle 包装后的函数] --> B{是否在冷却期内?}\n    B -->|否| C[立即执行目标函数]\n    C --> D[开始冷却计时]\n    D --> E[等待 delay 毫秒]\n    E --> F[冷却期结束]\n    F --> G[可以再次执行]\n    B -->|是| H[忽略本次调用]\n    H --> I[继续等待冷却期结束]\n    I --> G\n``` \n\n  ```javascript\nfunction hello(name) {\n    console.log(`Hello, ${name}!`);\n}\n\nhello('World');\n```\n\n```python\ndef greet(name):\n    print(f\"Hello, {name}!\")\n\ngreet(\"World\")\n```\n\n```typescript\ninterface User {\n    id: number;\n    name: string;\n    email: string;\n}\n\nconst user: User = {\n    id: 1,\n    name: \"John\",\n    email: \"john@example.com\"\n};\n```\n\n```bash\nnpm install\nnpm run dev\n```\n\n```json\n{\n    \"name\": \"example\",\n    \"version\": \"1.0.0\"\n}\n```"
+  },
+  "table": {
+    "title": "表格",
+    "planMarkdown": "| 姓名 | 年龄 | 职业 |\n|------|------|------|\n| 张三 | 25 | 工程师 |\n| 李四 | 30 | 设计师 |\n| 王五 | 28 | 产品经理 |"
+  },
+  "math": {
+    "title": "数学公式",
+    "planMarkdown": "行内公式：$E = mc^2$\n\n块级公式：\n\n$$\n\\sum_{i=1}^{n} x_i = x_1 + x_2 + \\cdots + x_n\n$$\n\n$$\n\\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}\n$$"
+  },
+  "footnote": {
+    "title": "脚注",
+    "planMarkdown": "这是一个脚注示例[^1]。\n\n这是另一个脚注[^note]。\n\n[^1]: 这是脚注的内容。\n[^note]: 这是命名脚注的内容。"
+  },
+  "horizontalRule": {
+    "title": "分隔线",
+    "planMarkdown": "上方内容\n\n---\n\n中间内容\n\n***\n\n下方内容"
+  },
+  "html": {
+    "title": "HTML 元素",
+    "planMarkdown": "<kbd>Ctrl</kbd> + <kbd>C</kbd> 复制\n\n<mark>高亮文本</mark>\n\n<sub>下标</sub> 和 <sup>上标</sup>\n\n<abbr title=\"HyperText Markup Language\">HTML</abbr>\n\n<details>\n<summary>点击展开</summary>\n这是隐藏的内容\n</details>"
+  },
+  "emoji": {
+    "title": "Emoji",
+    "planMarkdown": ":smile: :heart: :thumbsup: :rocket: :fire: :star:"
+  },
+  "definitionList": {
+    "title": "定义列表",
+    "planMarkdown": "术语 1\n: 定义 1\n\n术语 2\n: 定义 2a\n: 定义 2b"
+  },
+  "mixed": {
+    "title": "混合内容",
+    "planMarkdown": "# 项目说明\n\n这是一个 **示例项目**，包含以下功能：\n\n## 功能列表\n\n1. 用户管理\n   - 登录/注册\n   - 权限控制\n2. 数据处理\n\n> 注意：请先阅读文档再使用。\n\n### 代码示例\n\n```javascript\nconst config = {\n    api: 'https://api.example.com',\n    timeout: 5000\n};\n```\n\n| 配置项 | 类型 | 默认值 |\n|--------|------|--------|\n| api | string | - |\n| timeout | number | 5000 |\n\n更多信息请查看 [官方文档](https://example.com)。# 项目说明\n\n这是一个 **示例项目**，包含以下功能：\n\n## 功能列表\n\n1. 用户管理\n   - 登录/注册\n   - 权限控制\n2. 数据处理\n\n> 注意：请先阅读文档再使用。\n\n### 代码示例\n\n```javascript\nconst config = {\n    api: 'https://api.example.com',\n    timeout: 5000\n};\n```\n\n| 配置项 | 类型 | 默认值 |\n|--------|------|--------|\n| api | string | - |\n| timeout | number | 5000 |\n\n更多信息请查看 [官方文档](https://example.com)。# 项目说明\n\n这是一个 **示例项目**，包含以下功能：\n\n## 功能列表\n\n1. 用户管理\n   - 登录/注册\n   - 权限控制\n2. 数据处理\n\n> 注意：请先阅读文档再使用。\n\n### 代码示例\n\n```javascript\nconst config = {\n    api: 'https://api.example.com',\n    timeout: 5000\n};\n```\n\n| 配置项 | 类型 | 默认值 |\n|--------|------|--------|\n| api | string | - |\n| timeout | number | 5000 |\n\n更多信息请查看 [官方文档](https://example.com)。"
+  }
+}

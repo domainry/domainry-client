@@ -1,0 +1,88 @@
+@tailwind components;
+
+@layer components {
+  .tab-item-color {
+    @apply rounded-[4px] border-[1px] border-clear-100 dark:bg-clear-50 bg-clear-reverse-600;
+  }
+  .tab-item {
+    @apply h-[28px] rounded-[4px] tab-item-color text-[12px];
+  }
+  .tab-item-button {
+    @apply flex items-center gap-[6px] border-[1px] !rounded-[4px] cursor-pointer border-transparent hover:bg-black-clear-6-v2 data-[hover=true]:bg-black-clear-6-v2 active:bg-black-clear-6-v2 data-[pressed=true]:bg-black-clear-6-v2;
+  }
+
+  .tab-dropdown-button-color {
+    @apply bg-clear-50 dark:bg-clear-100 border-[1px] rounded-[4px] border-clear-100;
+  }
+
+  .tab-dropdown-button {
+    @apply flex items-center cursor-pointer gap-[6px] border-[1px] border-transparent rounded-[4px] hover:tab-dropdown-button-color data-[hover=true]:hover:tab-dropdown-button-color;
+  }
+
+  .tab-item:hover {
+    @apply dark:bg-clear-200 bg-clear-reverse-700 border-clear-50;
+  }
+
+  .tab-item.active {
+    @apply dark:bg-clear-300 bg-clear-reverse-900 border-clear-100;
+  }
+
+  .tab-item.with-divider:not(.active):not(:hover)::before {
+    @apply bg-clear-200;
+    content: '';
+    display: block;
+    position: absolute;
+    width: 0.5px;
+    height: 16px;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* Rounded bottom corners for active tab */
+  /* .tab-item.active::before,
+  .tab-item.active::after {
+    content: "";
+    display: block;
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    bottom: 0;
+    pointer-events: none;
+    clip-path: inset(0);
+    z-index: -1;
+  }
+
+  .tab-item.active::before {
+    border-bottom-right-radius: 6px;
+    left: 0;
+    transform: translateX(-6px);
+    box-shadow: 4px 4px 0 4px rgba(245,245,245,0.96);
+  }
+
+  .tab-item.active::after {
+    border-bottom-left-radius: 6px;
+    right: 0;
+    transform: translateX(6px);
+    box-shadow: -4px 4px 0 4px rgba(245,245,245,0.96);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .tab-item.active::before {
+      box-shadow: 4px 4px 0 4px rgba(22,22,24,0.96);
+    }
+
+    .tab-item.active::after {
+      box-shadow: -4px 4px 0 4px rgba(22,22,24,0.96);
+    }
+  } */
+}
+
+.feedback-popover-wrapper .ProseMirror {
+  outline: none;
+  min-height: 121px;
+  max-height: 400px;
+  overflow-y: overlay;
+}

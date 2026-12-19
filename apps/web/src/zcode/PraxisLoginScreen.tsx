@@ -5,6 +5,7 @@ import type { IdentityProviderChallenge } from '../console_auth.js';
 import './login.css';
 
 export interface PraxisLoginScreenProps {
+  enterprise?: boolean;
   sameOrigin: boolean;
   retryRestore?: boolean;
   onReturnToLogin?: () => void;
@@ -42,6 +43,7 @@ export function PraxisLoadingScreen() {
 }
 
 export function PraxisLoginScreen({
+  enterprise,
   sameOrigin,
   retryRestore,
   onReturnToLogin,
@@ -95,10 +97,10 @@ export function PraxisLoginScreen({
       <div className="praxis-auth-card">
         <div className="praxis-auth-brand">
           <div className="praxis-auth-logo">
-            <PraxisLogo />
+            {enterprise ? <img src="./verdent-logo.svg" alt="Verdent" /> : <PraxisLogo />}
           </div>
           <h1 className="praxis-auth-title">
-            {onReturnToLogin ? '连接工作台' : challenge ? '完成身份验证' : '登录 Praxis Code'}
+            {onReturnToLogin ? '连接工作台' : challenge ? '完成身份验证' : enterprise ? '登录 Verdent Enterprise' : '登录 Praxis Code'}
           </h1>
           <p className="praxis-auth-subtitle">
             {retryRestore ? '重新尝试恢复登录状态' : onReturnToLogin ? '企业账号已验证' : challenge
@@ -190,7 +192,7 @@ export function PraxisLoginScreen({
               <ArrowLeft size={14} /> 返回登录
             </button>
           )}
-          {!onReturnToLogin && !sameOrigin && !challenge && (
+          {!enterprise && !onReturnToLogin && !sameOrigin && !challenge && (
             <details className="praxis-server">
               <summary title="修改企业控制台地址">
                 <Server size={13} />

@@ -55,11 +55,17 @@ export class WorkspaceHttpSessionAdapter implements AgentSessionAdapter {
   ) {}
 
   async listSessions(workspaceId: WorkspaceId): Promise<readonly AgentSessionSummary[]> {
+    return (await this.listConversations(workspaceId)).map(sessionSummary);
+  }
+
+  async listConversations(workspaceId: WorkspaceId): Promise<ConversationSession[]> {
     this.assertWorkspace(workspaceId);
     const response = await this.request<ConversationSessionList>(
       `/praxis/v1/workspaces/${encodeURIComponent(workspaceId)}/sessions`,
     );
-    return response.sessions.map(sessionSummary);
+    if (response.workspaceId !== workspaceId || response.sessions.some(row => row.workspaceId !== workspaceId))
+      throw Error('云端会话列表不属于当前工作区');
+    return response.sessions;
   }
 
   async sessionSequence(sessionId: SessionId, signal?: AbortSignal): Promise<number> {
@@ -80,7 +86,8 @@ export class WorkspaceHttpSessionAdapter implements AgentSessionAdapter {
   }
 
   async startSession(workspaceId: WorkspaceId, signal?: AbortSignal, title?: string,
-    project?: { id: string; directory: string }): Promise<SessionId> {
+    project?: { id: string; directory: string },
+    native?: { model?: string; effort?: string }): Promise<SessionId> {
     this.assertWorkspace(workspaceId);
     const base = `/praxis/v1/workspaces/${encodeURIComponent(workspaceId)}`;
     const initial = await this.route(workspaceId);
@@ -103,8 +110,12 @@ export class WorkspaceHttpSessionAdapter implements AgentSessionAdapter {
         const session = await this.request<ConversationSession>(base + '/sessions', {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ title: title ?? null, tags: project ? { "praxis.projectId": project.id, "praxis.directory": project.directory } : {} }),
+          body: JSON.stringify({ title: title ?? null, tags: {
+            ...(project ? { "praxis.projectId": project.id, "praxis.directory": project.directory } : {}),
+            ...(native ? { "praxis.nativeCli": "codex", "praxis.model": native.model, "praxis.effort": native.effort } : {}),
+          } }),
         }, route);
+        if (native && (session.workspaceId !== workspaceId || !session.sessionId)) throw Error('云端任务不属于当前工作区');
         return session.sessionId;
       } catch (error) {
         // Only the outer Relay admission 401 is known to precede forwarding to the Node.
@@ -117,6 +128,18 @@ export class WorkspaceHttpSessionAdapter implements AgentSessionAdapter {
 
   async prompt(sessionId: SessionId, input: unknown): Promise<void> {
     await this.submitPrompt(sessionId, input);
+  }
+
+  async nativeBinding(sessionId: SessionId) {
+    const session = await this.request<{ workspaceId: string; sessionId: string; nativeCli: string; model: string | null; effort: string | null }>(
+      `/praxis/v1/workspaces/${encodeURIComponent(this.workspaceId)}/sessions/${encodeURIComponent(sessionId)}?native=true`,
+    );
+    if (session.workspaceId !== this.workspaceId || session.sessionId !== sessionId || session.nativeCli !== 'codex')
+      throw Error('未确认云端任务使用原生 Codex，未发送消息');
+    if ((session.model !== null && (typeof session.model !== 'string' || !session.model.trim())) ||
+        (session.effort !== null && (!session.model || typeof session.effort !== 'string' || !session.effort.trim())))
+      throw Error('云端任务模型或推理强度无效');
+    return session;
   }
 
   async hasPendingPrompt(sessionId: SessionId): Promise<boolean> {
@@ -147,13 +170,16 @@ export class WorkspaceHttpSessionAdapter implements AgentSessionAdapter {
     const key = this.pendingMessageKey('steer', sessionId, runId);
     const pending = await this.pendingMessage(key, content);
     try {
-      await this.conversation.steerConversation(
+      const accepted = await this.conversation.steerConversation(
         this.workspaceId,
         sessionId,
         runId,
         pending.messageId,
         content,
       );
+      if (accepted.workspaceId !== this.workspaceId || accepted.sessionId !== sessionId ||
+          accepted.runId !== runId || accepted.messageId !== pending.messageId)
+        throw Error('追加消息回执与当前任务不匹配');
       await this.pendingMessages.remove(key);
     } catch (error) {
       if (!isRetryableAdmissionFailure(error)) await this.pendingMessages.remove(key);

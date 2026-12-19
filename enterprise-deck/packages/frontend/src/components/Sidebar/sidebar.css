@@ -1,0 +1,43 @@
+@tailwind components;
+
+@layer components {
+  .sidebar-button-base-hover {
+    @apply overlay-active;
+  }
+
+  .sidebar-button-base {
+    @apply hover:sidebar-button-base-hover bg-black-clear-6-v2 cursor-pointer rounded-[4px] py-[6px] px-2 border-[1px] border-transparent;
+  }
+
+  .sidebar-item-hover {
+    @apply rounded-[4px] bg-background-deck-leftbutton-v2;
+  }
+
+  .sidebar-item-active {
+    @apply sidebar-item-hover;
+  }
+
+  .sidebar-item {
+    @apply flex flex-col gap-[2px] h-[50px] rounded-[6px] py-[4px] px-[4px] hover:sidebar-item-hover;
+  }
+
+  .sidebar-item.active {
+    @apply sidebar-item-active rounded-[4px];
+  }
+
+  .overlay-light {
+    @apply bg-[rgba(255,255,255,0.5)] dark:bg-[rgba(255,255,255,0.03)];
+  }
+
+  .overlay-hover {
+    @apply bg-[rgba(255,255,255,0.95)] dark:bg-[rgba(255,255,255,0.05)];
+  }
+
+  .overlay-active {
+    @apply bg-[rgba(255,255,255,0.85)] dark:bg-[rgba(255,255,255,0.1)];
+  }
+
+  .sidebar-bg {
+    /* @apply dark:bg-[#161618c2] bg-[rgba(243,243,243,0.60)]; */
+  }
+}

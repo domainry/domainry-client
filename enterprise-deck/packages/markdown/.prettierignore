@@ -1,0 +1,14 @@
+# dependencies
+node_modules
+
+# production
+build
+dist
+
+# misc
+.DS_Store
+coverage
+
+# config
+package-lock.json
+yarn.lock

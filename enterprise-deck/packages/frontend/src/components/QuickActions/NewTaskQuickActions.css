@@ -1,0 +1,33 @@
+@keyframes new-task-quick-actions-content-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.new-task-quick-actions-content-enter {
+  transform-origin: top center;
+  animation: new-task-quick-actions-content-enter 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: opacity, transform;
+}
+
+.new-task-info-cards-aligned {
+  grid-auto-flow: column;
+}
+
+.new-task-info-card-aligned {
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  row-gap: 0.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .new-task-quick-actions-content-enter {
+    animation: none;
+  }
+}

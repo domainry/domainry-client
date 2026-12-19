@@ -1,0 +1,99 @@
+{
+  "name": "@verdent/shared",
+  "version": "2.14.0-alpha.1",
+  "description": "Shared types and interfaces for Verdent",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./functions": {
+      "types": "./dist/functions/index.d.ts",
+      "import": "./dist/functions/index.js",
+      "default": "./dist/functions/index.js"
+    },
+    "./utils": {
+      "types": "./dist/utils/index.d.ts",
+      "import": "./dist/utils/index.js",
+      "default": "./dist/utils/index.js"
+    },
+    "./utils/logger": {
+      "types": "./dist/utils/logger.d.ts",
+      "import": "./dist/utils/logger.js",
+      "default": "./dist/utils/logger.js"
+    },
+    "./utils/processTreePorts": {
+      "types": "./dist/utils/processTreePorts.d.ts",
+      "import": "./dist/utils/processTreePorts.js",
+      "default": "./dist/utils/processTreePorts.js"
+    },
+    "./constants": {
+      "types": "./dist/constants/index.d.ts",
+      "import": "./dist/constants/index.js",
+      "default": "./dist/constants/index.js"
+    },
+    "./config/verdentServiceConfig": {
+      "types": "./dist/config/verdentServiceConfig.d.ts",
+      "import": "./dist/config/verdentServiceConfig.js",
+      "default": "./dist/config/verdentServiceConfig.js"
+    },
+    "./agent/ts-agent-input-conversion": {
+      "types": "./dist/Services/Agent/tsAgentInputConversion.d.ts",
+      "import": "./dist/Services/Agent/tsAgentInputConversion.js",
+      "default": "./dist/Services/Agent/tsAgentInputConversion.js"
+    },
+    "./types/git": {
+      "types": "./dist/types/git.d.ts",
+      "import": "./dist/types/git.js",
+      "default": "./dist/types/git.js"
+    },
+    "./types/knowledge": {
+      "types": "./dist/types/knowledge.d.ts",
+      "import": "./dist/types/knowledge.js",
+      "default": "./dist/types/knowledge.js"
+    },
+    "./utils/binaryDetection": {
+      "types": "./dist/utils/binaryDetection.d.ts",
+      "import": "./dist/utils/binaryDetection.js",
+      "default": "./dist/utils/binaryDetection.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "build:typecheck": "tsc -p tsconfig.json",
+    "dev": "tsc -p tsconfig.json --watch --preserveWatchOutput",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.type-tests.json",
+    "typecheck:only": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "devDependencies": {
+    "@types/debug": "^4.1.12",
+    "@types/lodash-es": "^4.17.12",
+    "@types/node": "^22.0.0",
+    "@verdent/agent-app": "workspace:*",
+    "typescript": "^5.9.3",
+    "vitest": "^2.1.9"
+  },
+  "peerDependencies": {
+    "@verdent/agent-app": "workspace:*"
+  },
+  "peerDependenciesMeta": {
+    "@verdent/agent-app": {
+      "optional": true
+    }
+  },
+  "dependencies": {
+    "@bufbuild/protobuf": "^2.11.0",
+    "debug": "^4.4.1",
+    "lodash-es": "^4.18.0",
+    "nanoid": "^5.1.16",
+    "pathe": "^2.0.3",
+    "tiny-typed-emitter": "^2.1.0",
+    "zod": "^3.25.76"
+  }
+}

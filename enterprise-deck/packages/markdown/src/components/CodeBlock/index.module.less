@@ -1,0 +1,315 @@
+.container {
+  margin: 8px 0;
+  overflow: hidden;
+  border: 1px solid transparent;
+  border-radius: 12px;
+
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 12px;
+    border-bottom: 1px solid transparent;
+    background-color: transparent;
+
+    .language {
+      white-space: nowrap;
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 150%;
+      color: var(--color-1);
+    }
+
+    .right-btns {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .switch-label {
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1.5;
+      color: var(--color-1);
+      user-select: none;
+    }
+
+    .divider {
+      width: 1px;
+      height: 12px;
+      background-color: var(--color-6);
+    }
+
+    .icon-button {
+      color: var(--color-3);
+    }
+
+    .iconfont {
+      font-size: 16px;
+      color: var(--color-1);
+
+      &:hover {
+        color: var(--color-2);
+      }
+    }
+  }
+
+  .editor {
+    position: relative;
+    height: 367px;
+
+    :global(.cm-editor) {
+      height: 100%;
+      min-height: calc(3 * 1.4em + 8px);
+      background-color: transparent !important;
+      font-size: 14px;
+
+      &:global(.cm-focused) {
+        outline: none;
+      }
+
+      :global(.cm-scroller) {
+        background-color: transparent !important;
+        scrollbar-width: none;
+        font-family: 'Fira Code', Consolas, Monaco, monospace;
+      }
+    }
+
+    :global(.cm-line) {
+      color: var(--color-2);
+    }
+
+    :global(.cm-content) {
+      background-color: transparent !important;
+      caret-color: var(--color-1);
+    }
+
+    :global(.cm-cursor),
+    :global(.cm-dropCursor) {
+      border-left-color: var(--color-1);
+    }
+
+    :global(.cm-focused)
+      > :global(.cm-scroller)
+      > :global(.cm-selectionLayer)
+      :global(.cm-selectionBackground),
+    :global(.cm-selectionBackground),
+    :global(.cm-content) :global(::selection) {
+      background-color: var(--color-4);
+    }
+
+    :global(.cm-panels) {
+      background-color: var(--color-reverse-9);
+      color: var(--color-1);
+    }
+
+    :global(.cm-panels.cm-panels-top) {
+      border-bottom: 2px solid var(--color-5);
+    }
+
+    :global(.cm-panels.cm-panels-bottom) {
+      border-top: 2px solid var(--color-5);
+    }
+
+    :global(.cm-searchMatch) {
+      outline: 1px solid var(--color-3);
+      background-color: var(--color-6);
+    }
+
+    :global(.cm-searchMatch.cm-searchMatch-selected) {
+      background-color: var(--color-5);
+    }
+
+    :global(.cm-activeLine) {
+      background-color: var(--color-8);
+    }
+
+    :global(.cm-selectionMatch) {
+      background-color: var(--color-7);
+    }
+
+    :global(.cm-focused) :global(.cm-matchingBracket),
+    :global(.cm-focused) :global(.cm-nonmatchingBracket) {
+      background-color: var(--color-6);
+    }
+
+    :global(.cm-gutters) {
+      border: none;
+      background-color: transparent !important;
+      color: var(--color-3);
+    }
+
+    :global(.cm-activeLineGutter) {
+      background-color: var(--color-8);
+    }
+
+    :global(.cm-foldPlaceholder) {
+      border: none;
+      background-color: transparent;
+      color: var(--color-2);
+    }
+
+    :global(.cm-tooltip) {
+      border: none;
+      background-color: var(--color-reverse-9);
+    }
+
+    :global(.cm-tooltip) :global(.cm-tooltip-arrow)::before {
+      border-top-color: transparent;
+      border-bottom-color: transparent;
+    }
+
+    :global(.cm-tooltip) :global(.cm-tooltip-arrow)::after {
+      border-top-color: var(--color-reverse-9);
+      border-bottom-color: var(--color-reverse-9);
+    }
+
+    :global(.cm-tooltip-autocomplete) > :global(ul) > :global(li[aria-selected]) {
+      background-color: var(--color-8);
+      color: var(--color-1);
+    }
+  }
+
+  .body {
+    display: flex;
+    height: auto;
+    padding: 0 2px 2px;
+    background-color: transparent;
+
+    .editor {
+      width: 100%;
+      min-height: 100px;
+      max-height: 365px;
+      height: auto;
+      border-radius: 0;
+      background-color: transparent;
+    }
+  }
+
+  &:not(.mermaid-mode) {
+    border-color: var(--color-8);
+    background-color: var(--color-background-feed-AI-background-v2, var(--color-9));
+
+    .header {
+      min-height: 44px;
+      padding: 6px 12px;
+      border-bottom: 0;
+      background-color: transparent;
+
+      .language {
+        font-size: 14px;
+        font-weight: 400;
+        line-height: 20px;
+      }
+
+      .right-btns {
+        gap: 4px;
+      }
+    }
+
+    .body {
+      padding: 0;
+      background-color: transparent;
+
+      .editor {
+        border-radius: 0;
+        background-color: transparent;
+
+        :global(.cm-editor),
+        :global(.cm-gutters) {
+          background-color: transparent;
+        }
+      }
+    }
+  }
+
+  &.mermaid-mode {
+    border-color: var(--color-8);
+    background-color: var(--color-background-feed-AI-background-v2, var(--bg-mermaid-color));
+
+    .header {
+      min-height: 44px;
+      padding: 6px 12px;
+      border-bottom: 0;
+      background-color: transparent;
+
+      .language {
+        font-size: 14px;
+        font-weight: 400;
+        line-height: 20px;
+      }
+
+      .right-btns {
+        gap: 8px;
+      }
+
+      .switch-label {
+        font-size: 12px;
+        font-weight: 400;
+        line-height: 18px;
+        color: var(--color-2);
+      }
+
+      .divider {
+        height: 16px;
+      }
+    }
+
+    .body {
+      padding: 0;
+      background-color: transparent;
+
+      .editor {
+        width: 50%;
+        height: 263px;
+        max-height: 263px;
+        border-radius: 0;
+        background-color: transparent;
+      }
+
+      .resizer {
+        z-index: 1;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        width: 2px;
+        background-color: transparent;
+        cursor: col-resize;
+        transition: background-color 0.2s;
+        flex-shrink: 0;
+
+        img {
+          max-width: unset;
+        }
+
+        &:hover {
+          background-color: var(--color-8);
+        }
+      }
+
+      .mermaid {
+        position: relative;
+        flex: 1;
+        height: 263px;
+        border-radius: 0;
+        background-color: transparent;
+        background-image: none;
+
+        :global(.mermaid-viewer-wrapper) {
+          height: 100%;
+          width: 100%;
+          background-color: transparent;
+        }
+
+        :global(.mermaid-viewer-container) {
+          background-color: transparent;
+        }
+
+        svg {
+          max-width: 100%;
+          height: auto;
+        }
+      }
+    }
+  }
+}

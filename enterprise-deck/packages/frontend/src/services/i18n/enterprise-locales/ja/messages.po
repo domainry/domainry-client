@@ -1,0 +1,399 @@
+msgid ""
+msgstr ""
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: ja\n"
+
+#: packages/frontend/src/components/RichTextEditor/MentionCommand/KnowledgeChildrenButton.tsx
+msgid "Browse subfolders"
+msgstr "サブフォルダーを表示"
+
+msgid "The model service cannot process this request because of a billing issue. Contact your administrator to check its balance or billing status."
+msgstr "課金の問題により、モデルサービスはこのリクエストを処理できません。管理者に残高や課金状況の確認を依頼してください。"
+
+msgid "<1% left"
+msgstr "残り1%未満"
+
+msgid "{percentage}% left"
+msgstr "残り{percentage}%"
+
+msgid "Additional Credits are required to continue this model conversation."
+msgstr "このモデルの会話を続けるには、追加クレジットが必要です。"
+
+msgid "Available Credits: {availableCredits}"
+msgstr "利用可能なクレジット：{availableCredits}"
+
+msgid "Credits request submitted"
+msgstr "クレジット申請を送信しました"
+
+msgid "Enterprise"
+msgstr "Enterprise"
+
+msgid "Enterprise Credits are exhausted. This request will follow the approval nodes configured by your administrator."
+msgstr "Enterprise クレジットを使い切りました。この申請は、管理者が設定した承認フローに従います。"
+
+msgid "Enterprise account"
+msgstr "Enterprise アカウント"
+
+msgid "Enterprise account action failed"
+msgstr "Enterprise アカウントの操作に失敗しました"
+
+msgid "Enter a positive Credits amount with at most six decimal places."
+msgstr "0 より大きいクレジット数を、小数点以下6桁以内で入力してください。"
+
+msgid "Explain why additional Credits are needed."
+msgstr "追加クレジットが必要な理由を入力してください。"
+
+msgid "Loading quota accounts…"
+msgstr "クォータアカウントを読み込み中…"
+
+msgid "No exhausted quota account is available for a credit request."
+msgstr "クレジットを申請できる上限到達済みアカウントがありません。"
+
+msgid "Open account menu"
+msgstr "アカウントメニューを開く"
+
+msgid "Organization"
+msgstr "組織"
+
+msgid "Personal"
+msgstr "個人"
+
+msgid "Quota account"
+msgstr "クォータアカウント"
+
+msgid "Reason"
+msgstr "理由"
+
+msgid "Request Credits"
+msgstr "クレジットを申請"
+
+msgid "Request additional Credits"
+msgstr "追加クレジットを申請"
+
+msgid "Requested Credits"
+msgstr "申請クレジット"
+
+msgid "Role"
+msgstr "ロール"
+
+msgid "Sign in to Enterprise"
+msgstr "Enterprise にサインイン"
+
+msgid "Sign out"
+msgstr "サインアウト"
+
+msgid "Submit request"
+msgstr "申請を送信"
+
+msgid "The request is waiting for the configured Enterprise approval flow."
+msgstr "申請は、設定された Enterprise 承認フローでの処理を待っています。"
+
+msgid "Unable to load Enterprise quota."
+msgstr "Enterprise クォータを読み込めません。"
+
+msgid "Unable to submit the Credits request."
+msgstr "クレジット申請を送信できません。"
+
+msgid "Usage"
+msgstr "使用量"
+
+msgid "Your Enterprise Credits are insufficient for this model request. Submit a Credits request for approval, then retry after it is approved."
+msgstr "このモデルリクエストに必要な Enterprise クレジットが不足しています。クレジットを申請し、承認後に再試行してください。"
+
+msgid "Reinstall"
+msgstr "再インストール"
+
+msgid "Low risk"
+msgstr "低リスク"
+
+msgid "Medium risk"
+msgstr "中リスク"
+
+msgid "High risk"
+msgstr "高リスク"
+
+msgid "Unable to load Enterprise Skills"
+msgstr "Enterprise スキルを読み込めません"
+
+msgid "Unable to install Enterprise Skill"
+msgstr "Enterprise スキルをインストールできません"
+
+msgid "Loading Enterprise Skills…"
+msgstr "Enterprise スキルを読み込み中…"
+
+msgid "Sign in from Enterprise settings to view your authorized Skills."
+msgstr "認可されたスキルを表示するには、Enterprise 設定からサインインしてください。"
+
+msgid "No Enterprise Skills match your search."
+msgstr "検索に一致する Enterprise スキルはありません。"
+
+msgid "No Enterprise Skill is currently authorized for your account."
+msgstr "現在、このアカウントに認可された Enterprise スキルはありません。"
+
+msgid "Update available"
+msgstr "更新があります"
+
+msgid "Unable to open Verdent Knowledge"
+msgstr "Verdent Knowledge を開けません"
+
+
+msgid "Verdent Knowledge"
+msgstr "Verdent Knowledge"
+
+msgid "Authorizing Knowledge with your Enterprise account…"
+msgstr "Enterprise アカウントで Knowledge を認証しています…"
+
+msgid "Retry"
+msgstr "再試行"
+
+msgid "Sign in to Enterprise to open Knowledge with single sign-on."
+msgstr "Enterprise にサインインして、シングルサインオンで Knowledge を開いてください。"
+
+msgid "Configure Enterprise and Knowledge addresses first."
+msgstr "先に Enterprise と Knowledge のアドレスを設定してください。"
+
+msgid "Installing…"
+msgstr "インストール中…"
+
+msgid "Update"
+msgstr "更新"
+
+msgid "Install"
+msgstr "インストール"
+
+msgid "Refresh Enterprise models"
+msgstr "Enterprise モデルを更新"
+
+msgid "Refresh models"
+msgstr "モデルを更新"
+
+msgid "Sign in to Verdent Enterprise to load models."
+msgstr "モデルを読み込むには Verdent Enterprise にサインインしてください。"
+
+msgid "The model catalog and provider credentials are managed by your Enterprise server."
+msgstr "モデルカタログとプロバイダー認証情報は Enterprise サーバーで管理されます。"
+
+msgid "Loading Enterprise models…"
+msgstr "Enterprise モデルを読み込み中…"
+
+msgid "No Enterprise models are available."
+msgstr "利用可能な Enterprise モデルはありません。"
+
+msgid "Ask your Enterprise administrator to publish a model route."
+msgstr "Enterprise 管理者にモデルルートの公開を依頼してください。"
+
+msgid "Context"
+msgstr "コンテキスト"
+
+msgid "Output"
+msgstr "出力"
+
+msgid "Models are loaded from Verdent Enterprise. Model routes, credentials, and access policies are managed by your Enterprise administrator."
+msgstr "モデルは Verdent Enterprise から読み込まれます。モデルルート、認証情報、アクセスポリシーは Enterprise 管理者が管理します。"
+
+msgid "Unable to load Enterprise settings"
+msgstr "Enterprise 設定を読み込めません"
+
+msgid "Unable to load Enterprise models"
+msgstr "Enterprise モデルを読み込めません"
+
+msgid "Unable to open Enterprise console"
+msgstr "Enterprise コンソールを開けません"
+
+msgid "App-wide preferences, appearance, updates, and Enterprise connection"
+msgstr "アプリ全体の設定、外観、更新、Enterprise 接続"
+
+msgid "Enterprise Skill update available"
+msgstr "Enterprise スキルの更新があります"
+
+msgid "{skillName} {installedVersion} → {currentVersion} ({reminderNumber}/{reminderLimit})"
+msgstr "{skillName} {installedVersion} → {currentVersion}（通知 {reminderNumber}/{reminderLimit}）"
+
+msgid "Enterprise connection"
+msgstr "Enterprise 接続"
+
+msgid "Enterprise address"
+msgstr "Enterprise アドレス"
+
+msgid "Deck uses this HTTPS origin for Enterprise sign-in and managed model requests. Model provider secrets remain on the Enterprise server."
+msgstr "Deck はこの HTTPS オリジンを Enterprise サインインと管理対象モデルのリクエストに使用します。モデルプロバイダーのシークレットは Enterprise サーバーに保持されます。"
+
+msgid "Verdent Enterprise address"
+msgstr "Verdent Enterprise アドレス"
+
+msgid "Knowledge address"
+msgstr "ナレッジベースアドレス"
+
+msgid "Deck opens Verdent Knowledge inside the app and uses Enterprise single sign-on. Knowledge credentials remain in the protected desktop session."
+msgstr "Deck はアプリ内で Verdent Knowledge を開き、Enterprise シングルサインオンを使用します。ナレッジベースの認証情報は保護されたデスクトップセッション内に保持されます。"
+
+msgid "Verdent Knowledge address"
+msgstr "Verdent Knowledge アドレス"
+
+msgid "Enterprise request failed"
+msgstr "Enterprise リクエストに失敗しました"
+
+#: packages/frontend/src/components/KnowledgeCitationPreviewCard.tsx
+msgid "Page {page}"
+msgstr "{page} ページ"
+
+#: packages/frontend/src/components/KnowledgeCitationPreviewCard.tsx
+msgid "Slide {slide}"
+msgstr "スライド {slide}"
+
+#: packages/frontend/src/components/KnowledgeCitationPreviewCard.tsx
+msgid "{sheet} · Rows {start}–{end}"
+msgstr "{sheet} · {start}–{end} 行"
+
+#: packages/frontend/src/components/KnowledgeCitationPreviewCard.tsx
+msgid "Lines {start}–{end}"
+msgstr "{start}–{end} 行"
+
+#: packages/frontend/src/components/KnowledgeCitationPreviewCard.tsx
+msgid "Paragraph {paragraph}"
+msgstr "段落 {paragraph}"
+
+#: packages/frontend/src/components/KnowledgeCitationPreviewCard.tsx
+msgid "{startSeconds}–{endSeconds} seconds"
+msgstr "{startSeconds}–{endSeconds} 秒"
+
+#: packages/frontend/src/components/KnowledgeCitationPreviewCard.tsx
+msgid "Matched content"
+msgstr "一致した内容"
+
+#: packages/frontend/src/components/KnowledgeCitationPreviewCard.tsx
+msgid "Previous context"
+msgstr "前の文脈"
+
+#: packages/frontend/src/components/KnowledgeCitationPreviewCard.tsx
+msgid "Next context"
+msgstr "後の文脈"
+
+#: packages/frontend/src/components/KnowledgeCitationPreviewCard.tsx
+msgid "Matched image"
+msgstr "一致した画像"
+
+#: packages/frontend/src/components/KnowledgeCitationPreviewCard.tsx
+msgid "Related content"
+msgstr "関連する内容"
+
+#: packages/frontend/src/components/ChatMessage/components/MessageList/tools/knowledge/KnowledgeTool.tsx
+msgid "Knowledge action"
+msgstr "ナレッジ操作"
+
+#: packages/frontend/src/components/ChatMessage/components/MessageList/tools/knowledge/KnowledgeTool.tsx
+msgid "Knowledge action ready"
+msgstr "ナレッジ操作の準備ができました"
+
+msgid "Awaiting confirmation"
+msgstr "確認待ち"
+
+msgid "Decline"
+msgstr "拒否"
+
+msgid "Verdent Knowledge saves a draft; Feishu writes as your connected Feishu user."
+msgstr "Verdent Knowledge は下書きを保存し、Feishu は接続済みの Feishu アカウントで書き込みます。"
+
+msgid "Replace document"
+msgstr "ドキュメントを更新"
+
+msgid "Create document"
+msgstr "ドキュメントを作成"
+
+msgid "Before"
+msgstr "変更前"
+
+msgid "After"
+msgstr "変更後"
+
+msgid "Knowledge document change"
+msgstr "ナレッジドキュメントの変更"
+
+msgid "Saved to Knowledge draft"
+msgstr "ナレッジの下書きに保存済み"
+
+msgid "Not published"
+msgstr "未公開"
+
+msgid "Open in Knowledge"
+msgstr "ナレッジで開く"
+
+msgid "Knowledge content unavailable"
+msgstr "ナレッジの内容を利用できません"
+
+msgid "Knowledge content read"
+msgstr "ナレッジの内容を読み取りました"
+
+msgid "Feishu Knowledge is configured but needs your authorization"
+msgstr "Feishu ナレッジは設定済みですが、承認が必要です"
+
+msgid "Knowledge command discovery failed"
+msgstr "ナレッジ操作の取得に失敗しました"
+
+msgid "Completed"
+msgstr "完了"
+
+msgid "Declined"
+msgstr "拒否済み"
+
+msgid "Authorization required"
+msgstr "承認が必要です"
+
+msgid "Failed"
+msgstr "失敗"
+
+msgid "Preparing"
+msgstr "準備中"
+
+msgid "Connect Feishu"
+msgstr "Feishu に接続"
+
+msgid "Confirm"
+msgstr "確認"
+
+msgid "Knowledge document"
+msgstr "ナレッジドキュメント"
+
+msgid "Draft saved"
+msgstr "下書きを保存しました"
+
+msgid "Saved to source"
+msgstr "データソースに保存しました"
+
+msgid "The Knowledge document was not changed."
+msgstr "ナレッジドキュメントは変更されませんでした。"
+
+msgid "Connect your Feishu account to create and edit documents as yourself."
+msgstr "本人としてドキュメントを作成・編集するには、Feishu アカウントを接続してください。"
+
+msgid "Knowledge could not write this document. Please try again."
+msgstr "ナレッジにこのドキュメントを書き込めませんでした。もう一度お試しください。"
+
+msgid "Saved to the source document"
+msgstr "元のドキュメントに保存しました"
+
+msgid "Draft updated"
+msgstr "下書きを更新しました"
+
+msgid "Conflict"
+msgstr "競合"
+
+msgid "The Knowledge content changed. Read it again and create a new suggestion."
+msgstr "ナレッジの内容が変更されました。再度読み取り、新しい変更案を作成してください。"
+
+msgid "The suggestion was declined. The Knowledge draft was not changed."
+msgstr "変更案は拒否されました。ナレッジの下書きは変更されていません。"
+
+msgid "Knowledge could not complete this change. Please try again."
+msgstr "ナレッジでこの変更を完了できませんでした。もう一度お試しください。"
+
+msgid "This changes the draft only. It will not publish the page."
+msgstr "下書きのみを変更します。ページは公開されません。"
+
+msgid "This suggestion changes the draft only. It will not publish the page."
+msgstr "この変更案は下書きのみを変更します。ページは公開されません。"
+
+msgid "Apply to draft"
+msgstr "下書きに適用"

@@ -1,0 +1,20 @@
+.archive-settings-toolbar {
+  container-type: inline-size;
+}
+
+.archive-settings-toolbar-row {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+}
+
+.archive-settings-toolbar-tabs {
+  align-self: flex-start;
+  width: min(272px, 100%);
+}
+
+.archive-settings-toolbar-search {
+  max-width: none;
+  width: 100%;
+}

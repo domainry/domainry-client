@@ -1,0 +1,36 @@
+/* OverlayScrollbars theme variables shared by design components. */
+.os-scrollbar.os-theme-dark,
+.os-scrollbar.os-theme-light {
+  box-sizing: border-box;
+  --os-size: 10px;
+  --os-padding-perpendicular: 2px;
+  --os-padding-axis: 2px;
+  --os-track-border-radius: 10px;
+  --os-handle-interactive-area-offset: 4px;
+  --os-handle-border-radius: 10px;
+}
+
+/* Light theme: use dark scrollbar, matching native webkit scrollbar styling. */
+.os-scrollbar.os-theme-light {
+  --os-handle-bg: rgba(0, 0, 0, 0.1);
+  --os-handle-bg-hover: rgba(0, 0, 0, 0.2);
+  --os-handle-bg-active: rgba(0, 0, 0, 0.3);
+}
+
+/* Dark theme: use light scrollbar. Also support apps that only toggle a root .dark class. */
+.os-scrollbar.os-theme-dark,
+.dark .os-scrollbar.os-theme-light {
+  --os-handle-bg: rgba(255, 255, 255, 0.1);
+  --os-handle-bg-hover: rgba(255, 255, 255, 0.2);
+  --os-handle-bg-active: rgba(255, 255, 255, 0.3);
+}
+
+.os-theme-thin .os-scrollbar.os-theme-light,
+.os-theme-thin .os-scrollbar.os-theme-dark {
+  --os-size: 6px;
+  --os-padding-perpendicular: 1px;
+  --os-padding-axis: 1px;
+  --os-track-border-radius: 4px;
+  --os-handle-interactive-area-offset: 2px;
+  --os-handle-border-radius: 4px;
+}

@@ -124,7 +124,9 @@ export async function relayHttpRequest(
   // The node attaches the tunnel on its next 10-second heartbeat. Never replay a mutation.
   const deadline = Math.min(relay.expiresAt, readDeadline);
   let response: Response;
-  let delay = 150;
+  // Renewing the ticket must not restart the initial burst. Leave a probe
+  // after the next Node heartbeat within the shared 12-second read budget.
+  let delay = renew ? 150 : 1200;
   try {
     for (;;) {
       response = await relayRequest(relay.endpoint, relay.connectionTicket, sealed, init.signal ?? undefined);
@@ -141,9 +143,21 @@ export async function relayHttpRequest(
       }
       if (Date.now() + delay >= deadline) break;
       await response.body?.cancel();
-      await new Promise(resolve => setTimeout(resolve, delay));
+      await new Promise<void>((resolve, reject) => {
+        const signal = init.signal;
+        signal?.throwIfAborted();
+        const abort = () => {
+          clearTimeout(timer);
+          reject(signal?.reason);
+        };
+        const timer = setTimeout(() => {
+          signal?.removeEventListener('abort', abort);
+          resolve();
+        }, delay);
+        signal?.addEventListener('abort', abort, { once: true });
+      });
       init.signal?.throwIfAborted();
-      delay = Math.min(delay * 2, 1000);
+      delay = Math.min(delay * 2, 3200);
     }
   } catch (error) {
     readyRoutes.delete(route);

@@ -1,0 +1,1 @@
+export { QuickAccessWidget } from './QuickAccessWidget';
